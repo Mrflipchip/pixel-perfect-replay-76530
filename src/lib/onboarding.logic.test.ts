@@ -4,7 +4,9 @@ import { fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from
 describe("onboarding rules", () => {
   it("fallback follows the fixed order and skips known facts", () => {
     expect(fallbackQuestion({})?.id).toBe("kind");
-    expect(fallbackQuestion({ kind: "Networking" })?.id).toBe("name");
+    expect(fallbackQuestion({ kind: "Networking" })?.id).toBe("goals");
+    expect(fallbackQuestion({ stage: "Running" })?.id).toBe("guests");
+    expect(fallbackQuestion({ stage: "Running", guests: "120 rows" })?.id).toBe("kind");
     expect(fallbackQuestion({ kind: "Networking", name: "X", people: "250", pricing: "Paid" })?.id).toBe("when");
   });
 
