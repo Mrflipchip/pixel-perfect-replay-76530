@@ -1,0 +1,212 @@
+import { z } from "zod";
+
+export const OPEN = "Open";
+
+export const FACT_KEYS = [
+  "stage",
+  "kind",
+  "name",
+  "date",
+  "start",
+  "end",
+  "timezone",
+  "format",
+  "venue",
+  "address",
+  "link",
+  "people",
+  "pricing",
+  "ticket_price",
+  "budget",
+  "help",
+  "organiser",
+  "website",
+] as const;
+export type FactKey = (typeof FACT_KEYS)[number];
+export type Facts = Partial<Record<FactKey, string>>;
+
+export const QUESTION_TYPES = [
+  "fork",
+  "choice",
+  "multi",
+  "text",
+  "when",
+  "place",
+  "number",
+  "money",
+  "upload",
+] as const;
+
+export const questionSchema = z.object({
+  id: z.string().min(1).max(40),
+  type: z.enum(QUESTION_TYPES),
+  text: z.string().min(2).max(90),
+  helper: z.string().max(140).nullable().optional(),
+  choices: z.array(z.string().min(1).max(40)).max(6).nullable().optional(),
+  escape: z.string().max(30).nullable().optional(),
+  skippable: z.boolean().optional(),
+});
+export type Question = z.infer<typeof questionSchema>;
+
+export type AnswerPayload = { text: string; fields?: Facts; escaped?: boolean };
+
+export type StepResult = {
+  question: Question | null;
+  understood: string[];
+  progress: number;
+  done: boolean;
+  facts: Facts;
+  source: "model" | "fallback" | "start";
+};
+
+export const MAX_QUESTIONS = 8;
+
+export const FORK_QUESTION: Question = {
+  id: "stage",
+  type: "fork",
+  text: "Are you planning an event, or already running one?",
+  helper: "Pick the closest. You can change it later.",
+  choices: ["Planning one", "Already running one"],
+  escape: null,
+  skippable: false,
+};
+
+/** Fields each question id covers. Escape marks these as Open. */
+export const GROUPS: Record<string, FactKey[]> = {
+  stage: ["stage"],
+  kind: ["kind"],
+  name: ["name"],
+  when: ["date", "start", "end"],
+  where: ["venue"],
+  people: ["people"],
+  money: ["pricing", "budget"],
+  help: ["help"],
+};
+
+const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = [
+  {
+    id: "kind",
+    isKnown: (f) => !!f.kind,
+    q: {
+      id: "kind",
+      type: "choice",
+      text: "What kind of event is it?",
+      choices: ["Workshop", "Networking", "Conference", "Party", "Meetup", "Class"],
+      escape: "Still deciding",
+    },
+  },
+  {
+    id: "name",
+    isKnown: (f) => !!f.name,
+    q: { id: "name", type: "text", text: "What is it called?", escape: "No name yet" },
+  },
+  {
+    id: "when",
+    isKnown: (f) => !!f.date,
+    q: { id: "when", type: "when", text: "When is it?", escape: "Still deciding" },
+  },
+  {
+    id: "where",
+    isKnown: (f) => !!(f.venue || f.link || f.format === "Online"),
+    q: { id: "where", type: "place", text: "Where will it happen?", escape: "No venue yet" },
+  },
+  {
+    id: "people",
+    isKnown: (f) => !!f.people,
+    q: {
+      id: "people",
+      type: "number",
+      text: "How many people do you expect?",
+      choices: ["20", "50", "100", "250"],
+      escape: "Not sure",
+    },
+  },
+  {
+    id: "money",
+    isKnown: (f) => !!(f.pricing || f.budget),
+    q: { id: "money", type: "money", text: "Is it free or paid?", escape: "Not sure" },
+  },
+  {
+    id: "help",
+    isKnown: (f) => !!f.help,
+    q: {
+      id: "help",
+      type: "multi",
+      text: "What would help most?",
+      choices: ["Selling tickets", "Promotion", "Guest list", "Check in", "Sponsors", "Follow up"],
+      escape: "Not sure",
+    },
+  },
+];
+
+export function fallbackQuestion(facts: Facts): Question | null {
+  return FALLBACK.find((s) => !s.isKnown(facts))?.q ?? null;
+}
+
+const known = (v?: string) => !!v && v.trim() !== "";
+
+export function isDone(facts: Facts, questionCount: number): boolean {
+  if (questionCount >= MAX_QUESTIONS) return true;
+  if (!known(facts.kind) || !known(facts.people)) return false;
+  const extras = [
+    known(facts.date),
+    known(facts.venue) || known(facts.link) || facts.format === "Online",
+    known(facts.pricing) || known(facts.budget),
+  ].filter(Boolean).length;
+  return extras >= 2;
+}
+
+export function progressOf(facts: Facts, done: boolean): number {
+  if (done) return 1;
+  const n = FALLBACK.filter((s) => s.isKnown(facts)).length;
+  return Math.min(0.95, 0.06 + n / FALLBACK.length);
+}
+
+/** Merge new facts in. Empty values never overwrite; real values replace Open. */
+export function mergeFacts(base: Facts, incoming: Partial<Record<string, unknown>>): Facts {
+  const out: Facts = { ...base };
+  for (const key of FACT_KEYS) {
+    const v = incoming[key];
+    if (typeof v !== "string") continue;
+    const t = v.trim();
+    if (!t || /^(null|unknown|n\/a)$/i.test(t)) continue;
+    if (t === OPEN && known(out[key]) && out[key] !== OPEN) continue;
+    out[key] = t;
+  }
+  return out;
+}
+
+export function markOpen(facts: Facts, questionId: string): Facts {
+  const keys = GROUPS[questionId] ?? [];
+  const out = { ...facts };
+  for (const k of keys) if (!known(out[k])) out[k] = OPEN;
+  return out;
+}
+
+const BANNED = /\b(ai|assistant|bot|chatbot|smart|magic)\b/i;
+const DASHES = /[\u2012\u2013\u2014\u2015]|\s-\s/;
+const FIRST_PERSON = /\b(I|I'm|I'll|I've|me|my)\b/;
+
+export function copyProblem(s: string | null | undefined): string | null {
+  if (!s) return null;
+  if (BANNED.test(s)) return "banned word";
+  if (DASHES.test(s)) return "dash";
+  if (FIRST_PERSON.test(s)) return "first person";
+  return null;
+}
+
+/** Validates a model question; returns null if it must be rejected. */
+export function validateQuestion(raw: unknown, facts: Facts): Question | null {
+  const parsed = questionSchema.safeParse(raw);
+  if (!parsed.success) return null;
+  const q = parsed.data;
+  for (const s of [q.text, q.helper, q.escape, ...(q.choices ?? [])]) {
+    if (copyProblem(s)) return null;
+  }
+  if (["fork", "choice", "multi"].includes(q.type) && (!q.choices || q.choices.length < 2)) return null;
+  if (q.type === "fork" && q.choices!.length !== 2) return null;
+  // Never ask about something already known (including Open).
+  const keys = GROUPS[q.id];
+  if (keys && keys.every((k) => known(facts[k]))) return null;
+  return q;
+}
