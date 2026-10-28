@@ -16,6 +16,10 @@ describe("onboarding rules", () => {
     expect(isDone({ ...most, help: "Open" }, 3)).toBe(true);
   });
 
+  it("people is stored as a plain number", () => {
+    expect(mergeFacts({}, { people: "About 250 people" }).people).toBe("250");
+  });
+
   it("done after 8 questions regardless", () => {
     expect(isDone({}, 8)).toBe(true);
   });

@@ -195,6 +195,11 @@ export function mergeFacts(base: Facts, incoming: Partial<Record<string, unknown
     const t = v.trim();
     if (!t || /^(null|unknown|n\/a)$/i.test(t)) continue;
     if (t === OPEN && known(out[key]) && out[key] !== OPEN) continue;
+    if (key === "people" && t !== OPEN) {
+      const n = t.replace(/,/g, "").match(/\d+/);
+      out[key] = n ? n[0] : t;
+      continue;
+    }
     out[key] = t;
   }
   return out;
