@@ -173,15 +173,10 @@ export function fallbackQuestion(facts: Facts): Question | null {
 
 const known = (v?: string) => !!v && v.trim() !== "";
 
+/** Done when every step in the order is known or Open, or after the question limit. */
 export function isDone(facts: Facts, questionCount: number): boolean {
   if (questionCount >= MAX_QUESTIONS) return true;
-  if (!known(facts.kind) || !known(facts.people)) return false;
-  const extras = [
-    known(facts.date),
-    known(facts.venue) || known(facts.link) || facts.format === "Online",
-    known(facts.pricing) || known(facts.budget),
-  ].filter(Boolean).length;
-  return extras >= 2;
+  return fallbackQuestion(facts) === null;
 }
 
 export function progressOf(facts: Facts, done: boolean): number {

@@ -7,12 +7,13 @@ describe("onboarding rules", () => {
     expect(fallbackQuestion({ kind: "Networking" })?.id).toBe("goals");
     expect(fallbackQuestion({ stage: "Running" })?.id).toBe("guests");
     expect(fallbackQuestion({ stage: "Running", guests: "120 rows" })?.id).toBe("kind");
-    expect(fallbackQuestion({ kind: "Networking", name: "X", people: "250", pricing: "Paid" })?.id).toBe("when");
+    expect(fallbackQuestion({ kind: "Networking", goals: "Meet people", name: "X", people: "250", pricing: "Paid" })?.id).toBe("when");
   });
 
-  it("done needs kind, people and two of date, venue, money", () => {
-    expect(isDone({ kind: "Networking", people: "250", budget: "£2000" }, 2)).toBe(false);
-    expect(isDone({ kind: "Networking", people: "250", budget: "£2000", venue: "Open" }, 2)).toBe(true);
+  it("done only when every step is known or Open", () => {
+    const most = { kind: "Networking", goals: "Open", name: "X", date: "2026-12-01", venue: "Open", people: "250", budget: "£2000" };
+    expect(isDone(most, 3)).toBe(false);
+    expect(isDone({ ...most, help: "Open" }, 3)).toBe(true);
   });
 
   it("done after 8 questions regardless", () => {

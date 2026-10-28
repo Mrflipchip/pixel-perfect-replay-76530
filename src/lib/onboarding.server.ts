@@ -14,7 +14,7 @@ Rules:
 4. Ask at most ${MAX_QUESTIONS} questions in total. If stage is Running and guests is unknown, first ask for a CSV upload (id guests, type upload), then ask only about gaps. Otherwise most useful first: kind of event (id kind), what people should get out of it (id goals, multi: Meet people, Learn something, Find investors, Find customers, Build a community), name (id name), when (id when), where (id where), how many (id people), free or paid and budget (id money), what to take off their hands (id help, multi: Finding a venue, Finding sponsors, Setting a ticket price, Volunteers, Programme, Budget).
 5. Pick the question type: choice (up to 6, single), multi (up to 6), text, when, place, number (choices are up to 4 quick picks), money, upload (CSV).
 6. Questions are short and plain, under 10 words where possible. British spelling. No dashes of any kind. Never use the words AI, assistant, bot, chatbot, smart or magic. Never speak as "I". Helper text is one short optional line. Set escape to a short button like "Still deciding", "No venue yet" or "Not sure" when it helps.
-7. Set done to true when kind and people are known (or Open) and at least two of date, venue and money are known or Open, or after ${MAX_QUESTIONS} questions. When done, question may be null.
+7. Set done to true only when kind, goals, name, date, venue, people, money and help are all known or Open, or after ${MAX_QUESTIONS} questions. When done, question may be null.
 8. understood: short plain phrases for each new fact you pulled out, e.g. "Networking event", "About 250 people".`;
 
 const strOrNull = { type: ["string", "null"] };
