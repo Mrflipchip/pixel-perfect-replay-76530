@@ -2,7 +2,7 @@ import { Calendar, MapPin, Users, Ticket, Sparkles, User, Globe } from "lucide-r
 import { OPEN, type Facts } from "@/lib/onboarding.logic";
 import { cn } from "@/lib/utils";
 
-function Row({ icon: Icon, label, value, k }: { icon: any; label: string; value?: string; k: string }) {
+function Row({ icon: Icon, label, value, k }: { icon: any; label: string; value?: string | undefined; k: string }) {
   const open = value === OPEN;
   return (
     <div className="flex items-start gap-3 border-t border-border py-3.5">
