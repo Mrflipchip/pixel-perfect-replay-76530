@@ -5,6 +5,7 @@ export const OPEN = "Open";
 export const FACT_KEYS = [
   "stage",
   "kind",
+  "goals",
   "name",
   "date",
   "start",
@@ -21,12 +22,12 @@ export const FACT_KEYS = [
   "help",
   "organiser",
   "website",
+  "guests",
 ] as const;
 export type FactKey = (typeof FACT_KEYS)[number];
 export type Facts = Partial<Record<FactKey, string>>;
 
 export const QUESTION_TYPES = [
-  "fork",
   "choice",
   "multi",
   "text",
@@ -48,7 +49,10 @@ export const questionSchema = z.object({
 });
 export type Question = z.infer<typeof questionSchema>;
 
-export type AnswerPayload = { text: string; fields?: Facts; escaped?: boolean };
+export type AnswerPayload = { text: string; fields?: Facts; escaped?: boolean; skipped?: boolean };
+
+/** What the user entered on a screen, so Back can restore it. */
+export type Draft = Record<string, unknown>;
 
 export type StepResult = {
   question: Question | null;
@@ -63,9 +67,9 @@ export const MAX_QUESTIONS = 8;
 
 export const FORK_QUESTION: Question = {
   id: "stage",
-  type: "fork",
+  type: "choice",
   text: "Are you planning an event, or already running one?",
-  helper: "Pick the closest. You can change it later.",
+  helper: "This shapes the next few questions.",
   choices: ["Planning one", "Already running one"],
   escape: null,
   skippable: false,
@@ -75,6 +79,8 @@ export const FORK_QUESTION: Question = {
 export const GROUPS: Record<string, FactKey[]> = {
   stage: ["stage"],
   kind: ["kind"],
+  goals: ["goals"],
+  guests: ["guests"],
   name: ["name"],
   when: ["date", "start", "end"],
   where: ["venue"],
@@ -85,6 +91,17 @@ export const GROUPS: Record<string, FactKey[]> = {
 
 const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = [
   {
+    id: "guests",
+    isKnown: (f) => f.stage !== "Running" || !!f.guests,
+    q: {
+      id: "guests",
+      type: "upload",
+      text: "Add your guest list",
+      helper: "A spreadsheet saved as CSV. We will only ask about gaps.",
+      escape: "Not now",
+    },
+  },
+  {
     id: "kind",
     isKnown: (f) => !!f.kind,
     q: {
@@ -93,6 +110,17 @@ const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = 
       text: "What kind of event is it?",
       choices: ["Workshop", "Networking", "Conference", "Party", "Meetup", "Class"],
       escape: "Still deciding",
+    },
+  },
+  {
+    id: "goals",
+    isKnown: (f) => !!f.goals,
+    q: {
+      id: "goals",
+      type: "multi",
+      text: "What should people get out of it?",
+      choices: ["Meet people", "Learn something", "Find investors", "Find customers", "Build a community"],
+      escape: "Not sure",
     },
   },
   {
@@ -132,8 +160,8 @@ const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = 
     q: {
       id: "help",
       type: "multi",
-      text: "What would help most?",
-      choices: ["Selling tickets", "Promotion", "Guest list", "Check in", "Sponsors", "Follow up"],
+      text: "What can we take off your hands?",
+      choices: ["Finding a venue", "Finding sponsors", "Setting a ticket price", "Volunteers", "Programme", "Budget"],
       escape: "Not sure",
     },
   },
@@ -158,8 +186,9 @@ export function isDone(facts: Facts, questionCount: number): boolean {
 
 export function progressOf(facts: Facts, done: boolean): number {
   if (done) return 1;
-  const n = FALLBACK.filter((s) => s.isKnown(facts)).length;
-  return Math.min(0.95, 0.06 + n / FALLBACK.length);
+  const steps = FALLBACK.filter((s) => s.id !== "guests");
+  const n = steps.filter((s) => s.isKnown(facts)).length;
+  return Math.min(0.95, 0.06 + n / steps.length);
 }
 
 /** Merge new facts in. Empty values never overwrite; real values replace Open. */
@@ -203,8 +232,7 @@ export function validateQuestion(raw: unknown, facts: Facts): Question | null {
   for (const s of [q.text, q.helper, q.escape, ...(q.choices ?? [])]) {
     if (copyProblem(s)) return null;
   }
-  if (["fork", "choice", "multi"].includes(q.type) && (!q.choices || q.choices.length < 2)) return null;
-  if (q.type === "fork" && q.choices!.length !== 2) return null;
+  if (["choice", "multi"].includes(q.type) && (!q.choices || q.choices.length < 2)) return null;
   // Never ask about something already known (including Open).
   const keys = GROUPS[q.id];
   if (keys && keys.every((k) => known(facts[k]))) return null;
