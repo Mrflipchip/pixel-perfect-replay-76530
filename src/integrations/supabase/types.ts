@@ -14,7 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      onboarding_sessions: {
+        Row: {
+          asked: Json
+          created_at: string
+          done: boolean
+          facts: Json
+          id: string
+          question_count: number
+          updated_at: string
+        }
+        Insert: {
+          asked?: Json
+          created_at?: string
+          done?: boolean
+          facts?: Json
+          id?: string
+          question_count?: number
+          updated_at?: string
+        }
+        Update: {
+          asked?: Json
+          created_at?: string
+          done?: boolean
+          facts?: Json
+          id?: string
+          question_count?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
