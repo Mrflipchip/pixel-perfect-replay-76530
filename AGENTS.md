@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Onboarding rules (fallback order, done rule, Open handling, copy checks) live in `src/lib/onboarding.logic.ts` as pure functions with tests; the server function only orchestrates, so rules stay testable.
+- The question model is called through the Lovable AI Gateway `/v1/messages` with a forced tool; its id lives only in `ONBOARDING_MODEL` in `src/lib/onboarding.server.ts`.
+- `onboarding_sessions` has RLS on with no policies; it is only touched by server functions via the admin client, because sessions are anonymous.
