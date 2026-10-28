@@ -102,8 +102,20 @@ export function QuestionCard({ question: q, loading, canGoBack, onBack, onAnswer
   };
 
   const toggle = (c: string) => {
-    if (q.type === "multi") setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]));
-    else setPicked([c]);
+    if (q.type === "multi") {
+      setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]));
+      return;
+    }
+    setPicked([c]);
+    // Single choice: move on straight away.
+    if (loading) return;
+    const fields: Facts = {};
+    if (q.id === "stage") fields.stage = /running|already/i.test(c) ? "Running" : "Planning";
+    else {
+      const k = singleKey(q.id);
+      if (k) fields[k] = c;
+    }
+    onAnswer({ text: c, fields });
   };
 
   const choiceBtn = (c: string, big = false) => (
