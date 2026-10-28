@@ -20,9 +20,10 @@ const inputSchema = z.object({
   questionText: z.string().max(200).optional(),
   answer: z
     .object({
-      text: z.string().max(2000),
+      text: z.string().max(4000),
       fields: z.record(z.string().max(300)).optional(),
       escaped: z.boolean().optional(),
+      skipped: z.boolean().optional(),
     })
     .optional(),
 });
@@ -71,7 +72,7 @@ export const onboarding_answer = createServerFn({ method: "POST" })
 
     // Apply what the screen already knows for sure.
     let facts: Facts = mergeFacts(s.facts ?? {}, answer.fields ?? {});
-    if (answer.escaped) facts = markOpen(facts, qid);
+    if (answer.escaped || answer.skipped) facts = markOpen(facts, qid);
     const questionCount = (s.question_count ?? 0) + 1;
     const asked: Asked[] = [...(s.asked ?? []), { id: qid, text: data.questionText ?? "", answer: answer.text }];
 
@@ -92,7 +93,7 @@ export const onboarding_answer = createServerFn({ method: "POST" })
         signal: ctrl.signal,
       });
       facts = mergeFacts(facts, reply.facts ?? {});
-      if (answer.escaped) facts = markOpen(facts, qid);
+      if (answer.escaped || answer.skipped) facts = markOpen(facts, qid);
       understood = Array.isArray(reply.understood)
         ? reply.understood.filter((u): u is string => typeof u === "string").slice(0, 10)
         : [];

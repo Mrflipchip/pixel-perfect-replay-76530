@@ -1,47 +1,71 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Mic, Square, Upload } from "lucide-react";
-import { GROUPS, type AnswerPayload, type Facts, type Question } from "@/lib/onboarding.logic";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, Check, Mic, Square, Upload } from "lucide-react";
+import { GROUPS, type AnswerPayload, type Draft, type Facts, type Question } from "@/lib/onboarding.logic";
 import { useSpeech } from "@/hooks/use-speech";
 import { cn } from "@/lib/utils";
 
 type Props = {
   question: Question;
+  draft?: Draft | undefined;
   loading: boolean;
   canGoBack: boolean;
   onBack: () => void;
-  onAnswer: (a: AnswerPayload) => void;
+  onAnswer: (a: AnswerPayload, draft: Draft) => void;
 };
 
+const OTHER = "Something else";
 const singleKey = (id: string) => (GROUPS[id]?.length === 1 ? GROUPS[id][0] : null);
 
-const fieldCls =
-  "w-full rounded-xl border border-input bg-card px-4 py-3 text-base text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-ring/30";
-const labelCls = "mb-1.5 block text-xs font-medium uppercase tracking-wider text-muted-foreground";
+const field =
+  "w-full rounded-lg border border-input bg-background px-3.5 py-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-foreground";
+const label = "mb-1.5 block text-sm text-muted-foreground";
+const outlineBtn =
+  "inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-40";
+const option = (on: boolean) =>
+  cn(
+    "flex w-full items-center justify-between gap-3 rounded-lg border bg-background px-4 py-3.5 text-left text-base text-foreground transition-colors hover:border-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+    on ? "border-foreground" : "border-border",
+  );
 
-export function QuestionCard({ question: q, loading, canGoBack, onBack, onAnswer }: Props) {
-  const [picked, setPicked] = useState<string[]>([]);
-  const [text, setText] = useState("");
-  const [when, setWhen] = useState({ date: "", start: "", end: "", timezone: "Europe/London" });
-  const [place, setPlace] = useState({ format: "", venue: "", address: "", link: "" });
-  const [num, setNum] = useState("");
-  const [money, setMoney] = useState({ pricing: "", ticket_price: "", budget: "" });
-  const [csv, setCsv] = useState<{ name: string; rows: number } | null>(null);
-  const speech = useSpeech((t) => onAnswer({ text: t }));
+type State = {
+  picked: string[];
+  other: string;
+  text: string;
+  when: { date: string; start: string; end: string; timezone: string };
+  place: { format: string; venue: string; address: string; link: string };
+  num: string;
+  money: { pricing: string; ticket_price: string; budget: string };
+  csv: { name: string; rows: number; summary: string } | null;
+};
 
-  useEffect(() => {
-    setPicked([]);
-    setText("");
-    setNum("");
-    setCsv(null);
-  }, [q.id, q.text]);
+const initial = (d?: Draft): State => ({
+  picked: [],
+  other: "",
+  text: "",
+  when: { date: "", start: "", end: "", timezone: "Europe/London" },
+  place: { format: "", venue: "", address: "", link: "" },
+  num: "",
+  money: { pricing: "", ticket_price: "", budget: "" },
+  csv: null,
+  ...(d as Partial<State> | undefined),
+});
 
-  const build = (): AnswerPayload | null => {
+export function QuestionCard({ question: q, draft, loading, canGoBack, onBack, onAnswer }: Props) {
+  const [s, setS] = useState<State>(() => initial(draft));
+  const set = (patch: Partial<State>) => setS((p) => ({ ...p, ...patch }));
+  const speech = useSpeech((t) => onAnswer({ text: t }, s));
+  const root = useRef<HTMLDivElement>(null);
+
+  const choices = q.type === "choice" || q.type === "multi" ? [...(q.choices ?? []).slice(0, 6), OTHER] : [];
+
+  const build = (st: State = s): AnswerPayload | null => {
     const fields: Facts = {};
     switch (q.type) {
-      case "fork":
-      case "choice": {
-        const v = picked[0];
-        if (!v) return null;
+      case "choice":
+      case "multi": {
+        const vals = st.picked.map((p) => (p === OTHER ? st.other.trim() : p)).filter(Boolean);
+        if (!vals.length) return null;
+        const v = vals.join(", ");
         if (q.id === "stage") fields.stage = /running|already/i.test(v) ? "Running" : "Planning";
         else {
           const k = singleKey(q.id);
@@ -49,223 +73,261 @@ export function QuestionCard({ question: q, loading, canGoBack, onBack, onAnswer
         }
         return { text: v, fields };
       }
-      case "multi": {
-        if (!picked.length) return null;
-        const v = picked.join(", ");
-        const k = singleKey(q.id);
-        if (k) fields[k] = v;
-        return { text: v, fields };
-      }
       case "text": {
-        if (!text.trim()) return null;
+        if (!st.text.trim()) return null;
         const k = singleKey(q.id);
-        if (k) fields[k] = text.trim();
-        return { text: text.trim(), fields };
+        if (k) fields[k] = st.text.trim();
+        return { text: st.text.trim(), fields };
       }
       case "when": {
-        if (!when.date) return null;
-        Object.assign(fields, Object.fromEntries(Object.entries(when).filter(([, v]) => v)));
-        return { text: `On ${when.date} ${when.start}${when.end ? " to " + when.end : ""} (${when.timezone})`, fields };
+        if (!st.when.date) return null;
+        Object.assign(fields, Object.fromEntries(Object.entries(st.when).filter(([, v]) => v)));
+        return { text: `On ${st.when.date} ${st.when.start}${st.when.end ? " to " + st.when.end : ""} (${st.when.timezone})`, fields };
       }
       case "place": {
-        if (!place.format) return null;
-        Object.assign(fields, Object.fromEntries(Object.entries(place).filter(([, v]) => v)));
-        return { text: [place.format, place.venue, place.address, place.link].filter(Boolean).join(", "), fields };
+        if (!st.place.format) return null;
+        Object.assign(fields, Object.fromEntries(Object.entries(st.place).filter(([, v]) => v)));
+        return { text: Object.values(st.place).filter(Boolean).join(", "), fields };
       }
       case "number": {
-        if (!num) return null;
-        fields.people = num;
-        return { text: `${num} people`, fields };
+        if (!st.num) return null;
+        fields.people = st.num;
+        return { text: `${st.num} people`, fields };
       }
       case "money": {
-        if (!money.pricing) return null;
-        fields.pricing = money.pricing;
-        if (money.ticket_price) fields.ticket_price = `£${money.ticket_price}`;
-        if (money.budget) fields.budget = `£${money.budget}`;
+        if (!st.money.pricing) return null;
+        fields.pricing = st.money.pricing;
+        if (st.money.ticket_price) fields.ticket_price = `£${st.money.ticket_price}`;
+        if (st.money.budget) fields.budget = `£${st.money.budget}`;
         return {
-          text: [money.pricing, money.ticket_price && `tickets £${money.ticket_price}`, money.budget && `budget £${money.budget}`]
+          text: [st.money.pricing, st.money.ticket_price && `tickets £${st.money.ticket_price}`, st.money.budget && `budget £${st.money.budget}`]
             .filter(Boolean)
             .join(", "),
           fields,
         };
       }
       case "upload":
-        if (!csv) return null;
-        return { text: `Uploaded ${csv.name} with ${csv.rows} rows`, fields };
+        if (!st.csv) return null;
+        fields.guests = `${st.csv.rows} rows`;
+        return { text: st.csv.summary, fields };
     }
   };
 
   const ready = !!build();
   const submit = () => {
     const a = build();
-    if (a && !loading) onAnswer(a);
+    if (a && !loading) onAnswer(a, s);
   };
+  const skip = () => !loading && onAnswer({ text: "Skipped", skipped: true }, s);
 
-  const toggle = (c: string) => {
+  const pick = (c: string) => {
     if (q.type === "multi") {
-      setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]));
+      set({ picked: s.picked.includes(c) ? s.picked.filter((x) => x !== c) : [...s.picked, c] });
       return;
     }
-    setPicked([c]);
-    // Single choice: move on straight away.
-    if (loading) return;
-    const fields: Facts = {};
-    if (q.id === "stage") fields.stage = /running|already/i.test(c) ? "Running" : "Planning";
-    else {
-      const k = singleKey(q.id);
-      if (k) fields[k] = c;
+    const next = { ...s, picked: [c] };
+    setS(next);
+    // Single choice moves on straight away, unless they need to type.
+    if (c !== OTHER && !loading) {
+      const a = build(next);
+      if (a) onAnswer(a, next);
     }
-    onAnswer({ text: c, fields });
   };
 
-  const choiceBtn = (c: string, big = false) => (
-    <button
-      key={c}
-      type="button"
-      onClick={() => toggle(c)}
-      aria-pressed={picked.includes(c)}
-      className={cn(
-        "rounded-2xl border bg-card text-left font-medium text-foreground transition hover:border-foreground/40",
-        big ? "p-6 font-display text-xl" : "px-4 py-3.5 text-base",
-        picked.includes(c) ? "border-accent ring-2 ring-accent/30" : "border-border",
-      )}
-    >
-      {c}
-    </button>
-  );
+  // Keyboard: number keys pick options, Enter continues.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      const typing = t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA");
+      if (!typing && choices.length && /^[1-9]$/.test(e.key)) {
+        const c = choices[Number(e.key) - 1];
+        if (c) {
+          e.preventDefault();
+          pick(c);
+        }
+      } else if (e.key === "Enter" && !e.shiftKey && !(t && t.tagName === "BUTTON")) {
+        e.preventDefault();
+        submit();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const hint =
+    q.type === "choice" ? "Pick one" : q.type === "multi" ? "Pick everything that applies" : null;
 
   return (
-    <div className={cn("relative rounded-3xl border border-border bg-card p-6 shadow-card sm:p-8", loading && "pointer-events-none")}>
-      <div key={q.id + q.text} className={cn("animate-rise transition-opacity", loading && "opacity-40")}>
-        <h2 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">{q.text}</h2>
-        {q.helper && <p className="mt-2 text-muted-foreground">{q.helper}</p>}
+    <div ref={root} className={cn(loading && "pointer-events-none")}>
+      <div className={cn("transition-opacity duration-200", loading && "opacity-40")}>
+        <h2 className="text-question text-foreground">{q.text}</h2>
+        <p className="mt-2 min-h-6 text-base text-muted-foreground">{q.helper || hint || "\u00a0"}</p>
 
-        <div className="mt-7 space-y-3">
-          {q.type === "fork" && <div className="grid gap-3 sm:grid-cols-2">{(q.choices ?? []).map((c) => choiceBtn(c, true))}</div>}
-          {(q.type === "choice" || q.type === "multi") && (
-            <div className="grid gap-2.5 sm:grid-cols-2">{(q.choices ?? []).slice(0, 6).map((c) => choiceBtn(c))}</div>
+        <div className="mt-8 space-y-2.5">
+          {choices.length > 0 && (
+            <>
+              {q.helper && hint && <p className="text-sm text-muted-foreground">{hint}</p>}
+              <div role={q.type === "multi" ? "group" : "radiogroup"} aria-label={q.text} className="grid gap-2.5">
+                {choices.map((c, i) => {
+                  const on = s.picked.includes(c);
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      role={q.type === "multi" ? "checkbox" : "radio"}
+                      aria-checked={on}
+                      onClick={() => pick(c)}
+                      className={option(on)}
+                    >
+                      <span className="flex items-center gap-3">
+                        <kbd className="hidden h-6 w-6 items-center justify-center rounded border border-border text-xs text-muted-foreground sm:inline-flex">
+                          {i + 1}
+                        </kbd>
+                        {c}
+                      </span>
+                      {on && <Check className="h-4 w-4" />}
+                    </button>
+                  );
+                })}
+              </div>
+              {s.picked.includes(OTHER) && (
+                <input
+                  autoFocus
+                  aria-label="Something else"
+                  className={cn(field, "animate-rise")}
+                  value={s.other}
+                  onChange={(e) => set({ other: e.target.value })}
+                  placeholder="Type it here"
+                />
+              )}
+            </>
           )}
+
           {q.type === "text" && (
-            <input
-              autoFocus
-              className={fieldCls}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && submit()}
-              placeholder="Type here"
-            />
+            <input autoFocus aria-label={q.text} className={field} value={s.text} onChange={(e) => set({ text: e.target.value })} placeholder="Type here" />
           )}
+
           {q.type === "when" && (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="sm:col-span-2"><span className={labelCls}>Date</span>
-                <input type="date" className={fieldCls} value={when.date} onChange={(e) => setWhen({ ...when, date: e.target.value })} /></label>
-              <label><span className={labelCls}>Starts</span>
-                <input type="time" className={fieldCls} value={when.start} onChange={(e) => setWhen({ ...when, start: e.target.value })} /></label>
-              <label><span className={labelCls}>Ends</span>
-                <input type="time" className={fieldCls} value={when.end} onChange={(e) => setWhen({ ...when, end: e.target.value })} /></label>
-              <label className="sm:col-span-2"><span className={labelCls}>Timezone</span>
-                <select className={fieldCls} value={when.timezone} onChange={(e) => setWhen({ ...when, timezone: e.target.value })}>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="col-span-2"><span className={label}>Date</span>
+                <input type="date" className={field} value={s.when.date} onChange={(e) => set({ when: { ...s.when, date: e.target.value } })} /></label>
+              <label><span className={label}>Starts</span>
+                <input type="time" className={field} value={s.when.start} onChange={(e) => set({ when: { ...s.when, start: e.target.value } })} /></label>
+              <label><span className={label}>Ends</span>
+                <input type="time" className={field} value={s.when.end} onChange={(e) => set({ when: { ...s.when, end: e.target.value } })} /></label>
+              <label className="col-span-2"><span className={label}>Timezone</span>
+                <select className={field} value={s.when.timezone} onChange={(e) => set({ when: { ...s.when, timezone: e.target.value } })}>
                   {["Europe/London", "Europe/Paris", "Africa/Lagos", "Africa/Nairobi", "America/New_York", "Asia/Dubai"].map((t) => <option key={t}>{t}</option>)}
                 </select></label>
             </div>
           )}
+
           {q.type === "place" && (
             <>
-              <div className="grid grid-cols-3 gap-2">
+              <div role="radiogroup" aria-label="Format" className="grid grid-cols-3 gap-2">
                 {["In person", "Online", "Hybrid"].map((f) => (
-                  <button key={f} type="button" onClick={() => setPlace({ ...place, format: f })}
-                    className={cn("rounded-xl border bg-card px-3 py-3 font-medium transition", place.format === f ? "border-accent ring-2 ring-accent/30" : "border-border")}>{f}</button>
+                  <button key={f} type="button" role="radio" aria-checked={s.place.format === f} onClick={() => set({ place: { ...s.place, format: f } })}
+                    className={cn(option(s.place.format === f), "justify-center px-2")}>{f}</button>
                 ))}
               </div>
-              {(place.format === "In person" || place.format === "Hybrid") && (
-                <>
-                  <input className={fieldCls} placeholder="Venue name" value={place.venue} onChange={(e) => setPlace({ ...place, venue: e.target.value })} />
-                  <input className={fieldCls} placeholder="Address" value={place.address} onChange={(e) => setPlace({ ...place, address: e.target.value })} />
-                </>
+              {(s.place.format === "In person" || s.place.format === "Hybrid") && (
+                <div className="animate-rise space-y-2.5">
+                  <input aria-label="Venue name" className={field} placeholder="Venue name" value={s.place.venue} onChange={(e) => set({ place: { ...s.place, venue: e.target.value } })} />
+                  <input aria-label="Address" className={field} placeholder="Address" value={s.place.address} onChange={(e) => set({ place: { ...s.place, address: e.target.value } })} />
+                </div>
               )}
-              {(place.format === "Online" || place.format === "Hybrid") && (
-                <input className={fieldCls} placeholder="Meeting link" value={place.link} onChange={(e) => setPlace({ ...place, link: e.target.value })} />
+              {(s.place.format === "Online" || s.place.format === "Hybrid") && (
+                <input aria-label="Meeting link" className={cn(field, "animate-rise")} placeholder="Meeting link" value={s.place.link} onChange={(e) => set({ place: { ...s.place, link: e.target.value } })} />
               )}
             </>
           )}
+
           {q.type === "number" && (
             <>
-              <input type="number" min={1} autoFocus className={fieldCls} value={num} onChange={(e) => setNum(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()} placeholder="Number of people" />
+              <input type="number" min={1} autoFocus aria-label="Number of people" className={field} value={s.num} onChange={(e) => set({ num: e.target.value })} placeholder="Number of people" />
               <div className="flex flex-wrap gap-2">
-                {(q.choices ?? []).slice(0, 4).map((c) => (
-                  <button key={c} type="button" onClick={() => setNum(c.replace(/\D/g, ""))}
-                    className={cn("rounded-full border px-4 py-1.5 text-sm font-medium", num === c.replace(/\D/g, "") ? "border-accent bg-accent text-accent-foreground" : "border-border bg-card")}>{c}</button>
-                ))}
+                {(q.choices ?? []).slice(0, 4).map((c) => {
+                  const v = c.replace(/\D/g, "");
+                  return (
+                    <button key={c} type="button" onClick={() => set({ num: v })}
+                      className={cn("rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:border-foreground", s.num === v ? "border-foreground" : "border-border")}>{c}</button>
+                  );
+                })}
               </div>
             </>
           )}
+
           {q.type === "money" && (
             <>
-              <div className="grid grid-cols-2 gap-2">
+              <div role="radiogroup" aria-label="Free or paid" className="grid grid-cols-2 gap-2">
                 {["Free", "Paid"].map((p) => (
-                  <button key={p} type="button" onClick={() => setMoney({ ...money, pricing: p })}
-                    className={cn("rounded-xl border bg-card px-3 py-3 font-medium", money.pricing === p ? "border-accent ring-2 ring-accent/30" : "border-border")}>{p}</button>
+                  <button key={p} type="button" role="radio" aria-checked={s.money.pricing === p} onClick={() => set({ money: { ...s.money, pricing: p } })}
+                    className={cn(option(s.money.pricing === p), "justify-center")}>{p}</button>
                 ))}
               </div>
-              {money.pricing === "Paid" && (
-                <label className="block"><span className={labelCls}>Ticket price, £ (optional)</span>
-                  <input type="number" min={0} className={fieldCls} value={money.ticket_price} onChange={(e) => setMoney({ ...money, ticket_price: e.target.value })} /></label>
+              {s.money.pricing === "Paid" && (
+                <label className="block animate-rise"><span className={label}>Ticket price in £, optional</span>
+                  <input type="number" min={0} className={field} value={s.money.ticket_price} onChange={(e) => set({ money: { ...s.money, ticket_price: e.target.value } })} /></label>
               )}
-              <label className="block"><span className={labelCls}>Budget, £ (optional)</span>
-                <input type="number" min={0} className={fieldCls} value={money.budget} onChange={(e) => setMoney({ ...money, budget: e.target.value })} /></label>
+              <label className="block"><span className={label}>Budget in £, optional</span>
+                <input type="number" min={0} className={field} value={s.money.budget} onChange={(e) => set({ money: { ...s.money, budget: e.target.value } })} /></label>
             </>
           )}
+
           {q.type === "upload" && (
-            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-border bg-muted/50 p-10 text-center text-muted-foreground hover:border-accent">
-              <Upload className="h-6 w-6" />
-              <span>{csv ? `${csv.name}, ${csv.rows} rows` : "Drop a spreadsheet (CSV) here, or click to choose"}</span>
+            <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-border p-10 text-center text-muted-foreground transition-colors hover:border-foreground focus-within:border-foreground">
+              <Upload className="h-5 w-5" />
+              <span className="text-foreground">{s.csv ? s.csv.name : "Drop a CSV here, or choose a file"}</span>
+              {s.csv && <span className="text-sm">{s.csv.rows} rows</span>}
               <input type="file" accept=".csv,text/csv" className="sr-only" onChange={async (e) => {
                 const f = e.target.files?.[0];
                 if (!f) return;
-                const t = await f.text();
-                setCsv({ name: f.name, rows: Math.max(0, t.trim().split(/\r?\n/).length - 1) });
+                const lines = (await f.text()).trim().split(/\r?\n/);
+                const rows = Math.max(0, lines.length - 1);
+                const summary = `Uploaded ${f.name}, ${rows} rows. Columns: ${lines[0] ?? ""}. First rows:\n${lines.slice(1, 6).join("\n")}`.slice(0, 3500);
+                set({ csv: { name: f.name, rows, summary } });
               }} />
             </label>
           )}
         </div>
 
         {speech.listening && (
-          <p className="mt-4 rounded-xl bg-muted px-4 py-3 text-sm text-foreground">
-            <span className="mr-2 inline-block h-2 w-2 animate-breathe rounded-full bg-accent" />
-            {speech.interim || "Listening…"}
+          <p className="mt-4 flex items-center gap-2 rounded-lg border border-border px-4 py-3 text-sm text-foreground">
+            <span className="inline-block h-2 w-2 animate-breathe rounded-full bg-foreground" />
+            {speech.interim || "Listening"}
           </p>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-2">
-          {canGoBack && (
-            <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-4 w-4" /> Back
-            </button>
-          )}
+        <div className="mt-6 flex flex-wrap gap-2">
           {speech.supported && (
-            <button type="button" onClick={speech.listening ? speech.stop : speech.start}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground hover:border-foreground/40">
+            <button type="button" onClick={speech.listening ? speech.stop : speech.start} className={outlineBtn}>
               {speech.listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-4 w-4" />}
               {speech.listening ? "Stop" : "Speak instead"}
             </button>
           )}
           {q.escape && (
-            <button type="button" onClick={() => onAnswer({ text: q.escape!, escaped: true })}
-              className="rounded-full px-4 py-2 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <button type="button" onClick={() => onAnswer({ text: q.escape!, escaped: true }, s)} className={outlineBtn}>
               {q.escape}
             </button>
           )}
-          <button type="button" onClick={submit} disabled={!ready}
-            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-30">
-            Continue <ArrowRight className="h-4 w-4" />
+        </div>
+      </div>
+
+      <div className="mt-10 flex items-center gap-2 border-t border-border pt-5">
+        <button type="button" onClick={onBack} disabled={!canGoBack} className={outlineBtn}>
+          <ArrowLeft className="h-4 w-4" /> Back
+        </button>
+        {loading && <span aria-live="polite" className="ml-1 h-1.5 w-1.5 animate-breathe rounded-full bg-foreground" />}
+        <div className="ml-auto flex gap-2">
+          {q.id !== "stage" && (
+            <button type="button" onClick={skip} className={outlineBtn}>Skip</button>
+          )}
+          <button type="button" onClick={submit} disabled={!ready || loading}
+            className="rounded-lg bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:opacity-30">
+            Continue
           </button>
         </div>
       </div>
-      {loading && (
-        <div className="absolute inset-x-8 bottom-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="h-1.5 w-1.5 animate-breathe rounded-full bg-accent" /> Thinking about the next question
-        </div>
-      )}
     </div>
   );
 }
