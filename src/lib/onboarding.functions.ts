@@ -84,7 +84,7 @@ export const onboarding_answer = createServerFn({ method: "POST" })
     const timer = setTimeout(() => ctrl.abort(), MODEL_TIMEOUT_MS);
     try {
       const reply = await askModel({
-        facts,
+        facts: facts as any,
         asked: asked.slice(0, -1),
         latestQuestion: data.questionText ?? "",
         answer: answer.text,
@@ -116,8 +116,8 @@ export const onboarding_answer = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("onboarding_sessions")
       .update({
-        facts,
-        asked,
+        facts: facts as any,
+        asked: asked as any,
         question_count: questionCount,
         done,
         updated_at: new Date().toISOString(),
