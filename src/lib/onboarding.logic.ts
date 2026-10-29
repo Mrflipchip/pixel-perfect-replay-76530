@@ -23,6 +23,10 @@ export const FACT_KEYS = [
   "organiser",
   "website",
   "guests",
+  "audience",
+  "sponsors",
+  "volunteers",
+  "programme",
 ] as const;
 export type FactKey = (typeof FACT_KEYS)[number];
 export type Facts = Partial<Record<FactKey, string>>;
@@ -237,4 +241,52 @@ export function validateQuestion(raw: unknown, facts: Facts): Question | null {
   const keys = GROUPS[q.id];
   if (keys && keys.every((k) => known(facts[k]))) return null;
   return q;
+}
+
+/** Which single field a free typed answer fills when the model cannot help. */
+const FREE_TEXT_KEY: Record<string, FactKey> = {
+  kind: "kind",
+  goals: "goals",
+  name: "name",
+  when: "date",
+  where: "venue",
+  people: "people",
+  money: "pricing",
+  help: "help",
+};
+export function freeTextFields(questionId: string, text: string): Facts {
+  const k = FREE_TEXT_KEY[questionId];
+  const t = text.trim();
+  if (!k || !t) return {};
+  if (k === "pricing") return /free/i.test(t) ? { pricing: "Free" } : /paid|£|\d/i.test(t) ? { pricing: "Paid" } : {};
+  return mergeFacts({}, { [k]: t });
+}
+
+/** Chat chips for a question, plus the field a chip fills. */
+export function chipsFor(q: Question): { chips: string[]; multi: boolean; key: FactKey | null } {
+  if (q.id === "stage") return { chips: q.choices ?? [], multi: false, key: "stage" };
+  if (q.type === "money") return { chips: ["Free", "Paid"], multi: false, key: "pricing" };
+  if (q.type === "upload") return { chips: [], multi: false, key: "guests" };
+  const key = FREE_TEXT_KEY[q.id] ?? (GROUPS[q.id]?.length === 1 ? GROUPS[q.id][0] : null);
+  if (q.type === "choice" || q.type === "multi" || q.type === "number")
+    return { chips: (q.choices ?? []).slice(0, 6), multi: q.type === "multi", key };
+  return { chips: [], multi: false, key };
+}
+
+const OPEN_LABELS: [FactKey, string][] = [
+  ["kind", "kind of event"],
+  ["name", "name"],
+  ["date", "date"],
+  ["venue", "venue"],
+  ["people", "numbers"],
+  ["pricing", "ticket price"],
+  ["budget", "budget"],
+  ["goals", "goals"],
+];
+/** One closing line that points to what is still open. */
+export function doneLine(f: Facts): string {
+  const open = OPEN_LABELS.filter(([k]) => !known(f[k]) || f[k] === OPEN).map(([, l]) => l);
+  if (!open.length) return "All done. Everything is on your dashboard.";
+  const list = open.length > 1 ? open.slice(0, -1).join(", ") + " and " + open[open.length - 1] : open[0];
+  return `All done for now. Still open: ${list}.`;
 }

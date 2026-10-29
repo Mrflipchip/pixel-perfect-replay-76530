@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   FORK_QUESTION,
   fallbackQuestion,
+  freeTextFields,
   isDone,
   markOpen,
   mergeFacts,
@@ -102,6 +103,9 @@ export const onboarding_answer = createServerFn({ method: "POST" })
       if (question || modelDone) source = "model";
     } catch (e) {
       console.error("onboarding model failed, using fallback:", (e as Error).message);
+      if (!answer.escaped && !answer.skipped && !Object.keys(answer.fields ?? {}).length) {
+        facts = mergeFacts(facts, freeTextFields(qid, answer.text));
+      }
     } finally {
       clearTimeout(timer);
     }
