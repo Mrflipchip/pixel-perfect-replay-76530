@@ -13,3 +13,4 @@
 - Onboarding rules (fallback order, done rule, Open handling, copy checks) live in `src/lib/onboarding.logic.ts` as pure functions with tests; the server function only orchestrates, so rules stay testable.
 - The question model is called through the Lovable AI Gateway `/v1/messages` with a forced tool; its id lives only in `ONBOARDING_MODEL` in `src/lib/onboarding.server.ts`.
 - `onboarding_sessions` has RLS on with no policies; it is only touched by server functions via the admin client, because sessions are anonymous.
+- The onboarding UI is a chat panel (`ChatPanel`) plus an editable dashboard (`Dashboard`); chip to field mapping, free text fallback and the closing line live in `onboarding.logic.ts` so both the server and the chat share them.

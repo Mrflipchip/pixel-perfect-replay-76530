@@ -115,3 +115,12 @@
 @utility animate-rise { animation: rise .22s ease-out both; }
 @utility animate-breathe { animation: breathe 1.2s ease-in-out infinite; }
 @utility text-question { font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; @media (width >= 640px) { font-size: 32px; } }
+@keyframes fill { 0% { opacity: 0; background-color: var(--color-border); } 40% { opacity: 1; background-color: var(--color-border); } 100% { opacity: 1; background-color: transparent; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.85) translateY(4px); } 70% { opacity: 1; transform: scale(1.04); } 100% { opacity: 1; transform: none; } }
+@keyframes hop { 0%,100% { transform: none; } 40% { transform: translateY(-4px) scale(1.15); } }
+@utility animate-fill { animation: fill 1.4s ease-out both; }
+@utility animate-pop { animation: pop .32s cubic-bezier(.3,1.4,.5,1) both; }
+@utility animate-hop { animation: hop .45s ease-out 1; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}

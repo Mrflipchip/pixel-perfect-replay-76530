@@ -3,6 +3,8 @@ import { z } from "zod";
 import {
   FORK_QUESTION,
   fallbackQuestion,
+  freeTextFields,
+  statedGoals,
   isDone,
   markOpen,
   mergeFacts,
@@ -98,14 +100,18 @@ export const onboarding_answer = createServerFn({ method: "POST" })
         ? reply.understood.filter((u): u is string => typeof u === "string").slice(0, 10)
         : [];
       modelDone = reply.done === true;
-      question = reply.question ? validateQuestion(reply.question, facts) : null;
+      question = reply.question ? validateQuestion(reply.question, statedGoals(facts)) : null;
       if (question || modelDone) source = "model";
     } catch (e) {
       console.error("onboarding model failed, using fallback:", (e as Error).message);
+      if (!answer.escaped && !answer.skipped && !Object.keys(answer.fields ?? {}).length) {
+        facts = mergeFacts(facts, freeTextFields(qid, answer.text));
+      }
     } finally {
       clearTimeout(timer);
     }
 
+    facts = statedGoals(facts);
     let done = isDone(facts, questionCount) || (modelDone && isDone(facts, questionCount));
     if (!done && !question) {
       question = fallbackQuestion(facts);
