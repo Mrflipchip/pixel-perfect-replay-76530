@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
+import { statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
 
 describe("onboarding rules", () => {
   it("fallback follows the fixed order and skips known facts", () => {
