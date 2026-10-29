@@ -290,3 +290,9 @@ export function doneLine(f: Facts): string {
   const list = open.length > 1 ? open.slice(0, -1).join(", ") + " and " + open[open.length - 1] : open[0];
   return `All done for now. Still open: ${list}.`;
 }
+
+/** Goals stated by the kind itself: a networking event is for meeting people. */
+export function statedGoals(f: Facts): Facts {
+  if (!f.goals && f.kind && /network/i.test(f.kind)) return { ...f, goals: "Meet people" };
+  return f;
+}

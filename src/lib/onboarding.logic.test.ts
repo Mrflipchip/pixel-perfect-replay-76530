@@ -39,3 +39,14 @@ describe("onboarding rules", () => {
     expect(validateQuestion(base, { people: "250" })).toBeNull();
   });
 });
+
+describe("chat additions", () => {
+  it("a networking event states Meet people, but never overwrites goals", () => {
+    expect(statedGoals({ kind: "Networking" }).goals).toBe("Meet people");
+    expect(statedGoals({ kind: "Networking", goals: "Find investors" }).goals).toBe("Find investors");
+    expect(statedGoals({ kind: "Workshop" }).goals).toBeUndefined();
+  });
+  it("closing line points to open items", () => {
+    expect(doneLine({ kind: "Party", name: "X", date: "2026-01-01", venue: "Open", people: "20", pricing: "Free", budget: "£1", goals: "Meet people" })).toBe("All done for now. Still open: venue.");
+  });
+});
