@@ -267,7 +267,8 @@ export function chipsFor(q: Question): { chips: string[]; multi: boolean; key: F
   if (q.id === "stage") return { chips: q.choices ?? [], multi: false, key: "stage" };
   if (q.type === "money") return { chips: ["Free", "Paid"], multi: false, key: "pricing" };
   if (q.type === "upload") return { chips: [], multi: false, key: "guests" };
-  const key = FREE_TEXT_KEY[q.id] ?? (GROUPS[q.id]?.length === 1 ? GROUPS[q.id][0] : null);
+  const g = GROUPS[q.id];
+  const key: FactKey | null = FREE_TEXT_KEY[q.id] ?? (g && g.length === 1 ? (g[0] ?? null) : null);
   if (q.type === "choice" || q.type === "multi" || q.type === "number")
     return { chips: (q.choices ?? []).slice(0, 6), multi: q.type === "multi", key };
   return { chips: [], multi: false, key };

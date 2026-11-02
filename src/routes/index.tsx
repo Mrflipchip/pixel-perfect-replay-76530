@@ -69,7 +69,7 @@ function Onboarding() {
   const answer = async (a: AnswerPayload) => {
     if (!question || loading) return;
     const q = question;
-    say("a", a.text.startsWith("Uploaded ") ? a.text.split(":")[0] : a.text);
+    say("a", a.text.startsWith("Uploaded ") ? (a.text.split(":")[0] ?? a.text) : a.text);
     const fields = { ...edits.current, ...(a.fields ?? {}) };
     edits.current = {};
     let optimistic = mergeFacts(factsRef.current, fields);
@@ -133,9 +133,9 @@ function Onboarding() {
           aria-label={open ? "Show dashboard" : "Show conversation"}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          onTouchStart={(e) => ((e.currentTarget as any)._y = e.touches[0].clientY)}
+          onTouchStart={(e) => ((e.currentTarget as any)._y = (e.touches[0]?.clientY ?? 0))}
           onTouchEnd={(e) => {
-            const dy = e.changedTouches[0].clientY - ((e.currentTarget as any)._y ?? 0);
+            const dy = (e.changedTouches[0]?.clientY ?? 0) - ((e.currentTarget as any)._y ?? 0);
             if (Math.abs(dy) > 24) {
               e.preventDefault();
               setOpen(dy < 0);
