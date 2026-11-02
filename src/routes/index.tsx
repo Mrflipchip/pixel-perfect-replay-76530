@@ -2,8 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { ChatPanel, type Msg } from "@/components/onboarding/ChatPanel";
-import { OpsDashboard } from "@/components/ops/OpsDashboard";
-import { SAMPLE_EVENT, applyFacts, type Event } from "@/lib/event";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight } from "lucide-react";
+import { saveFacts } from "@/lib/event-store";
 import { onboarding_answer } from "@/lib/onboarding.functions";
 import {
   FORK_QUESTION,
@@ -16,7 +17,6 @@ import {
   type Facts,
   type Question,
 } from "@/lib/onboarding.logic";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -43,9 +43,13 @@ function Onboarding() {
   const [facts, setFacts] = useState<Facts>({});
   const [progress, setProgress] = useState(0.04);
   const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(true);
-  const [event, setEventState] = useState<Event>(SAMPLE_EVENT);
-  const setEvent = (fn: (e: Event) => Event) => setEventState(fn);
+  const navigate = useNavigate();
+  useEffect(() => saveFacts(facts), [facts]);
+  useEffect(() => {
+    if (question) return;
+    const t = setTimeout(() => navigate({ to: "/dashboard" }), 2500);
+    return () => clearTimeout(t);
+  }, [question, navigate]);
   const edits = useRef<Facts>({});
   const factsRef = useRef(facts);
   factsRef.current = facts;
@@ -112,49 +116,17 @@ function Onboarding() {
   };
 
   return (
-    <main className="min-h-dvh bg-background lg:flex">
-      <div
-        role="progressbar"
-        aria-label="Progress"
-        aria-valuenow={Math.round(progress * 100)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        className="fixed inset-x-0 top-0 z-30 h-0.5 bg-border lg:left-[420px]"
-      >
-        <div className="h-full bg-foreground transition-[width] duration-500 ease-out" style={{ width: `${Math.round(progress * 100)}%` }} />
+    <main className="chat-theme flex h-dvh flex-col bg-primary">
+      <div role="progressbar" aria-label="Progress" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100} className="h-1 bg-primary-foreground/10">
+        <div className="h-full bg-accent-glow transition-[width] duration-500 ease-out" style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
-
-      <aside
-        className={cn(
-          "fixed inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-lg bg-primary transition-[height] duration-300 ease-out motion-reduce:transition-none",
-          open ? "h-[72dvh]" : "h-[8.5rem]",
-          "lg:sticky lg:top-0 lg:h-dvh lg:w-[420px] lg:shrink-0 lg:rounded-none",
-        )}
-      >
-        <button
-          type="button"
-          aria-label={open ? "Show dashboard" : "Show conversation"}
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-          onTouchStart={(e) => ((e.currentTarget as any)._y = (e.touches[0]?.clientY ?? 0))}
-          onTouchEnd={(e) => {
-            const dy = (e.changedTouches[0]?.clientY ?? 0) - ((e.currentTarget as any)._y ?? 0);
-            if (Math.abs(dy) > 24) {
-              e.preventDefault();
-              setOpen(dy < 0);
-            }
-          }}
-          className="flex h-6 shrink-0 items-center justify-center lg:hidden"
-        >
-          <span className="h-1 w-10 rounded-full bg-muted-foreground" />
-        </button>
-        <div className="min-h-0 flex-1">
-          <ChatPanel messages={messages} question={question} loading={loading} onAnswer={answer} />
-        </div>
-      </aside>
-
-      <div className={cn("min-w-0 flex-1", open ? "pb-[74dvh]" : "pb-40", "lg:pb-0")}>
-        <OpsDashboard event={applyFacts(event, facts)} setEvent={setEvent} />
+      <div className="flex justify-end px-5 pt-3">
+        <Link to="/dashboard" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:text-primary-foreground">
+          {question ? "Skip to dashboard" : "Open your dashboard"} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+      <div className="mx-auto min-h-0 w-full max-w-2xl flex-1">
+        <ChatPanel messages={messages} question={question} loading={loading} onAnswer={answer} />
       </div>
     </main>
   );
