@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowLeft, ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, ChevronsUpDown, ClipboardList, Coins, Flag, Handshake,
+  ArrowLeft, ArrowRight, Bell, CalendarDays, Check, ChevronDown, ChevronRight, ClipboardList, Coins, Flag, Handshake,
   HandHeart, Home, Inbox, LayoutGrid, ListChecks, Mail, MapPin, Menu, MessageSquare, Mic2, MoreVertical, PanelLeft, Pencil, Plus,
   PoundSterling, Search, SlidersHorizontal, Target, Trash2, Users, X,
 } from "lucide-react";
@@ -697,4 +697,3 @@ function Goals({ e, setEvent }: Pick<Props, "setEvent"> & { e: Event }) {
   );
 }
 
-export { ChevronsUpDown };
