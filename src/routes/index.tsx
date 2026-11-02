@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { ChatPanel, type Msg } from "@/components/onboarding/ChatPanel";
-import { Dashboard } from "@/components/onboarding/Dashboard";
+import { OpsDashboard } from "@/components/ops/OpsDashboard";
+import { SAMPLE_EVENT, applyFacts, type Event } from "@/lib/event";
 import { onboarding_answer } from "@/lib/onboarding.functions";
 import {
   FORK_QUESTION,
@@ -43,6 +44,8 @@ function Onboarding() {
   const [progress, setProgress] = useState(0.04);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(true);
+  const [event, setEventState] = useState<Event>(SAMPLE_EVENT);
+  const setEvent = (fn: (e: Event) => Event) => setEventState(fn);
   const edits = useRef<Facts>({});
   const factsRef = useRef(facts);
   factsRef.current = facts;
@@ -151,7 +154,7 @@ function Onboarding() {
       </aside>
 
       <div className={cn("min-w-0 flex-1", open ? "pb-[74dvh]" : "pb-40", "lg:pb-0")}>
-        <Dashboard facts={facts} onEdit={onEdit} />
+        <OpsDashboard event={applyFacts(event, facts)} setEvent={setEvent} />
       </div>
     </main>
   );
