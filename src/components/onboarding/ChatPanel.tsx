@@ -3,6 +3,7 @@ import { ArrowUp, Mic, Square, Upload } from "lucide-react";
 import { chipsFor, type AnswerPayload, type Question } from "@/lib/onboarding.logic";
 import { useSpeech } from "@/hooks/use-speech";
 import { cn } from "@/lib/utils";
+import { EventAvatar } from "./EventAvatar";
 
 export type Msg = { id: number; role: "q" | "a"; text: string };
 
@@ -87,7 +88,7 @@ export function ChatPanel({ messages, question, loading, onAnswer }: Props) {
   const chipAnswer = (vals: string[]) => {
     const v = vals.join(", ");
     const fields: Record<string, string> = {};
-    if (spec.key === "stage") fields.stage = /running|already/i.test(v) ? "Running" : "Planning";
+    if (spec.key === "stage") fields["stage"] = /running|already/i.test(v) ? "Running" : "Planning";
     else if (spec.key) fields[spec.key] = v;
     onAnswer({ text: v, fields });
   };
@@ -122,11 +123,9 @@ export function ChatPanel({ messages, question, loading, onAnswer }: Props) {
   return (
     <div className="flex h-full flex-col bg-primary text-primary-foreground">
       <div className="flex items-center gap-3 px-5 pb-3 pt-4 lg:px-7 lg:pt-7">
-        <span
-          key={lastQ?.id ?? 0}
-          aria-hidden
-          className={cn("h-2.5 w-2.5 rounded-full bg-primary-foreground", loading ? "animate-breathe" : "animate-hop")}
-        />
+        <span key={lastQ?.id ?? 0} className={cn(!loading && question && !reduced && "animate-hop")}>
+          <EventAvatar state={loading ? "working" : question ? "default" : "sleeping"} reduced={reduced} />
+        </span>
         <span className="text-sm text-muted-foreground">Talk to your event</span>
       </div>
 

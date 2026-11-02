@@ -10,7 +10,7 @@ const fmtDate = (d: string) => {
     : d;
 };
 
-function Field({ k, label, value, onEdit }: { k: FactKey; label: string; value?: string; onEdit: (k: FactKey, v: string) => void }) {
+function Field({ k, label, value, onEdit }: { k: FactKey; label: string; value?: string | undefined; onEdit: (k: FactKey, v: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const filled = !!value && value !== OPEN;
