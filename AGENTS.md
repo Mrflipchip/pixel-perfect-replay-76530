@@ -14,3 +14,4 @@
 - The question model is called through the Lovable AI Gateway `/v1/messages` with a forced tool; its id lives only in `ONBOARDING_MODEL` in `src/lib/onboarding.server.ts`.
 - `onboarding_sessions` has RLS on with no policies; it is only touched by server functions via the admin client, because sessions are anonymous.
 - The onboarding UI is a chat panel (`ChatPanel`) plus an editable dashboard (`Dashboard`); chip to field mapping, free text fallback and the closing line live in `onboarding.logic.ts` so both the server and the chat share them.
+- Ops dashboard rules (sample event, chat facts override, health, to do list, pending counts) live in `src/lib/event.ts` as pure tested functions; `OpsDashboard` only renders and holds panel state.
