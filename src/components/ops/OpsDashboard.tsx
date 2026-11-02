@@ -215,7 +215,7 @@ export function OpsDashboard({ event, setEvent }: Props) {
               <Bell className="h-4 w-4" />{pending > 0 && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-destructive" />}
             </button>
             <button onClick={() => setReview(true)} className="flex items-center gap-2 rounded-lg bg-primary px-3.5 py-2 text-sm font-medium text-primary-foreground shadow-card hover:opacity-90">
-              <Check className="h-4 w-4" /> Approve
+              <Check className="h-4 w-4" /> <span className="hidden sm:inline">Approve</span>
               {pending > 0 && <span className="rounded-full bg-primary-foreground px-1.5 text-xs text-primary">{pending}</span>}
             </button>
           </div>
@@ -484,7 +484,7 @@ function PanelBody({ panel, event: e, setEvent, go, openReview }: Props & { pane
           <li key={t.id} className="flex items-center gap-3 border-b border-border px-5 py-3 text-sm transition-colors last:border-0 hover:bg-accent/50">
             {t.source === "manual" ? (
               <input type="checkbox" checked={t.done} onChange={() => setEvent((ev) => ({ ...ev, todos: ev.todos.map((x) => (x.id === t.id ? { ...x, done: !x.done } : x)) }))} className="h-4 w-4 accent-primary" />
-            ) : <Chip tone={srcTone[t.source]}>{t.source === "approval" ? "Approve" : "Gap"}</Chip>}
+            ) : <Chip tone={srcTone[t.source] ?? "neutral"}>{t.source === "approval" ? "Approve" : "Gap"}</Chip>}
             <span className={cn("flex-1", t.done && "text-muted-foreground line-through")}>{t.text}</span>
             <button onClick={() => (t.source === "approval" ? openReview() : go(t.panel))} className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-accent">
               {PANELS.find((p) => p.id === t.panel)?.label} <ArrowRight className="h-3 w-3" />
