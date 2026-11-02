@@ -151,7 +151,7 @@ function Onboarding() {
       </aside>
 
       <div className={cn("min-w-0 flex-1", open ? "pb-[74dvh]" : "pb-40", "lg:pb-0")}>
-        <Dashboard facts={facts} onEdit={onEdit} />
+        <OpsDashboard event={applyFacts(event, facts)} setEvent={setEvent} />
       </div>
     </main>
   );
