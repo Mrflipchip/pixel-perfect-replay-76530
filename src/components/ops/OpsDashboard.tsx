@@ -417,7 +417,7 @@ function PanelBody({ panel, event: e, setEvent, go, openReview }: Props & { pane
         <div className="grid gap-3 sm:grid-cols-3">
           {e.sponsors.tiers.map((t, i) => (
             <div key={t.name} className="rounded-xl border border-border bg-card p-4 shadow-card">
-              <div className="flex items-center justify-between"><span className="text-sm font-medium">{t.name}</span><Chip tone={(["accent", "info", "good"] as Tone[])[i % 3]}>{t.slots} slot{t.slots > 1 ? "s" : ""}</Chip></div>
+              <div className="flex items-center justify-between"><span className="text-sm font-medium">{t.name}</span><Chip tone={(["accent", "info", "good"] as const)[i % 3]}>{t.slots} slot{t.slots > 1 ? "s" : ""}</Chip></div>
               <div className="mt-2 text-2xl font-semibold">{gbp(t.amount)}</div>
               <div className="text-xs text-muted-foreground">Potential {gbp(t.amount * t.slots)}</div>
             </div>
@@ -528,7 +528,7 @@ function Goals({ e, setEvent }: Pick<Props, "setEvent"> & { e: Event }) {
       <Card title="Success metrics" sub="Click × to remove, type to add">
         <div className="flex flex-wrap gap-2">
           {e.goals.metrics.map((m, i) => (
-            <span key={m} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium", TONE[(["accent", "info", "good", "warn"] as Tone[])[i % 4]])}>
+            <span key={m} className={cn("flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium", TONE[(["accent", "info", "good", "warn"] as const)[i % 4]])}>
               {m}
               <button aria-label={`Remove ${m}`} onClick={() => setGoals({ metrics: e.goals.metrics.filter((x) => x !== m) })}><X className="h-3 w-3" /></button>
             </span>
