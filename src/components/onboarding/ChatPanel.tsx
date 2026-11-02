@@ -88,7 +88,7 @@ export function ChatPanel({ messages, question, loading, onAnswer }: Props) {
   const chipAnswer = (vals: string[]) => {
     const v = vals.join(", ");
     const fields: Record<string, string> = {};
-    if (spec.key === "stage") fields.stage = /running|already/i.test(v) ? "Running" : "Planning";
+    if (spec.key === "stage") fields["stage"] = /running|already/i.test(v) ? "Running" : "Planning";
     else if (spec.key) fields[spec.key] = v;
     onAnswer({ text: v, fields });
   };
