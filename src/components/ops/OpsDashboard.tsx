@@ -238,7 +238,7 @@ export function OpsDashboard({ event, setEvent }: Props) {
           );
         })}
       </div>
-      <Link to="/" className={cn("mt-4 flex items-center gap-3 rounded-xl bg-background px-3 py-2.5 text-sm shadow-card hover:text-primary", compact && "justify-center px-0")}>
+      <Link to="/onboarding" className={cn("mt-4 flex items-center gap-3 rounded-xl bg-background px-3 py-2.5 text-sm shadow-card hover:text-primary", compact && "justify-center px-0")}>
         <MessageSquare className="h-4 w-4 shrink-0" />{!compact && "Talk to your event"}
       </Link>
     </div>
