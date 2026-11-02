@@ -68,11 +68,6 @@ function Onboarding() {
     say("q", nq ? nq.text : doneLine(f));
   };
 
-  const onEdit = (k: FactKey, v: string) => {
-    edits.current = { ...edits.current, [k]: v };
-    setFacts((f) => ({ ...f, [k]: v }));
-  };
-
   const answer = async (a: AnswerPayload) => {
     if (!question || loading) return;
     const q = question;
