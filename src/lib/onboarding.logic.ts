@@ -16,6 +16,7 @@ export const FACT_KEYS = [
   "address",
   "link",
   "people",
+  "people_range",
   "pricing",
   "ticket_price",
   "budget",
@@ -67,7 +68,7 @@ export type StepResult = {
   source: "model" | "fallback" | "start";
 };
 
-export const MAX_QUESTIONS = 8;
+export const MAX_QUESTIONS = 14;
 
 export const FORK_QUESTION: Question = {
   id: "stage",
@@ -75,7 +76,7 @@ export const FORK_QUESTION: Question = {
   text: "Are you planning an event, or already running one?",
   helper: "This shapes the next few questions.",
   choices: ["Planning one", "Already running one"],
-  escape: null,
+  escape: "Not sure",
   skippable: false,
 };
 
@@ -172,8 +173,92 @@ const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = 
 ];
 
 export function fallbackQuestion(facts: Facts): Question | null {
-  return FALLBACK.find((s) => !s.isKnown(facts))?.q ?? null;
+  const q = FALLBACK.find((s) => !s.isKnown(facts))?.q ?? null;
+  return q ? withName(q, facts) : null;
 }
+
+/** Event name when it is a real value. */
+export function eventName(f: Facts): string | null {
+  return f.name && f.name !== OPEN ? f.name : null;
+}
+
+const NAMED: Record<string, (n: string) => string> = {
+  when: (n) => `When is ${n}?`,
+  where: (n) => `Where will ${n} happen?`,
+  people: (n) => `How many people do you expect at ${n}?`,
+  money: (n) => `Is ${n} free or paid?`,
+};
+/** Reuse the event name in the question text when known. */
+export function withName(q: Question, f: Facts): Question {
+  const n = eventName(f);
+  const t = n ? NAMED[q.id] : undefined;
+  return t ? { ...q, text: t(n!) } : q;
+}
+
+/** The standard question for a step, used when jumping back to edit it. */
+export function questionFor(id: string, f: Facts): Question | null {
+  if (id === "stage") return FORK_QUESTION;
+  const s = FALLBACK.find((x) => x.id === id);
+  return s ? withName(s.q, f) : null;
+}
+
+/** Splits text so the event name can be shown in italics. */
+export function splitName(text: string, name: string | null): { text: string; em: boolean }[] {
+  const i = name ? text.indexOf(name) : -1;
+  if (!name || i < 0) return [{ text, em: false }];
+  return [
+    { text: text.slice(0, i), em: false },
+    { text: name, em: true },
+    { text: text.slice(i + name.length), em: false },
+  ].filter((p) => p.text);
+}
+
+/** Steps still to ask, in order, including the opening fork. */
+export function remainingSteps(f: Facts): number {
+  return (f.stage ? 0 : 1) + FALLBACK.filter((s) => !s.isKnown(f)).length;
+}
+export function countdownLabel(f: Facts, done: boolean): string {
+  if (done) return "All set";
+  const n = remainingSteps(f);
+  return n <= 1 ? "Last one" : `${n} more`;
+}
+
+export const STEP_ORDER = ["stage", "guests", "kind", "goals", "name", "when", "where", "people", "money", "help"] as const;
+export const STEP_LABEL: Record<string, string> = {
+  stage: "Stage", guests: "Guests", kind: "Type", goals: "Goals", name: "Name",
+  when: "When", where: "Where", people: "People", money: "Price", help: "Help",
+};
+
+/** Short display for an ISO date, e.g. Sat 28 Nov. */
+export function shortDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+}
+
+/** Value shown in an answer pill for a step, or null when not answered yet. */
+export function pillValue(id: string, f: Facts): string | null {
+  const v = (() => {
+    switch (id) {
+      case "when": return f.date ? shortDate(f.date) : null;
+      case "where": return f.venue ?? (f.format === "Online" ? "Online" : f.link ?? null);
+      case "people": return f.people_range ?? f.people ?? null;
+      case "money": return f.pricing ?? f.budget ?? null;
+      default: { const k = GROUPS[id]?.[0]; return k ? (f[k] ?? null) : null; }
+    }
+  })();
+  return v && v.trim() ? v : null;
+}
+
+export const HEADCOUNT_STOPS = [
+  { label: "Under 20", value: "20" },
+  { label: "20\u201350", value: "50" },
+  { label: "50\u2013100", value: "100" },
+  { label: "100\u2013250", value: "250" },
+  { label: "250\u2013500", value: "500" },
+  { label: "500+", value: "500" },
+] as const;
 
 const known = (v?: string) => !!v && v.trim() !== "";
 
