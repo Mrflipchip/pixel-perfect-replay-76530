@@ -8,6 +8,9 @@ import { saveFacts } from "@/lib/event-store";
 import { onboarding_answer } from "@/lib/onboarding.functions";
 import {
   FORK_QUESTION,
+  GROUPS,
+  OPEN,
+  STEP_ORDER,
   countdownLabel,
   fallbackQuestion,
   markOpen,
@@ -73,6 +76,11 @@ function Onboarding() {
     const fields = a.fields ?? {};
     let optimistic = mergeFacts(factsRef.current, fields);
     if (a.escaped || a.skipped) optimistic = markOpen(optimistic, q.id);
+    // Skipping while changing an answer clears it back to Open.
+    const reopen: Facts = {};
+    if (editing && (a.escaped || a.skipped)) for (const k of GROUPS[q.id] ?? []) reopen[k] = OPEN;
+    if (q.id === "people" && reopen.people) reopen.people_range = OPEN;
+    optimistic = { ...optimistic, ...reopen };
     setFacts(optimistic);
     setNewest(q.id);
     setLoading(true);
@@ -92,12 +100,14 @@ function Onboarding() {
       });
       setSessionId(r.sessionId);
       // Keep what the screen just set, so an edit always wins.
-      const merged = mergeFacts(r.facts, fields);
+      const merged = { ...mergeFacts(r.facts, fields), ...reopen };
       setFacts(merged);
       setProgress(r.progress);
       if (settled) return;
       settled = true;
-      const nq = r.question ?? fallbackQuestion(merged);
+      // Only follow the model when it asks one of the planned steps.
+      const planned = r.question && (STEP_ORDER as readonly string[]).includes(r.question.id) ? r.question : null;
+      const nq = planned ?? fallbackQuestion(merged);
       next(nq, r.done || !nq, merged);
     } catch {
       if (settled) return;
