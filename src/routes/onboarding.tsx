@@ -49,6 +49,8 @@ function Onboarding() {
   const [newest, setNewest] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   useEffect(() => saveFacts(facts), [facts]);
+  // Answers the user picked directly; a later free text answer never overrides them.
+  const locked = useRef<Facts>({});
   const factsRef = useRef(facts);
   factsRef.current = facts;
 
@@ -82,6 +84,8 @@ function Onboarding() {
     if (editing && (a.escaped || a.skipped)) for (const k of GROUPS[q.id] ?? []) reopen[k] = OPEN;
     if (q.id === "people" && reopen.people) reopen.people_range = OPEN;
     optimistic = { ...optimistic, ...reopen };
+    locked.current = { ...locked.current, ...fields };
+    for (const k of Object.keys(reopen) as (keyof Facts)[]) delete locked.current[k];
     setFacts(optimistic);
     setNewest(q.id);
     setLoading(true);
@@ -101,7 +105,7 @@ function Onboarding() {
       });
       setSessionId(r.sessionId);
       // Keep what the screen just set, so an edit always wins.
-      const merged = { ...mergeFacts(r.facts, fields), ...reopen };
+      const merged = { ...mergeFacts(r.facts, locked.current), ...reopen };
       setFacts(merged);
       setProgress(r.progress);
       if (settled) return;
