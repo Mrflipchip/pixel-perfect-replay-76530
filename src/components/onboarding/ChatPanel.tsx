@@ -218,7 +218,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
                       type="button"
                       aria-pressed={spec.multi ? on : undefined}
                       {...pop(i)}
-                      animate={{ opacity: 1, y: 0, scale: on ? 1.05 : 1 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
                       whileTap={{ scale: 1.05 }}
                       className={cn(chipBase, on ? solid : outline)}
                       onClick={() => tapChip(c)}

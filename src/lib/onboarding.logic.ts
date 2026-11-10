@@ -177,6 +177,13 @@ export function fallbackQuestion(facts: Facts): Question | null {
   return q ? withName(q, facts) : null;
 }
 
+/** True when a planned step is already answered or Open. */
+export function stepKnown(id: string, f: Facts): boolean {
+  if (id === "stage") return !!f.stage;
+  const s = FALLBACK.find((x) => x.id === id);
+  return s ? s.isKnown(f) : true;
+}
+
 /** Event name when it is a real value. */
 export function eventName(f: Facts): string | null {
   return f.name && f.name !== OPEN ? f.name : null;
