@@ -13,6 +13,7 @@ import {
   markOpen,
   mergeFacts,
   questionFor,
+  withName,
   type AnswerPayload,
   type Facts,
   type Question,
@@ -53,9 +54,9 @@ function Onboarding() {
       .catch(() => {});
   }, [call]);
 
-  const next = (q: Question | null, done: boolean) => {
+  const next = (q: Question | null, done: boolean, f: Facts = factsRef.current) => {
     setEditing(null);
-    setQuestion(done ? null : q);
+    setQuestion(done || !q ? null : withName(q, f));
   };
 
   const edit = (id: string) => {
@@ -97,12 +98,12 @@ function Onboarding() {
       if (settled) return;
       settled = true;
       const nq = r.question ?? fallbackQuestion(merged);
-      next(nq, r.done || !nq);
+      next(nq, r.done || !nq, merged);
     } catch {
       if (settled) return;
       settled = true;
       const nq = fallbackQuestion(optimistic);
-      next(nq, !nq);
+      next(nq, !nq, optimistic);
     } finally {
       clearTimeout(guard);
       setLoading(false);
