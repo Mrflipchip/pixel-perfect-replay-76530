@@ -68,3 +68,10 @@ describe("chat upgrade", () => {
     expect(pillValue("people", f)).toBe("100\u2013250");
   });
 });
+describe("planned steps", () => {
+  it("money counts as answered once free or paid is known", async () => {
+    const { stepKnown } = await import("./onboarding.logic");
+    expect(stepKnown("money", { pricing: "Paid" })).toBe(true);
+    expect(stepKnown("help", {})).toBe(false);
+  });
+});

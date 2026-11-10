@@ -11,6 +11,7 @@ import {
   GROUPS,
   OPEN,
   STEP_ORDER,
+  stepKnown,
   countdownLabel,
   fallbackQuestion,
   markOpen,
@@ -106,7 +107,7 @@ function Onboarding() {
       if (settled) return;
       settled = true;
       // Only follow the model when it asks one of the planned steps.
-      const planned = r.question && (STEP_ORDER as readonly string[]).includes(r.question.id) ? r.question : null;
+      const planned = r.question && (STEP_ORDER as readonly string[]).includes(r.question.id) && !stepKnown(r.question.id, merged) ? r.question : null;
       const nq = planned ?? fallbackQuestion(merged);
       next(nq, r.done || !nq, merged);
     } catch {
