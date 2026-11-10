@@ -7,7 +7,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
-export function InlineCalendar({ onConfirm, initial }: { onConfirm: (iso: string) => void; initial?: string }) {
+export function InlineCalendar({ onConfirm, initial }: { onConfirm: (iso: string) => void; initial?: string | undefined }) {
   const now = new Date();
   const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
   const start = initial && /^\d{4}-\d{2}-\d{2}$/.test(initial) ? initial : null;
