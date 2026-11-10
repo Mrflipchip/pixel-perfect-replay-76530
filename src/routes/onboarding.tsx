@@ -108,7 +108,9 @@ function Onboarding() {
       settled = true;
       // Only follow the model when it asks one of the planned steps.
       const planned = r.question && (STEP_ORDER as readonly string[]).includes(r.question.id) && !stepKnown(r.question.id, merged) ? r.question : null;
-      const nq = planned ?? fallbackQuestion(merged);
+      // Keep the model's wording but the step's own chips, type and skip chip.
+      const std = planned ? questionFor(planned.id, merged) : null;
+      const nq = std && planned ? { ...std, text: planned.text } : fallbackQuestion(merged);
       next(nq, r.done || !nq, merged);
     } catch {
       if (settled) return;
