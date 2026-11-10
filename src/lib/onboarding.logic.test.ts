@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
+import { countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
 
 describe("onboarding rules", () => {
   it("fallback follows the fixed order and skips known facts", () => {
@@ -20,8 +20,9 @@ describe("onboarding rules", () => {
     expect(mergeFacts({}, { people: "About 250 people" }).people).toBe("250");
   });
 
-  it("done after 8 questions regardless", () => {
-    expect(isDone({}, 8)).toBe(true);
+  it("done after the question limit regardless", () => {
+    expect(isDone({}, 14)).toBe(true);
+    expect(isDone({}, 8)).toBe(false);
   });
 
   it("escape marks the group Open and real values replace Open", () => {
@@ -48,5 +49,22 @@ describe("chat additions", () => {
   });
   it("closing line points to open items", () => {
     expect(doneLine({ kind: "Party", name: "X", date: "2026-01-01", venue: "Open", people: "20", pricing: "Free", budget: "£1", goals: "Meet people" })).toBe("All done for now. Still open: venue.");
+  });
+});
+
+describe("chat upgrade", () => {
+  it("questions reuse the event name", () => {
+    expect(fallbackQuestion({ kind: "Party", goals: "Open", name: "Founders Night" })?.text).toBe("When is Founders Night?");
+    expect(splitName("When is X?", "X")).toEqual([{ text: "When is ", em: false }, { text: "X", em: true }, { text: "?", em: false }]);
+  });
+  it("countdown runs down to Last one and All set", () => {
+    expect(countdownLabel({}, false)).toBe("9 more");
+    expect(countdownLabel({ stage: "Planning", kind: "a", goals: "a", name: "a", date: "a", venue: "a", people: "1", pricing: "Free" }, false)).toBe("Last one");
+    expect(countdownLabel({}, true)).toBe("All set");
+  });
+  it("headcount keeps a number for the dashboard and the range for display", () => {
+    const f = mergeFacts({}, { people: "250", people_range: "100\u2013250" });
+    expect(f.people).toBe("250");
+    expect(pillValue("people", f)).toBe("100\u2013250");
   });
 });
