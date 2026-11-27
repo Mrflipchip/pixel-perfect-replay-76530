@@ -86,9 +86,14 @@ export function toProfileRow(guestEmail: string, a: Answers) {
 /** Converts saved profile columns back to attendee app answers (for resuming on another device). */
 export function fromProfileRow(p: Record<string, any> | null) {
   if (!p) return null;
+  const pick = <T,>(schema: z.ZodType<T>, v: unknown, fb: T): T => { const r = schema.safeParse(v); return r.success ? r.data : fb; };
+  const list = <T,>(schema: z.ZodType<T>, v: unknown, max: number): T[] =>
+    (Array.isArray(v) ? v : []).filter((x) => schema.safeParse(x).success).slice(0, max) as T[];
   return {
-    name: p["name"] ?? "", role: p["role"] ?? "", co: p["company"] ?? "", linkedin: p["linkedin_url"] ?? "",
-    type: p["person_type"] ?? "", field: p["field"] ?? "", goals: p["goals"] ?? [], want: p["want_types"] ?? [],
-    scope: p["field_scope"] ?? "open", slots: p["time_slots"] ?? [], line: p["intro_line"] ?? "", optin: p["matchmaking_opt_in"] ?? null,
+    name: p["name"] ?? "", role: p["role"] ?? "", co: p["company"] ?? "", linkedin: normaliseLinkedIn(p["linkedin_url"]) ?? "",
+    type: pick(z.enum(TYPE_KEYS), p["person_type"], "" as const), field: pick(z.enum(FIELD_KEYS), p["field"], "" as const),
+    goals: list(goalKey, p["goals"], 2), want: list(z.enum(TYPE_KEYS), p["want_types"], 3),
+    scope: pick(z.enum(["field", "open"]), p["field_scope"], "open" as const), slots: list(z.enum(SLOT_KEYS), p["time_slots"], SLOT_KEYS.length),
+    line: String(p["intro_line"] ?? "").slice(0, 90), optin: typeof p["matchmaking_opt_in"] === "boolean" ? p["matchmaking_opt_in"] : null,
   };
 }

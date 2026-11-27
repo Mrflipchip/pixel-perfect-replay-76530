@@ -494,9 +494,9 @@ export function mountAttendee() {
       const m = st.me, g = res.guest, a = res.answers;
       m.email = g.email;
       if (fresh) {
-        if (a) { Object.assign(m, { name: a.name || g.name || '', role: a.role, co: a.co, linkedin: a.linkedin || g.linkedin_url || '', type: a.type, field: a.field,
+        if (a) { Object.assign(m, { name: a.name || g.name || '', role: a.role, co: a.co, linkedin: a.linkedin || normaliseLinkedIn(g.linkedin_url) || '', type: a.type, field: a.field,
           goals: a.goals || [], want: a.want || [], scope: a.scope || 'open', slots: migSlots(a.slots || []), line: a.line || '' }); if (a.optin != null) st.optin = a.optin; }
-        else { m.name = g.name || ''; m.linkedin = g.linkedin_url || ''; }
+        else { m.name = g.name || ''; m.linkedin = normaliseLinkedIn(g.linkedin_url) || ''; }
         m.phone = g.phone || m.phone || '';
       }
       if (st.step === 'code') st.step = 'welcome';

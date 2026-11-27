@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answersSchema, isComplete, isInviteCode, normaliseLinkedIn, saveInputSchema, toProfileRow } from "./guest-profile";
+import { fromProfileRow, answersSchema, isComplete, isInviteCode, normaliseLinkedIn, saveInputSchema, toProfileRow } from "./guest-profile";
 
 const full = { name: "Ada", type: "founder", field: "ai", goals: ["raise"], want: ["investor"], slots: ["r1"] };
 
@@ -39,5 +39,11 @@ describe("guest profile", () => {
     expect(isComplete(answersSchema.parse({ ...full, slots: [] }))).toBe(false);
     expect(isComplete(answersSchema.parse({ ...full, want: [] }))).toBe(false);
     expect(isComplete(answersSchema.parse({ name: "Ada" }))).toBe(false);
+  });
+  it("drops non key values from seeded profiles", () => {
+    const a = fromProfileRow({ name: "Maya", field: "Data analytics", time_slots: ["18:30"], person_type: "VC", goals: ["raising", "x:Meet builders"], linkedin_url: "https://evil.com/in/x" })!;
+    expect(a.field).toBe(""); expect(a.slots).toEqual([]); expect(a.type).toBe(""); expect(a.linkedin).toBe("");
+    expect(a.goals).toEqual(["x:Meet builders"]);
+    expect(answersSchema.safeParse(a).success).toBe(true);
   });
 });
