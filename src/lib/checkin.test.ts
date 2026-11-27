@@ -21,6 +21,23 @@ describe("door check in", () => {
     expect(parsePass("g".repeat(32))).toBeNull();
   });
   it("filters names without accents or case", () => { expect(searchName("Tomás Rey", "TOMAS")).toBe(true); expect(searchName("Maya Chen", "Leo")).toBe(false); });
-  it("ignores the same code for three seconds", () => { expect(isRepeatScan(token, { text: token, at: 100 }, 3099)).toBe(true); expect(isRepeatScan(token, { text: token, at: 100 }, 3100)).toBe(false); });
+  it("ignores the same code within ten seconds", () => {
+    expect(isRepeatScan(token, { text: token, at: 100 }, 3100)).toBe(true);
+    expect(isRepeatScan(token, { text: token, at: 100 }, 10099)).toBe(true);
+  });
+  it("ignores a continuously visible code for fifteen seconds", () => {
+    const lastScan = { text: token, at: 100 };
+    for (let now = 1100; now <= 15100; now += 1000) {
+      expect(isRepeatScan(token, lastScan, now)).toBe(true);
+      lastScan.at = now;
+    }
+  });
+  it("reads the same code again after ten seconds of absence", () => {
+    const lastScan = { text: token, at: 100 };
+    expect(isRepeatScan(token, lastScan, 9100)).toBe(true);
+    lastScan.at = 9100;
+    expect(isRepeatScan(token, lastScan, 19099)).toBe(true);
+    expect(isRepeatScan(token, lastScan, 19100)).toBe(false);
+  });
   it("allows a different pass immediately", () => { expect(isRepeatScan(token, { text: "other", at: 100 }, 200)).toBe(false); });
 });

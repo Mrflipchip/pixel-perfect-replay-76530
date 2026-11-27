@@ -26,7 +26,7 @@ export function searchName(name: string, query: string): boolean {
   const normalise = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   return normalise(name).includes(normalise(query.trim()));
 }
-export const SCAN_COOLDOWN_MS = 3000;
+export const SCAN_COOLDOWN_MS = 10000;
 export function isRepeatScan(text: string, previous: { text: string; at: number } | null, now: number): boolean {
   return previous !== null && text === previous.text && now - previous.at < SCAN_COOLDOWN_MS;
 }

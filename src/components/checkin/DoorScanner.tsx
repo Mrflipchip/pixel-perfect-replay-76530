@@ -106,7 +106,9 @@ export function DoorScanner({ doorKey }: { doorKey: string }) {
   }
   function onScan(text: string) {
     const now = Date.now();
-    if (pending.current || isRepeatScan(text, lastScan.current, now)) return;
+    const repeat = isRepeatScan(text, lastScan.current, now);
+    if (lastScan.current?.text === text) lastScan.current.at = now;
+    if (pending.current || repeat) return;
     lastScan.current = { text, at: now };
     void run(() => scanFn({ data: { key: doorKey, text } }));
   }
