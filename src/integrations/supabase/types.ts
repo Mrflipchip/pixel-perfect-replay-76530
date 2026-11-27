@@ -22,6 +22,7 @@ export type Database = {
           event_date: string | null
           guest_form_closes_at: string | null
           id: string
+          luma_event_id: string | null
           luma_url: string | null
           name: string
           onboarding_session_id: string | null
@@ -37,6 +38,7 @@ export type Database = {
           event_date?: string | null
           guest_form_closes_at?: string | null
           id?: string
+          luma_event_id?: string | null
           luma_url?: string | null
           name: string
           onboarding_session_id?: string | null
@@ -52,6 +54,7 @@ export type Database = {
           event_date?: string | null
           guest_form_closes_at?: string | null
           id?: string
+          luma_event_id?: string | null
           luma_url?: string | null
           name?: string
           onboarding_session_id?: string | null
@@ -72,6 +75,7 @@ export type Database = {
       }
       guests: {
         Row: {
+          approval_status: string | null
           checked_in: boolean
           checked_in_at: string | null
           created_at: string
@@ -82,12 +86,17 @@ export type Database = {
           form_filled: boolean
           id: string
           invite_code: string
+          linkedin_url: string | null
+          luma_answers: Json
           name: string
           phone: string | null
           profile_id: string | null
+          registered_at: string | null
+          source: string
           updated_at: string
         }
         Insert: {
+          approval_status?: string | null
           checked_in?: boolean
           checked_in_at?: string | null
           created_at?: string
@@ -98,12 +107,17 @@ export type Database = {
           form_filled?: boolean
           id?: string
           invite_code: string
+          linkedin_url?: string | null
+          luma_answers?: Json
           name: string
           phone?: string | null
           profile_id?: string | null
+          registered_at?: string | null
+          source?: string
           updated_at?: string
         }
         Update: {
+          approval_status?: string | null
           checked_in?: boolean
           checked_in_at?: string | null
           created_at?: string
@@ -114,9 +128,13 @@ export type Database = {
           form_filled?: boolean
           id?: string
           invite_code?: string
+          linkedin_url?: string | null
+          luma_answers?: Json
           name?: string
           phone?: string | null
           profile_id?: string | null
+          registered_at?: string | null
+          source?: string
           updated_at?: string
         }
         Relationships: [
