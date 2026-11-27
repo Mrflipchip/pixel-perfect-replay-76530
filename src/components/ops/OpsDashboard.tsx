@@ -9,6 +9,7 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Too
 import { PANELS, breakEven, buildTodos, health, pendingCount, spend, type Event, type Health, type PanelId } from "@/lib/event";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { LumaImport } from "./LumaImport";
 
 const ICONS: Record<PanelId, React.ComponentType<{ className?: string }>> = {
   overview: LayoutGrid, goals: Target, money: Coins, venue: MapPin, sponsors: Handshake, volunteers: HandHeart, programme: Mic2, todo: ListChecks,
@@ -471,6 +472,8 @@ function PanelBody({ panel, event: e, setEvent, go, openReview }: Props & { pane
           <Kpi icon={Flag} label={e.nextDeadline?.label ?? "Next deadline"} value={e.nextDeadline ? fmtDate(e.nextDeadline.date) : "None"} delta={dd != null ? <Pill tone={dd < 7 ? "bad" : "warn"}>{dd}d left</Pill> : undefined} />
           <Kpi icon={ClipboardList} label="Open approvals" value={pendingCount(e)} onClick={openReview} delta={<Pill tone={pendingCount(e) ? "warn" : "good"}>{pendingCount(e) ? "Review" : "Clear"}</Pill>} />
         </div>
+
+        <LumaImport />
 
         <DataTable title="Approval queue" noun="items" rows={e.actions} rowKey={(a) => a.id} search={(a) => `${a.title} ${a.to ?? ""}`}
           facet={{ label: "types", get: (a) => (a.kind === "email" ? "Email" : "Spend") }}

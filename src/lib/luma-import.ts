@@ -43,7 +43,7 @@ const num = (v: unknown) => {
 const decode = (s: string) =>
   s.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 
-function findEventLd(node: unknown): Record<string, any> | null {
+function findEventLd(node: unknown): any {
   if (!node || typeof node !== "object") return null;
   if (Array.isArray(node)) {
     for (const n of node) { const f = findEventLd(n); if (f) return f; }
@@ -157,17 +157,17 @@ export function mapLumaRows(rows: Record<string, string>[], opts: { includeWaitl
       else if (k.includes("linkedin")) linkedin ??= normaliseLinkedin(val);
       else answers[key] = val;
     }
-    const email = (f.email ?? "").toLowerCase();
+    const email = (f["email"] ?? "").toLowerCase();
     if (!EMAIL.test(email)) { skipped.noEmail++; continue; }
-    const status = f.approval_status?.toLowerCase() ?? null;
+    const status = f["approval_status"]?.toLowerCase() ?? null;
     if (!opts.includeWaitlist && status !== "approved") { skipped.notApproved++; continue; }
     if (seen.has(email)) { skipped.duplicate++; continue; }
     seen.add(email);
-    const reg = f.created_at && !Number.isNaN(Date.parse(f.created_at)) ? new Date(f.created_at).toISOString() : null;
+    const reg = f["created_at"] && !Number.isNaN(Date.parse(f["created_at"])) ? new Date(f["created_at"]).toISOString() : null;
     guests.push({
-      name: f.name || [f.first_name, f.last_name].filter(Boolean).join(" ") || email,
+      name: f["name"] || [f["first_name"], f["last_name"]].filter(Boolean).join(" ") || email,
       email,
-      phone: f.phone_number ?? null,
+      phone: f["phone_number"] ?? null,
       approval_status: status,
       registered_at: reg,
       linkedin_url: linkedin,
