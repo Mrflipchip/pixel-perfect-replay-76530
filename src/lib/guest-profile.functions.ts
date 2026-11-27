@@ -6,7 +6,7 @@ async function findGuest(code: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("guests")
-    .select("id, name, email, phone, linkedin_url, events(id, name, event_date, venue, city)")
+    .select("id, name, email, phone, linkedin_url, checkin_token, checked_in_at, events(id, name, event_date, venue, city)")
     .ilike("invite_code", code.replace(/[_%]/g, (c) => `\\${c}`))
     .limit(1)
     .maybeSingle();
@@ -25,7 +25,7 @@ export const getGuestInvite = createServerFn({ method: "POST" })
     return {
       found: true as const,
       event: { id: ev.id, name: ev.name, event_date: ev.event_date, venue: ev.venue, city: ev.city },
-      guest: { name: guest.name, email: guest.email, phone: guest.phone, linkedin_url: guest.linkedin_url },
+      guest: { name: guest.name, email: guest.email, phone: guest.phone, linkedin_url: guest.linkedin_url, checkin_token: guest.checkin_token, checked_in_at: guest.checked_in_at },
       answers: fromProfileRow(profile),
     };
   });

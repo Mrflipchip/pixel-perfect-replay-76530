@@ -19,6 +19,7 @@ export type Database = {
           capacity: number | null
           city: string | null
           created_at: string
+          door_key: string
           event_date: string | null
           guest_form_closes_at: string | null
           id: string
@@ -35,6 +36,7 @@ export type Database = {
           capacity?: number | null
           city?: string | null
           created_at?: string
+          door_key?: string
           event_date?: string | null
           guest_form_closes_at?: string | null
           id?: string
@@ -51,6 +53,7 @@ export type Database = {
           capacity?: number | null
           city?: string | null
           created_at?: string
+          door_key?: string
           event_date?: string | null
           guest_form_closes_at?: string | null
           id?: string
@@ -78,6 +81,7 @@ export type Database = {
           approval_status: string | null
           checked_in: boolean
           checked_in_at: string | null
+          checkin_token: string
           created_at: string
           email: string
           event_id: string
@@ -99,6 +103,7 @@ export type Database = {
           approval_status?: string | null
           checked_in?: boolean
           checked_in_at?: string | null
+          checkin_token?: string
           created_at?: string
           email: string
           event_id: string
@@ -120,6 +125,7 @@ export type Database = {
           approval_status?: string | null
           checked_in?: boolean
           checked_in_at?: string | null
+          checkin_token?: string
           created_at?: string
           email?: string
           event_id?: string

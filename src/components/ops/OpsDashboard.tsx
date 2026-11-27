@@ -10,6 +10,7 @@ import { PANELS, breakEven, buildTodos, health, pendingCount, spend, type Event,
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import { LumaImport } from "./LumaImport";
+import { DoorCheckinStrip } from "./DoorCheckinStrip";
 
 const ICONS: Record<PanelId, React.ComponentType<{ className?: string }>> = {
   overview: LayoutGrid, goals: Target, money: Coins, venue: MapPin, sponsors: Handshake, volunteers: HandHeart, programme: Mic2, todo: ListChecks,
@@ -474,6 +475,7 @@ function PanelBody({ panel, event: e, setEvent, go, openReview }: Props & { pane
         </div>
 
         <LumaImport />
+        <DoorCheckinStrip />
 
         <DataTable title="Approval queue" noun="items" rows={e.actions} rowKey={(a) => a.id} search={(a) => `${a.title} ${a.to ?? ""}`}
           facet={{ label: "types", get: (a) => (a.kind === "email" ? "Email" : "Spend") }}

@@ -1,0 +1,2 @@
+ALTER TABLE public.guests ADD COLUMN checkin_token text NOT NULL DEFAULT encode(extensions.gen_random_bytes(16), 'hex') UNIQUE;
+ALTER TABLE public.events ADD COLUMN door_key text NOT NULL DEFAULT encode(extensions.gen_random_bytes(16), 'hex') UNIQUE;

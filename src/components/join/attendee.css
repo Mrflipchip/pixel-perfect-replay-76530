@@ -163,3 +163,9 @@
   .att-sw[aria-checked="true"]{background:var(--glow)}
   .att-sw[aria-checked="true"]::after{transform:translateX(18px)}
   @media (prefers-reduced-motion:reduce){.att *{animation:none!important;transition:none!important}}
+  .att-pass{text-align:center}
+  .att-pass-square{width:100%;max-width:320px;aspect-ratio:1;margin:28px auto 8px;display:grid;place-items:center;background:var(--background);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .att-pass-square img{display:block;width:100%;height:100%;object-fit:contain}
+  .att-pass-square p{padding:20px;color:var(--muted);font-size:14px}
+  .att-pass-time{margin-top:12px;font-size:15px;color:var(--success)}
+  .att-pass-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}

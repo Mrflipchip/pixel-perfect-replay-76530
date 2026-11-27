@@ -2,6 +2,8 @@
 // Attendee app logic ported as is from attendee-view.html; renders into #att.
 import { getGuestInvite, saveGuestProfile } from '@/lib/guest-profile.functions';
 import { normaliseLinkedIn } from '@/lib/guest-profile';
+import QRCode from 'qrcode';
+import { localTime } from '@/lib/checkin';
 let started = false;
 export function mountAttendee() {
   if (started) { (window as any).__attRoute && (window as any).__attRoute(); return; }
@@ -25,7 +27,7 @@ export function mountAttendee() {
 
   // ---------- taxonomy: few, broad, human options ----------
   const TYPES = { founder:'Founder', investor:'Investor', operator:'Operator', engineer:'Engineer', creative:'Creative', recruiter:'Recruiter', student:'Student', mentor:'Mentor / advisor' };
-  const FIELDS = { finance:'Finance & trading', fintech:'Fintech', ai:'AI & data', software:'Software', design:'Design & product', marketing:'Marketing & growth', media:'Media & creators', health:'Health', climate:'Climate', property:'Property', education:'Education', consumer:'Retail & consumer' };
+  const FIELDS = { finance:'Finance & trading', fintech:'Fintech', ai:'Data & technology', software:'Software', design:'Design & product', marketing:'Marketing & growth', media:'Media & creators', health:'Health', climate:'Climate', property:'Property', education:'Education', consumer:'Retail & consumer' };
   const NEAR = { finance:['fintech','property'], fintech:['finance','software','ai'], ai:['software','fintech','health','education'], software:['ai','design','fintech','climate'],
                  design:['software','marketing','media'], marketing:['design','media','consumer'], media:['marketing','design','education'], health:['ai'],
                  climate:['software'], property:['finance'], education:['media','ai'], consumer:['marketing'] };
@@ -71,7 +73,7 @@ export function mountAttendee() {
     { id:'p12', name:'Kwame Asante', role:'Founder', co:'Pathwise · Cornell Tech', type:'founder', field:'education', goals:['cofounder','raise'], want:['engineer','investor'], slots:['r2','late'], line:'Teaching financial literacy through short-form video. Need a technical cofounder.' },
     { id:'p13', name:'Chloé Martin', role:'Content creator', co:'420k on YouTube', type:'creative', field:'media', goals:['clients','peers'], want:['founder','operator'], slots:['r1','late'], line:'I explain money to Gen Z from a Bushwick studio. Open to brand partnerships.' },
     { id:'p14', name:'Daniel Cho', role:'Staff Engineer', co:'Canal Street Pay', type:'engineer', field:'fintech', goals:['peers','advise'], want:['engineer','founder'], slots:['arrival','late'], line:'Payments infra. Happy to talk scaling and hiring engineers.' },
-    { id:'p15', name:'Ines Duarte', role:'Partner', co:'Bleecker Capital', type:'investor', field:'ai', goals:['invest'], want:['founder'], slots:['arrival','r2'], line:'Leading pre-seed in applied AI, $500k to $1.5M. Bring a demo, not a deck.' },
+    { id:'p15', name:'Ines Duarte', role:'Partner', co:'Bleecker Capital', type:'investor', field:'ai', goals:['invest'], want:['founder'], slots:['arrival','r2'], line:'Leading pre-seed in applied technology, $500k to $1.5M. Bring a demo, not a deck.' },
     { id:'p16', name:'Owen Price', role:'Founder', co:'Stackd · NYU Stern', type:'founder', field:'software', goals:['buy','hire'], want:['creative','engineer','recruiter'], slots:['r1','r2'], line:'Dev tools startup. Need a designer and two engineers.' }
   ];
   const AV = [['oklch(78% .12 290)','#1b1730'],['oklch(80% .12 150)','#0f2a1c'],['oklch(82% .12 85)','#2e2408'],['oklch(78% .12 230)','#0c2033'],['oklch(78% .13 20)','#331212'],['oklch(80% .1 330)','#2c1026']];
@@ -154,11 +156,37 @@ export function mountAttendee() {
 
   const PROFILE_STEPS = ['you','field','goals','want','when'];
   let ui_li = false;
+  let guestPass = null;
+  let passReturn = 'welcome';
+  let passImage = '';
+  let passError = '';
+  let passRequest = 0;
+  async function openPass() {
+    if (!st.inviteCode || !guestPass) return;
+    keepInputs();
+    if (st.step !== 'pass') passReturn = st.step;
+    const invite = st.inviteCode;
+    const request = ++passRequest;
+    passError = ''; passImage = ''; go('pass');
+    try {
+      const res = await getGuestInvite({ data: { inviteCode: invite } });
+      if (request !== passRequest || st.inviteCode !== invite || st.step !== 'pass') return;
+      if (!res.found) throw new Error('pass');
+      guestPass = res.guest;
+      passImage = await QRCode.toDataURL('RPL1:' + guestPass.checkin_token, { width: 320, margin: 4, errorCorrectionLevel: 'M' });
+      if (request !== passRequest || st.step !== 'pass') return;
+      paint();
+    } catch {
+      if (request !== passRequest || st.step !== 'pass') return;
+      passError = 'Could not load your pass. Go back and try again.'; paint();
+    }
+  }
   const root = () => $a('att');
 
   function top(){
     const inEvent = st.step !== 'code';
     const right = st.step === 'code' ? `<a class="att-link mode" href="/onboarding">Switch to organizer mode</a>`
+      : st.step === 'pass' ? `<button class="att-link" type="button" data-a="pass-back">Back</button>`
       : PROFILE_STEPS.includes(st.step) ? `<button class="att-link" type="button" data-a="back">Back</button>`
       : st.step === 'matches' ? `<button class="att-link" type="button" data-a="edit">Edit profile</button>` : `<button class="att-link" type="button" data-a="leave">Leave event</button>`;
     const i = PROFILE_STEPS.indexOf(st.step);
@@ -172,6 +200,12 @@ export function mountAttendee() {
     `<button type="button" class="att-chip${on ? ' on' : ''}" data-g="${group}" data-v="${val}" aria-pressed="${on}" ${disabled ? 'aria-disabled="true"' : ''}>${emoji ? `<span class="e">${emoji}</span>` : ''}${esc(label)}</button>`;
 
   const VIEWS = {
+    pass(){
+      return `<div class="att-body att-pass"><div class="att-kicker">My pass</div><h1>${esc(eventName())}</h1><p class="att-sub">${esc(guestPass?.name || st.me.name)}</p>
+        <div class="att-pass-square">${passImage ? `<img src="${passImage}" width="320" height="320" alt="Guest door pass QR code">` : `<p role="status">${passError || 'Loading your pass…'}</p>`}</div>
+        <p class="att-sub">Show this at the door</p>${guestPass?.checked_in_at ? `<p class="att-pass-time">Checked in at ${esc(localTime(guestPass.checked_in_at))}</p>` : ''}
+        <div class="att-foot"><button class="att-btn ghost" type="button" data-a="pass-back">Back</button></div></div>`;
+    },
     code(){
       return `<div class="att-body">
         <div class="att-kicker">Welcome</div>
@@ -275,7 +309,7 @@ export function mountAttendee() {
     },
     info(){
       return `<div class="att-body">
-        <div class="att-kicker">You're checked in</div>
+        <div class="att-kicker">You're all set</div>
         <h1>Enjoy <em>${esc(eventName())}</em></h1>
         <p class="att-sub">Matchmaking is off, so nobody can see your profile. If you change your mind, it takes about a minute.</p>
         <div class="att-foot"><button class="att-btn" type="button" data-a="optin">Turn on matchmaking</button></div></div>`;
@@ -285,7 +319,7 @@ export function mountAttendee() {
       const confirmed = st.meets.filter(x => x.ok).length;
       const tabs = `<div class="att-tabs" role="tablist">
         <button type="button" role="tab" data-view="deck" class="${st.view === 'deck' ? 'on' : ''}" aria-selected="${st.view === 'deck'}">Suggestions</button>
-        <button type="button" role="tab" data-view="meets" class="${st.view === 'meets' ? 'on' : ''}" aria-selected="${st.view === 'meets'}">My meetings${confirmed ? `<span class="c">${confirmed}</span>` : ''}</button></div>`;
+        <button type="button" role="tab" data-view="meets" class="${st.view === 'meets' ? 'on' : ''}" aria-selected="${st.view === 'meets'}">My meetings${confirmed ? `<span class="c">${confirmed}</span>` : ''}</button>${st.inviteCode && guestPass ? '<button type="button" role="tab" data-a="show-pass" aria-selected="false">My pass</button>' : ''}</div>`;
       if (st.view === 'meets') return `<div class="att-body" style="padding-top:8px">${tabs}${meetsHTML()}</div>`;
       let body;
       if (st.paused) body = `<div class="att-empty"><b>Matchmaking paused</b>You're hidden from suggestions. Turn it back on below whenever you like.</div>`;
@@ -335,7 +369,7 @@ export function mountAttendee() {
     const r = root(); if (!r) return;
     syncGoals();
     const v = VIEWS[st.step] || VIEWS.code;
-    r.innerHTML = `<div class="att-in">${top()}${v()}${st.step !== 'code' ? '<a class="att-link mode" href="/onboarding" style="align-self:center;margin-top:16px">Switch to organizer mode</a>' : ''}</div>`;
+    r.innerHTML = `<div class="att-in">${top()}${v()}${st.step !== 'code' ? `<div class="att-pass-links">${st.inviteCode && guestPass && st.step !== 'pass' ? '<button class="att-link mode" type="button" data-a="show-pass">My pass</button>' : ''}<a class="att-link mode" href="/onboarding">Switch to organizer mode</a></div>` : ''}</div>`;
     document.title = st.step === 'matches' ? `Matches · ${eventName()}` : `Join · ${eventName()}`;
     if (st.step === 'code') wireCode();
     if (st.step === 'matches') wireSwipe();
@@ -429,6 +463,8 @@ export function mountAttendee() {
     if (b.dataset.scope) { m.scope = b.dataset.scope; save(); paint(); return; }
     if (b.dataset.view) { st.view = b.dataset.view; save(); paint(); return; }
     const a = b.dataset.a; if (!a) return;
+    if (a === 'show-pass') { void openPass(); return; }
+    if (a === 'pass-back') { ++passRequest; go(passReturn); return; }
     if (a === 'li') {
       // Demo stand-in. Live version: redirect to LinkedIn OAuth (scopes: openid profile email) and read name + picture from the ID token.
       keepInputs(); ui_li = true; paint();
@@ -444,7 +480,7 @@ export function mountAttendee() {
     if (a === 'finish') { keepInputs(); sync(); st.view = 'deck'; go('matches'); return; }
     if (a === 'edit') { go('you'); return; }
     if (a === 'pause') { st.paused = !st.paused; save(); paint(); return; }
-    if (a === 'leave') { store.clear(); st = blank(); history.replaceState(null, '', location.pathname + location.hash.split('?')[0]); paint(); return; }
+    if (a === 'leave') { ++passRequest; guestPass = null; store.clear(); st = blank(); history.replaceState(null, '', location.pathname + location.hash.split('?')[0]); paint(); return; }
     if (a === 'meet' || a === 'pass') { decide(b.dataset.id, a === 'meet'); return; }
   });
   document.addEventListener('input', e => {
@@ -476,6 +512,7 @@ export function mountAttendee() {
   // called by the main router when the hash is #join
   window.__attRoute = () => {
     const code = inviteParam();
+    ++passRequest; guestPass = null; passImage = '';
     if (code == null) {
       if (st.inviteCode) { store.clear(); st = blank(); }   // invite cache never leaks into a walk in session
       paint(); return;
@@ -492,6 +529,7 @@ export function mountAttendee() {
       const fresh = st.inviteCode !== key;
       st.inviteCode = key; st.eventId = res.event.id; st.evName = res.event.name; st.invited = true; st.code = null;
       const m = st.me, g = res.guest, a = res.answers;
+      guestPass = g;
       m.email = g.email;
       if (fresh) {
         if (a) { Object.assign(m, { name: a.name || g.name || '', role: a.role, co: a.co, linkedin: a.linkedin || normaliseLinkedIn(g.linkedin_url) || '', type: a.type, field: a.field,
@@ -500,6 +538,7 @@ export function mountAttendee() {
         m.phone = g.phone || m.phone || '';
       }
       if (st.step === 'code') st.step = 'welcome';
+      if (st.step === 'pass') { void openPass(); return; }
       save(); paint();
     }).catch(() => { paint(); });
   };
