@@ -1,5 +1,7 @@
 // @ts-nocheck
 // Attendee app logic ported as is from attendee-view.html; renders into #att.
+import { getGuestInvite, saveGuestProfile } from '@/lib/guest-profile.functions';
+import { normaliseLinkedIn } from '@/lib/guest-profile';
 let started = false;
 export function mountAttendee() {
   if (started) { (window as any).__attRoute && (window as any).__attRoute(); return; }
@@ -15,6 +17,7 @@ export function mountAttendee() {
     clear(){ try { localStorage.removeItem(KEY); } catch {} }
   };
   const eventName = () => {
+    if (st && st.inviteCode && st.evName) return st.evName;
     try { const s = JSON.parse(localStorage.getItem('talk-to-your-event:onboarding:v1') || 'null');
           const n = s && s.fields && s.fields.name; if (n && typeof n === 'string' && n.length < 80) return n; } catch {}
     return 'Founders & Operators Night · NYC';
@@ -126,13 +129,24 @@ export function mountAttendee() {
   const accepts = (p, me) => (fit(p, me) || { s:0 }).s >= 2;          // demo stand-in for the other person tapping "Meet"
 
   // ---------- state ----------
-  const blank = () => ({ step:'code', me:{ name:'', role:'', co:'', email:'', phone:'', type:'', field:'', goals:[], want:[], scope:'open', slots:[], line:'' }, optin:null, invited:false, seen:{}, meets:[], paused:false, view:'deck' });
+  const blank = () => ({ step:'code', me:{ name:'', role:'', co:'', email:'', phone:'', linkedin:'', type:'', field:'', goals:[], want:[], scope:'open', slots:[], line:'' }, optin:null, invited:false, inviteCode:null, eventId:null, evName:null, seen:{}, meets:[], paused:false, view:'deck' });
   let st = Object.assign(blank(), store.get() || {});
   st.me = Object.assign(blank().me, st.me || {});
   st.me.slots = migSlots(st.me.slots || []);
   (st.meets || []).forEach(x => { if (OLD_SLOTS[x.slot]) { x.slot = OLD_SLOTS[x.slot]; x.time = null; } });
   const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
-  const youOk = m => !!(m.name.trim() && m.type && emailOk(m.email));
+  const liOk = m => normaliseLinkedIn(m.linkedin) !== null;
+  const youOk = m => !!(m.name.trim() && m.type && emailOk(m.email) && liOk(m));
+  const youNote = m => m.email && !emailOk(m.email) ? 'Check your email address.' : !liOk(m) ? 'Check your LinkedIn link.' : "We'll send your matches here.";
+  // invite guests only: save answers to the guest's profile, fire and forget with one quiet retry
+  const sync = () => {
+    if (!st.inviteCode) return;
+    const m = st.me, data = { inviteCode: st.inviteCode, answers: { name: m.name.trim(), role: m.role, co: m.co, phone: m.phone, linkedin: m.linkedin || '',
+      type: m.type, field: m.field, goals: m.goals.slice(0, 2), want: m.want.slice(0, 3), scope: m.scope, slots: m.slots, line: (m.line || '').slice(0, 90), optin: st.optin } };
+    if (!data.answers.name) return;
+    const run = n => saveGuestProfile({ data }).catch(() => { if (n) setTimeout(() => run(n - 1), 3000); });
+    run(1);
+  };
   const inviteParam = () => { const q = new URLSearchParams(location.search).get('invite'); if (q != null) return q;
     const h = location.hash.split('?')[1]; return h ? new URLSearchParams(h).get('invite') : null; };
   const save = () => store.set(st);
@@ -196,20 +210,21 @@ export function mountAttendee() {
       return `<div class="att-body">
         <h1>Who are you?</h1>
         <p class="att-sub">This is what people see on your card.</p>
-        ${m.li ? `<div class="att-li-ok"><span class="att-av sm" style="${avs(m.name)}">${ini(m.name)}<i class="b">in</i></span>
+        ${false && m.li ? `<div class="att-li-ok"><span class="att-av sm" style="${avs(m.name)}">${ini(m.name)}<i class="b">in</i></span>
             <div><b>Connected to LinkedIn</b><small>Name and photo added. Just add your role.</small></div>
             <button class="att-link" type="button" data-a="li-undo">Undo</button></div>`
           : `<button class="att-li" type="button" data-a="li" ${ui_li ? 'disabled' : ''}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" rx="4" fill="#fff"/><path fill="#0A66C2" d="M7.1 9.5H4.6V19h2.5V9.5zM5.9 5.2a1.45 1.45 0 1 0 0 2.9 1.45 1.45 0 0 0 0-2.9zM19.4 13.6c0-2.6-1.4-4.3-3.7-4.3-1.3 0-2.2.7-2.6 1.4V9.5h-2.4V19h2.5v-4.9c0-1.3.4-2.4 1.8-2.4 1.3 0 1.9 1.1 1.9 2.5V19h2.5v-5.4z"/></svg><span>${ui_li ? 'Connecting…' : 'Fill in with LinkedIn'}</span></button>
-             <div class="att-or"><span>or type it in</span></div>`}
+             <div class="att-or"><span>or type it in</span></div>`.replace(/[\s\S]*/, '')}
         ${sec('Your details', '')}
         <div class="att-field" style="margin-top:0">
           <input id="attName" placeholder="Your name" value="${esc(m.name)}" autocomplete="name" aria-label="Your name">
           <input id="attRole" placeholder="Role (e.g. Founder, Analyst)" ${m.li && !m.role ? 'autofocus' : ''} value="${esc(m.role)}" aria-label="Role">
           <input id="attCo" placeholder="Company or school (optional)" value="${esc(m.co)}" aria-label="Company or school">
-          <input id="attEmail" type="email" inputmode="email" placeholder="Email" value="${esc(m.email)}" autocomplete="email" aria-label="Email" required>
+          <input id="attEmail" type="email" inputmode="email" placeholder="Email" value="${esc(m.email)}" autocomplete="email" aria-label="Email" required ${st.inviteCode ? 'readonly' : ''}>
           <input id="attPhone" type="tel" inputmode="tel" placeholder="Phone (optional)" value="${esc(m.phone)}" autocomplete="tel" aria-label="Phone">
+          <input id="attLi" type="url" inputmode="url" placeholder="LinkedIn profile link (optional)" value="${esc(m.linkedin)}" aria-label="LinkedIn profile link">
         </div>
-        <p class="att-note" id="attEmailNote" style="margin-top:8px">${m.email && !emailOk(m.email) ? 'Check your email address.' : "We'll send your matches here."}</p>
+        <p class="att-note" id="attEmailNote" style="margin-top:8px">${youNote(m)}</p>
         ${sec('What describes you best?', 'Pick 1')}
         <div class="att-chips">${Object.entries(TYPES).map(([k, l]) => chip('type', k, l, m.type === k)).join('')}</div>
         <div class="att-foot"><button class="att-btn" type="button" data-a="next" ${ok ? '' : 'disabled'}>Continue</button></div></div>`;
@@ -422,11 +437,11 @@ export function mountAttendee() {
     }
     if (a === 'li-undo') { m.li = false; m.name = ''; save(); paint(); return; }
     if (a === 'democode') { window.__attFill && window.__attFill(); return; }
-    if (a === 'optin') { st.optin = true; go('you'); return; }
-    if (a === 'optout') { st.optin = false; go('info'); return; }
-    if (a === 'next') { keepInputs(); if (st.step === 'you' && !youOk(st.me)) { paint(); return; } go(PROFILE_STEPS[PROFILE_STEPS.indexOf(st.step) + 1]); return; }
+    if (a === 'optin') { st.optin = true; sync(); go('you'); return; }
+    if (a === 'optout') { st.optin = false; sync(); go('info'); return; }
+    if (a === 'next') { keepInputs(); if (st.step === 'you' && !youOk(st.me)) { paint(); return; } sync(); go(PROFILE_STEPS[PROFILE_STEPS.indexOf(st.step) + 1]); return; }
     if (a === 'back') { keepInputs(); const i = PROFILE_STEPS.indexOf(st.step); go(i > 0 ? PROFILE_STEPS[i - 1] : 'welcome'); return; }
-    if (a === 'finish') { keepInputs(); st.view = 'deck'; go('matches'); return; }
+    if (a === 'finish') { keepInputs(); sync(); st.view = 'deck'; go('matches'); return; }
     if (a === 'edit') { go('you'); return; }
     if (a === 'pause') { st.paused = !st.paused; save(); paint(); return; }
     if (a === 'leave') { store.clear(); st = blank(); history.replaceState(null, '', location.pathname + location.hash.split('?')[0]); paint(); return; }
@@ -434,9 +449,9 @@ export function mountAttendee() {
   });
   document.addEventListener('input', e => {
     const r = root(); if (!r || r.hidden || !r.contains(e.target)) return;
-    if (['attName','attRole','attCo','attEmail','attPhone','attLine'].includes(e.target.id)) {
+    if (['attName','attRole','attCo','attEmail','attPhone','attLi','attLine'].includes(e.target.id)) {
       keepInputs(); save();
-      if (st.step === 'you') { const btn = r.querySelector('[data-a="next"]'); btn.disabled = !youOk(st.me); const n = $a('attEmailNote'); if (n) n.textContent = st.me.email && !emailOk(st.me.email) ? 'Check your email address.' : "We'll send your matches here."; }
+      if (st.step === 'you') { const btn = r.querySelector('[data-a="next"]'); btn.disabled = !youOk(st.me); const n = $a('attEmailNote'); if (n) n.textContent = youNote(st.me); }
     }
   });
   document.addEventListener('keydown', e => {
@@ -455,12 +470,38 @@ export function mountAttendee() {
     if (v('attLine') !== null) st.me.line = v('attLine');
     if (v('attEmail') !== null) st.me.email = v('attEmail').trim();
     if (v('attPhone') !== null) st.me.phone = v('attPhone');
+    if (v('attLi') !== null) st.me.linkedin = v('attLi');
   }
 
   // called by the main router when the hash is #join
   window.__attRoute = () => {
-    if (inviteParam() != null && st.step === 'code') { st.invited = true; st.code = EVENT_CODE; st.step = 'welcome'; save(); }
-    paint();
+    const code = inviteParam();
+    if (code == null) {
+      if (st.inviteCode) { store.clear(); st = blank(); }   // invite cache never leaks into a walk in session
+      paint(); return;
+    }
+    const key = String(code).trim().toUpperCase();
+    if (st.inviteCode !== key) { store.clear(); st = blank(); }
+    if (st.step !== 'code') { paint(); }
+    getGuestInvite({ data: { inviteCode: key } }).then(res => {
+      if (!res || !res.found) {
+        store.clear(); st = blank(); paint();
+        const e = $a('attErr'); if (e) e.textContent = "That invite link isn't valid. Check the link in your email, or enter your event code.";
+        return;
+      }
+      const fresh = st.inviteCode !== key;
+      st.inviteCode = key; st.eventId = res.event.id; st.evName = res.event.name; st.invited = true; st.code = null;
+      const m = st.me, g = res.guest, a = res.answers;
+      m.email = g.email;
+      if (fresh) {
+        if (a) { Object.assign(m, { name: a.name || g.name || '', role: a.role, co: a.co, linkedin: a.linkedin || g.linkedin_url || '', type: a.type, field: a.field,
+          goals: a.goals || [], want: a.want || [], scope: a.scope || 'open', slots: migSlots(a.slots || []), line: a.line || '' }); if (a.optin != null) st.optin = a.optin; }
+        else { m.name = g.name || ''; m.linkedin = g.linkedin_url || ''; }
+        m.phone = g.phone || m.phone || '';
+      }
+      if (st.step === 'code') st.step = 'welcome';
+      save(); paint();
+    }).catch(() => { paint(); });
   };
 
   window.__attRoute();

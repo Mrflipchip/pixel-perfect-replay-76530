@@ -277,16 +277,22 @@ export type Database = {
           created_at: string
           email: string
           field: string | null
+          field_scope: string | null
           field_sources: Json
           goal: string | null
+          goals: string[]
           id: string
+          intro_line: string | null
           linkedin_url: string | null
+          matchmaking_opt_in: boolean | null
           name: string | null
           offers: string | null
+          person_type: string | null
           role: string | null
           time_slots: string[]
           updated_at: string
           user_id: string | null
+          want_types: string[]
           wants: string | null
         }
         Insert: {
@@ -294,16 +300,22 @@ export type Database = {
           created_at?: string
           email: string
           field?: string | null
+          field_scope?: string | null
           field_sources?: Json
           goal?: string | null
+          goals?: string[]
           id?: string
+          intro_line?: string | null
           linkedin_url?: string | null
+          matchmaking_opt_in?: boolean | null
           name?: string | null
           offers?: string | null
+          person_type?: string | null
           role?: string | null
           time_slots?: string[]
           updated_at?: string
           user_id?: string | null
+          want_types?: string[]
           wants?: string | null
         }
         Update: {
@@ -311,16 +323,22 @@ export type Database = {
           created_at?: string
           email?: string
           field?: string | null
+          field_scope?: string | null
           field_sources?: Json
           goal?: string | null
+          goals?: string[]
           id?: string
+          intro_line?: string | null
           linkedin_url?: string | null
+          matchmaking_opt_in?: boolean | null
           name?: string | null
           offers?: string | null
+          person_type?: string | null
           role?: string | null
           time_slots?: string[]
           updated_at?: string
           user_id?: string | null
+          want_types?: string[]
           wants?: string | null
         }
         Relationships: []
