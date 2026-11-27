@@ -125,6 +125,9 @@ export type MapResult = { guests: MappedGuest[]; skipped: { duplicate: number; n
 const DROP = new Set(["qr_code_url", "amount", "currency", "eth_address", "solana_address"]);
 const MAPPED = new Set(["name", "first_name", "last_name", "email", "phone_number", "approval_status", "created_at"]);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Only these approval statuses may ever be imported; anything else (declined, invited, empty, unknown) is skipped.
+const IMPORT_STATUSES = new Set(["approved"]);
+const IMPORT_STATUSES_WITH_WAITLIST = new Set(["approved", "waitlist", "pending_approval", "pending"]);
 
 export function normaliseLinkedin(v: string): string {
   const s = v.trim();
@@ -160,7 +163,8 @@ export function mapLumaRows(rows: Record<string, string>[], opts: { includeWaitl
     const email = (f["email"] ?? "").toLowerCase();
     if (!EMAIL.test(email)) { skipped.noEmail++; continue; }
     const status = f["approval_status"]?.toLowerCase() ?? null;
-    if (!opts.includeWaitlist && status !== "approved") { skipped.notApproved++; continue; }
+    const allowed = opts.includeWaitlist ? IMPORT_STATUSES_WITH_WAITLIST : IMPORT_STATUSES;
+    if (!status || !allowed.has(status)) { skipped.notApproved++; continue; }
     if (seen.has(email)) { skipped.duplicate++; continue; }
     seen.add(email);
     const reg = f["created_at"] && !Number.isNaN(Date.parse(f["created_at"])) ? new Date(f["created_at"]).toISOString() : null;
@@ -175,6 +179,18 @@ export function mapLumaRows(rows: Record<string, string>[], opts: { includeWaitl
     });
   }
   return { guests, skipped };
+}
+
+/** Joins a venue name and its address without repeating the venue or the same part twice in a row. */
+export function venueLine(venue: string | null | undefined, address: string | null | undefined): string {
+  const v = venue?.trim() ?? "";
+  const a = address?.trim() ?? "";
+  const base = !v ? a : !a ? v : a.toLowerCase().includes(v.toLowerCase()) ? a : `${v}, ${a}`;
+  const parts: string[] = [];
+  for (const p of base.split(",").map((s) => s.trim()).filter(Boolean)) {
+    if (p.toLowerCase() !== parts[parts.length - 1]?.toLowerCase()) parts.push(p);
+  }
+  return parts.join(", ");
 }
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0, O, 1, I, L

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { inviteCode, mapLumaRows, parseCsv, parseLumaPage, validateLumaUrl } from "./luma-import";
+import { inviteCode, mapLumaRows, parseCsv, parseLumaPage, validateLumaUrl, venueLine } from "./luma-import";
 
 const csv = readFileSync(join(__dirname, "__fixtures__/luma-sample-nyc.csv"), "utf8");
 
@@ -26,6 +26,59 @@ describe("Luma CSV mapping", () => {
     const r2 = mapLumaRows([{ name: "", first_name: "A", last_name: "B", email: "a@b.co", approval_status: "approved" }, { name: "X", email: "", approval_status: "approved" }]);
     expect(r2.guests[0]!.name).toBe("A B");
     expect(r2.skipped.noEmail).toBe(1);
+  });
+});
+
+describe("Guest approval filtering", () => {
+  const row = (status: string) => ({ name: `Guest ${status}`, email: `${status}@example.com`, approval_status: status });
+
+  it("skips a declined guest with and without the waitlist option", () => {
+    for (const opts of [{}, { includeWaitlist: true }]) {
+      const r = mapLumaRows([row("declined")], opts);
+      expect(r.guests).toHaveLength(0);
+      expect(r.skipped.notApproved).toBe(1);
+    }
+  });
+  it("imports waitlist and pending guests only when the option is on", () => {
+    const rows = [row("waitlist"), row("pending_approval"), row("pending")];
+    const off = mapLumaRows(rows);
+    expect(off.guests).toHaveLength(0);
+    expect(off.skipped.notApproved).toBe(3);
+    const on = mapLumaRows(rows, { includeWaitlist: true });
+    expect(on.guests.map((g) => g.approval_status)).toEqual(["waitlist", "pending_approval", "pending"]);
+    expect(on.skipped.notApproved).toBe(0);
+  });
+  it("still skips invited, empty and unknown statuses even with the option on", () => {
+    const r = mapLumaRows([row("invited"), { name: "No status", email: "ns@example.com", approval_status: "" }, row("who_knows")], { includeWaitlist: true });
+    expect(r.guests).toHaveLength(0);
+    expect(r.skipped.notApproved).toBe(3);
+  });
+  it("imports an approved guest either way", () => {
+    expect(mapLumaRows([row("approved")]).guests).toHaveLength(1);
+    expect(mapLumaRows([row("approved")], { includeWaitlist: true }).guests).toHaveLength(1);
+  });
+});
+
+describe("venueLine", () => {
+  it("drops the venue name when the address already starts with it", () => {
+    expect(venueLine("Frosty's Christmas Bar New York", "Frosty's Christmas Bar New York, New York, New York, US"))
+      .toBe("Frosty's Christmas Bar New York, New York, US");
+  });
+  it("keeps both when the address does not mention the venue", () => {
+    expect(venueLine("Soho Loft", "1 Spring St, New York, NY")).toBe("Soho Loft, 1 Spring St, New York, NY");
+  });
+  it("collapses repeated consecutive parts", () => {
+    expect(venueLine("The Hall", "The Hall, Brooklyn, Brooklyn, NY")).toBe("The Hall, Brooklyn, NY");
+    expect(venueLine("The Hall", "5 Oak Rd, Brooklyn, Brooklyn, NY")).toBe("The Hall, 5 Oak Rd, Brooklyn, NY");
+  });
+  it("matches the venue name regardless of case", () => {
+    expect(venueLine("frosty's christmas bar new york", "Frosty's Christmas Bar New York, New York, US"))
+      .toBe("Frosty's Christmas Bar New York, New York, US");
+  });
+  it("handles a missing venue or address", () => {
+    expect(venueLine("Soho Loft", null)).toBe("Soho Loft");
+    expect(venueLine(null, "1 Spring St")).toBe("1 Spring St");
+    expect(venueLine(undefined, undefined)).toBe("");
   });
 });
 

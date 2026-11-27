@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, Link2, Upload } from "lucide-react";
-import { MAX_BYTES, MAX_ROWS, mapLumaRows, parseCsv } from "@/lib/luma-import";
+import { MAX_BYTES, MAX_ROWS, mapLumaRows, parseCsv, venueLine } from "@/lib/luma-import";
 import { lumaFetchEvent, lumaImportGuests, lumaSaveEvent } from "@/lib/luma.functions";
 
 type Form = { name: string; date: string; venue: string; city: string; capacity: string };
@@ -48,7 +48,7 @@ export function LumaImport() {
       if (!r.url) { setErr(r.error); return; }
       const e = r.event;
       setFound({ url: r.url, lumaEventId: e.lumaEventId, missing: e.missing, note: r.error });
-      setForm({ name: e.name ?? "", date: toLocalInput(e.startAt), venue: [e.venue, e.address].filter(Boolean).join(", "), city: e.city ?? "", capacity: e.capacity ? String(e.capacity) : "" });
+      setForm({ name: e.name ?? "", date: toLocalInput(e.startAt), venue: venueLine(e.venue, e.address), city: e.city ?? "", capacity: e.capacity ? String(e.capacity) : "" });
       setEventId(null); setResult(null);
     } catch { setErr("Something went wrong. Try again."); } finally { setBusy(false); }
   };
