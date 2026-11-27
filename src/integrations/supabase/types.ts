@@ -14,6 +14,215 @@ export type Database = {
   }
   public: {
     Tables: {
+      events: {
+        Row: {
+          capacity: number | null
+          city: string | null
+          created_at: string
+          event_date: string | null
+          guest_form_closes_at: string | null
+          id: string
+          luma_url: string | null
+          name: string
+          onboarding_session_id: string | null
+          organiser_id: string | null
+          status: string
+          updated_at: string
+          venue: string | null
+        }
+        Insert: {
+          capacity?: number | null
+          city?: string | null
+          created_at?: string
+          event_date?: string | null
+          guest_form_closes_at?: string | null
+          id?: string
+          luma_url?: string | null
+          name: string
+          onboarding_session_id?: string | null
+          organiser_id?: string | null
+          status?: string
+          updated_at?: string
+          venue?: string | null
+        }
+        Update: {
+          capacity?: number | null
+          city?: string | null
+          created_at?: string
+          event_date?: string | null
+          guest_form_closes_at?: string | null
+          id?: string
+          luma_url?: string | null
+          name?: string
+          onboarding_session_id?: string | null
+          organiser_id?: string | null
+          status?: string
+          updated_at?: string
+          venue?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_onboarding_session_id_fkey"
+            columns: ["onboarding_session_id"]
+            isOneToOne: false
+            referencedRelation: "onboarding_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guests: {
+        Row: {
+          checked_in: boolean
+          checked_in_at: string | null
+          created_at: string
+          email: string
+          event_id: string
+          flag_reason: string | null
+          flagged: boolean
+          form_filled: boolean
+          id: string
+          invite_code: string
+          name: string
+          phone: string | null
+          profile_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          checked_in?: boolean
+          checked_in_at?: string | null
+          created_at?: string
+          email: string
+          event_id: string
+          flag_reason?: string | null
+          flagged?: boolean
+          form_filled?: boolean
+          id?: string
+          invite_code: string
+          name: string
+          phone?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          checked_in?: boolean
+          checked_in_at?: string | null
+          created_at?: string
+          email?: string
+          event_id?: string
+          flag_reason?: string | null
+          flagged?: boolean
+          form_filled?: boolean
+          id?: string
+          invite_code?: string
+          name?: string
+          phone?: string | null
+          profile_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guests_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          both_said_yes: boolean | null
+          created_at: string
+          event_id: string
+          guest_id: string
+          guest_said_yes: boolean
+          id: string
+          matched_guest_id: string
+          matched_said_yes: boolean
+          meeting_spot: string | null
+          meeting_time: string | null
+          opener: string | null
+          organiser_approved: boolean
+          reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          both_said_yes?: boolean | null
+          created_at?: string
+          event_id: string
+          guest_id: string
+          guest_said_yes?: boolean
+          id?: string
+          matched_guest_id: string
+          matched_said_yes?: boolean
+          meeting_spot?: string | null
+          meeting_time?: string | null
+          opener?: string | null
+          organiser_approved?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          both_said_yes?: boolean | null
+          created_at?: string
+          event_id?: string
+          guest_id?: string
+          guest_said_yes?: boolean
+          id?: string
+          matched_guest_id?: string
+          matched_said_yes?: boolean
+          meeting_spot?: string | null
+          meeting_time?: string | null
+          opener?: string | null
+          organiser_approved?: boolean
+          reason?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matches_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_guest_in_event"
+            columns: ["event_id", "guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["event_id", "id"]
+          },
+          {
+            foreignKeyName: "matches_matched_guest_id_fkey"
+            columns: ["matched_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "matches_matched_guest_in_event"
+            columns: ["event_id", "matched_guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["event_id", "id"]
+          },
+        ]
+      }
       onboarding_sessions: {
         Row: {
           asked: Json
@@ -44,12 +253,71 @@ export type Database = {
         }
         Relationships: []
       }
+      profiles: {
+        Row: {
+          company: string | null
+          created_at: string
+          email: string
+          field: string | null
+          field_sources: Json
+          goal: string | null
+          id: string
+          linkedin_url: string | null
+          name: string | null
+          offers: string | null
+          role: string | null
+          time_slots: string[]
+          updated_at: string
+          user_id: string | null
+          wants: string | null
+        }
+        Insert: {
+          company?: string | null
+          created_at?: string
+          email: string
+          field?: string | null
+          field_sources?: Json
+          goal?: string | null
+          id?: string
+          linkedin_url?: string | null
+          name?: string | null
+          offers?: string | null
+          role?: string | null
+          time_slots?: string[]
+          updated_at?: string
+          user_id?: string | null
+          wants?: string | null
+        }
+        Update: {
+          company?: string | null
+          created_at?: string
+          email?: string
+          field?: string | null
+          field_sources?: Json
+          goal?: string | null
+          id?: string
+          linkedin_url?: string | null
+          name?: string | null
+          offers?: string | null
+          role?: string | null
+          time_slots?: string[]
+          updated_at?: string
+          user_id?: string | null
+          wants?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      ripple_can_view_profile: {
+        Args: { _profile_id: string }
+        Returns: boolean
+      }
+      ripple_owns_event: { Args: { _event_id: string }; Returns: boolean }
+      ripple_owns_guest: { Args: { _guest_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
