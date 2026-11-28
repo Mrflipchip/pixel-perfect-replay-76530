@@ -16,6 +16,7 @@ import { AnswerPills } from "./AnswerPills";
 import { InlineCalendar } from "./InlineCalendar";
 import { HeadcountSlider } from "./HeadcountSlider";
 import { SummaryCard } from "./SummaryCard";
+import { SourceImport } from "./SourceImport";
 
 function useReducedMotion() {
   const [r, setR] = useState(false);
@@ -76,9 +77,13 @@ type Props = {
   editing: string | null;
   onAnswer: (a: AnswerPayload) => void;
   onEdit: (id: string) => void;
+  sessionId: string | null;
+  onImported: (id: string, facts: Facts) => void;
+  importNote: string | null;
 };
 
-export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit }: Props) {
+export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit, sessionId, onImported, importNote }: Props) {
+  const [platform, setPlatform] = useState<"Luma" | "Eventbrite" | null>(null);
   const reduced = useReducedMotion();
   const [typedDone, setTypedDone] = useState(false);
   const [skipTyping, setSkipTyping] = useState(false);
@@ -95,6 +100,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
     setTypedDone(false);
     setSkipTyping(false);
     setPicked([]);
+    setPlatform(null);
     if (question) setModify(false);
   }, [qKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -108,6 +114,12 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
     const v = t.trim();
     if (!v || loading || !question) return;
     setText("");
+    if (question.id === "source") {
+      if (/^luma$/i.test(v)) { setPlatform("Luma"); return; }
+      if (/^eventbrite$/i.test(v)) { setPlatform("Eventbrite"); return; }
+      if (/^neither$/i.test(v)) { onAnswer({ text: "Neither", fields: { source: "Neither" } }); return; }
+      return;
+    }
     onAnswer({ text: v });
   }
 
@@ -121,6 +133,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
 
   const tapChip = (c: string) => {
     if (loading) return;
+    if (question?.id === "source" && (c === "Luma" || c === "Eventbrite")) { setPlatform(c); return; }
     if (spec.multi) setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]));
     else chipAnswer([c]);
   };
@@ -168,8 +181,10 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
-        <div className="flex min-h-full flex-col justify-end gap-5">
+        <div className="flex min-h-full flex-col justify-end gap-5 [&>*]:shrink-0">
           <AnswerPills facts={facts} newest={newest} highlight={modify} editing={editing} onEdit={onEdit} />
+
+          {importNote && <p className="text-sm text-muted-foreground">{importNote}</p>}
 
           {question ? (
             <p onClick={() => setSkipTyping(true)} className="text-xl font-medium leading-snug tracking-tight">
@@ -201,9 +216,11 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
             </div>
           )}
 
-          {ready && !isWhen && !isPeople && (
+          {ready && platform && question?.id === "source" && <SourceImport key={platform} source={platform} sessionId={sessionId} onSaved={onImported} onDone={(fields) => { setPlatform(null); onAnswer({ text: fields.name ? `Use ${fields.source}: ${fields.name}` : fields.source ?? "Neither", fields }); }} />}
+
+          {ready && !platform && !isWhen && !isPeople && (
             <div className="flex flex-wrap items-center gap-2">
-              {question!.type === "upload" && (
+              {question?.type === "upload" && (
                 <motion.button type="button" {...pop(0)} whileTap={{ scale: 1.05 }} className={cn(chipBase, outline)} onClick={() => file.current?.click()}>
                   <Upload className="h-3.5 w-3.5" /> Upload CSV
                 </motion.button>
@@ -272,11 +289,11 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
           value={speech.listening ? speech.interim : text}
           onChange={(e) => setText(e.target.value)}
           placeholder={speech.listening ? "Listening" : question ? "Type an answer" : "All done"}
-          disabled={!question}
+          disabled={!question || !!platform}
           aria-label="Your answer"
           className="min-w-0 flex-1 bg-transparent py-2 text-base text-primary-foreground outline-none placeholder:text-muted-foreground"
         />
-        {speech.supported && question && (
+        {speech.supported && question && !platform && (
           <button
             type="button"
             aria-label={speech.listening ? "Stop speaking" : "Speak"}
@@ -290,7 +307,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
         <button
           type="submit"
           aria-label="Send"
-          disabled={!text.trim() || loading || !question}
+          disabled={!text.trim() || loading || !question || !!platform}
           className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-glow text-primary transition-colors disabled:bg-primary-foreground/10 disabled:text-muted-foreground"
         >
           <ArrowUp className="h-4 w-4" />

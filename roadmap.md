@@ -27,3 +27,8 @@
 - [x] Add event selection, CSV preview and import box directly after Luma.
 - [x] Verify temporary event import and duplicate reimport, clean up and run all tests.
 - [ ] Enable Connect Eventbrite. Blocked on registering an Eventbrite app, adding EVENTBRITE_CLIENT_ID and EVENTBRITE_CLIENT_SECRET, a single-use callback route and encrypted token storage like mail_connections. Then fetch /users/me/organizations/, /organizations/{id}/events/ and /events/{id}/attendees/?status=attending with continuation paging. Optional order.placed and attendee.updated webhooks follow later. No credentials requested now.
+
+# Onboarding source import
+- [x] Add source step, inline platform imports and locked facts.
+- [x] Link imported events securely to sessions and cache their IDs.
+- [x] Browser test both fixture imports and Neither, clean temporary data, run all tests.

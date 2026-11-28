@@ -3,15 +3,15 @@ import { countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQu
 
 describe("onboarding rules", () => {
   it("fallback follows the fixed order and skips known facts", () => {
-    expect(fallbackQuestion({})?.id).toBe("kind");
-    expect(fallbackQuestion({ kind: "Networking" })?.id).toBe("goals");
-    expect(fallbackQuestion({ stage: "Running" })?.id).toBe("guests");
-    expect(fallbackQuestion({ stage: "Running", guests: "120 rows" })?.id).toBe("kind");
-    expect(fallbackQuestion({ kind: "Networking", goals: "Meet people", name: "X", people: "250", pricing: "Paid" })?.id).toBe("when");
+    expect(fallbackQuestion({ source: "Neither" })?.id).toBe("kind");
+    expect(fallbackQuestion({ source: "Neither", kind: "Networking" })?.id).toBe("goals");
+    expect(fallbackQuestion({ source: "Neither", stage: "Running" })?.id).toBe("guests");
+    expect(fallbackQuestion({ source: "Neither", stage: "Running", guests: "120 rows" })?.id).toBe("kind");
+    expect(fallbackQuestion({ source: "Neither", kind: "Networking", goals: "Meet people", name: "X", people: "250", pricing: "Paid" })?.id).toBe("when");
   });
 
   it("done only when every step is known or Open", () => {
-    const most = { kind: "Networking", goals: "Open", name: "X", date: "2026-12-01", venue: "Open", people: "250", budget: "£2000" };
+    const most = { source: "Neither", kind: "Networking", goals: "Open", name: "X", date: "2026-12-01", venue: "Open", people: "250", budget: "£2000" };
     expect(isDone(most, 3)).toBe(false);
     expect(isDone({ ...most, help: "Open" }, 3)).toBe(true);
   });
@@ -54,12 +54,12 @@ describe("chat additions", () => {
 
 describe("chat upgrade", () => {
   it("questions reuse the event name", () => {
-    expect(fallbackQuestion({ kind: "Party", goals: "Open", name: "Founders Night" })?.text).toBe("When is Founders Night?");
+    expect(fallbackQuestion({ source: "Neither", kind: "Party", goals: "Open", name: "Founders Night" })?.text).toBe("When is Founders Night?");
     expect(splitName("When is X?", "X")).toEqual([{ text: "When is ", em: false }, { text: "X", em: true }, { text: "?", em: false }]);
   });
   it("countdown runs down to Last one and All set", () => {
-    expect(countdownLabel({}, false)).toBe("9 more");
-    expect(countdownLabel({ stage: "Planning", kind: "a", goals: "a", name: "a", date: "a", venue: "a", people: "1", pricing: "Free" }, false)).toBe("Last one");
+    expect(countdownLabel({}, false)).toBe("10 more");
+    expect(countdownLabel({ source: "Neither", stage: "Planning", kind: "a", goals: "a", name: "a", date: "a", venue: "a", people: "1", pricing: "Free" }, false)).toBe("Last one");
     expect(countdownLabel({}, true)).toBe("All set");
   });
   it("headcount keeps a number for the dashboard and the range for display", () => {

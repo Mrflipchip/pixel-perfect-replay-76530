@@ -7,7 +7,7 @@ import { inviteCode } from "./luma-import";
 const keySchema = z.string().trim().regex(/^[a-f0-9]{32}$/);
 const importCookie = "ripple_eventbrite_import";
 const eventInput = z.object({
-  eventId: z.string().uuid().optional(), key: z.string().max(100).default(""),
+  newOnly: z.boolean().optional(), eventId: z.string().uuid().optional(), key: z.string().max(100).default(""),
   name: z.string().trim().min(1).max(200), eventDate: z.string().datetime({ offset: true }).nullable(),
   venue: z.string().trim().max(300).nullable(), city: z.string().trim().max(120).nullable(),
   capacity: z.number().int().positive().max(1000000).nullable(), eventbriteLink: z.string().trim().max(600).default(""),
@@ -44,6 +44,7 @@ export const eventbriteSaveEvent = createServerFn({ method: "POST" })
       existingId = existing?.id;
     }
     if (existingId) {
+      if (data.newOnly) throw new Error("This event already exists. Leave the link empty to create a new event.");
       await authoriseEvent(existingId, data.key);
       // Selecting an existing event never overwrites its details or its status.
       if (link) {

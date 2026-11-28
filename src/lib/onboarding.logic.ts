@@ -4,6 +4,7 @@ export const OPEN = "Open";
 
 export const FACT_KEYS = [
   "stage",
+  "source",
   "kind",
   "goals",
   "name",
@@ -83,6 +84,7 @@ export const FORK_QUESTION: Question = {
 /** Fields each question id covers. Escape marks these as Open. */
 export const GROUPS: Record<string, FactKey[]> = {
   stage: ["stage"],
+  source: ["source"],
   kind: ["kind"],
   goals: ["goals"],
   guests: ["guests"],
@@ -95,6 +97,8 @@ export const GROUPS: Record<string, FactKey[]> = {
 };
 
 const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = [
+  { id: "source", isKnown: (f) => ["Luma", "Eventbrite", "Neither"].includes(f.source ?? ""),
+    q: { id: "source", type: "choice", text: "Is your event already on Luma or Eventbrite?", choices: ["Luma", "Eventbrite"], escape: "Neither" } },
   {
     id: "guests",
     isKnown: (f) => f.stage !== "Running" || !!f.guests,
@@ -199,7 +203,7 @@ const NAMED: Record<string, (n: string) => string> = {
 export function withName(q: Question, f: Facts): Question {
   const n = eventName(f);
   const t = n ? NAMED[q.id] : undefined;
-  return t ? { ...q, text: t(n!) } : q;
+  return t && n ? { ...q, text: t(n) } : q;
 }
 
 /** The standard question for a step, used when jumping back to edit it. */
@@ -230,9 +234,9 @@ export function countdownLabel(f: Facts, done: boolean): string {
   return n <= 1 ? "Last one" : `${n} more`;
 }
 
-export const STEP_ORDER = ["stage", "guests", "kind", "goals", "name", "when", "where", "people", "money", "help"] as const;
+export const STEP_ORDER = ["stage", "source", "guests", "kind", "goals", "name", "when", "where", "people", "money", "help"] as const;
 export const STEP_LABEL: Record<string, string> = {
-  stage: "Stage", guests: "Guests", kind: "Type", goals: "Goals", name: "Name",
+  stage: "Stage", source: "Source", guests: "Guests", kind: "Type", goals: "Goals", name: "Name",
   when: "When", where: "Where", people: "People", money: "Price", help: "Help",
 };
 
@@ -302,6 +306,7 @@ export function mergeFacts(base: Facts, incoming: Partial<Record<string, unknown
 }
 
 export function markOpen(facts: Facts, questionId: string): Facts {
+  if (questionId === "source") return { ...facts, source: "Neither" };
   const keys = GROUPS[questionId] ?? [];
   const out = { ...facts };
   for (const k of keys) if (!known(out[k])) out[k] = OPEN;
@@ -347,6 +352,10 @@ const FREE_TEXT_KEY: Record<string, FactKey> = {
   help: "help",
 };
 export function freeTextFields(questionId: string, text: string): Facts {
+  if (questionId === "source") {
+    const source = ["Luma", "Eventbrite", "Neither"].find((v) => v.toLowerCase() === text.trim().toLowerCase());
+    return source ? { source } : {};
+  }
   const k = FREE_TEXT_KEY[questionId];
   const t = text.trim();
   if (!k || !t) return {};
@@ -388,4 +397,30 @@ export function doneLine(f: Facts): string {
 export function statedGoals(f: Facts): Facts {
   if (!f.goals && f.kind && /network/i.test(f.kind)) return { ...f, goals: "Meet people" };
   return f;
+}
+
+/** Import facts are explicit screen answers, never model guesses. */
+export type ImportedEvent = { name: string; date: string; venue: string; city: string; capacity: string; link: string };
+export function importedEventFacts(source: "Luma" | "Eventbrite", event: ImportedEvent, guestCount?: number): Facts {
+  return mergeFacts({}, { source, name: event.name, date: event.date.slice(0, 10), start: event.date.slice(11, 16), venue: event.venue, address: event.city, people: event.capacity, link: event.link,
+    ...(guestCount === undefined ? {} : { guests: `${guestCount} guests from ${source}` }) });
+}
+export function mergeLockedFacts(model: Facts, locked: Facts): Facts {
+  return mergeFacts(model, locked);
+}
+export function nextOnboardingQuestion(facts: Facts, modelQuestion: Question | null): Question | null {
+  const next = fallbackQuestion(facts);
+  if (!stepKnown("source", facts) || facts.source === "Luma" || facts.source === "Eventbrite") {
+    return modelQuestion?.id === next?.id ? modelQuestion : next;
+  }
+  return modelQuestion ?? next;
+}
+export function importCookieKey(cookie: string | undefined, eventId: string): string | null {
+  const parts = cookie?.split(":");
+  const key = parts?.[0] === eventId && parts.length === 2 ? parts[1] : null;
+  return key && /^[a-f0-9]{32}$/.test(key) ? key : null;
+}
+export function importedLine(f: Facts): string {
+  const details = [f.name, f.date ? shortDate(f.date) : null, f.people ? `${f.people} people` : null].filter(Boolean).join(", ");
+  return `Got it from ${f.source}: ${details}.`;
 }

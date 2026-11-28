@@ -8,3 +8,11 @@ export function saveFacts(f: Facts) {
 export function loadFacts(): Facts {
   try { return JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Facts; } catch { return {}; }
 }
+
+const EVENT_KEY = "ripple.imported-event";
+export function saveImportedEventId(id: string | null) {
+  try { if (id) sessionStorage.setItem(EVENT_KEY, id); else sessionStorage.removeItem(EVENT_KEY); } catch { /* cache only */ }
+}
+export function loadImportedEventId(): string | null {
+  try { return sessionStorage.getItem(EVENT_KEY); } catch { return null; }
+}

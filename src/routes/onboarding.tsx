@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/onboarding/ChatPanel";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { saveFacts } from "@/lib/event-store";
+import { saveFacts, saveImportedEventId } from "@/lib/event-store";
 import { onboarding_answer } from "@/lib/onboarding.functions";
 import {
   FORK_QUESTION,
@@ -16,6 +16,9 @@ import {
   fallbackQuestion,
   markOpen,
   mergeFacts,
+  mergeLockedFacts,
+  importedLine,
+  nextOnboardingQuestion,
   questionFor,
   withName,
   type AnswerPayload,
@@ -41,6 +44,7 @@ const CLIENT_GUARD_MS = 9000;
 
 function Onboarding() {
   const call = useServerFn(onboarding_answer);
+  const [importNote, setImportNote] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [question, setQuestion] = useState<Question | null>(FORK_QUESTION);
   const [facts, setFacts] = useState<Facts>({});
@@ -49,6 +53,7 @@ function Onboarding() {
   const [newest, setNewest] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   useEffect(() => saveFacts(facts), [facts]);
+  useEffect(() => saveImportedEventId(null), []);
   // Answers the user picked directly; a later free text answer never overrides them.
   const locked = useRef<Facts>({});
   const factsRef = useRef(facts);
@@ -81,10 +86,10 @@ function Onboarding() {
     if (a.escaped || a.skipped) optimistic = markOpen(optimistic, q.id);
     // Skipping while changing an answer clears it back to Open.
     const reopen: Facts = {};
-    if (editing && (a.escaped || a.skipped)) for (const k of GROUPS[q.id] ?? []) reopen[k] = OPEN;
+    if (editing && q.id !== "source" && (a.escaped || a.skipped)) for (const k of GROUPS[q.id] ?? []) reopen[k] = OPEN;
     if (q.id === "people" && reopen.people) reopen.people_range = OPEN;
     optimistic = { ...optimistic, ...reopen };
-    locked.current = { ...locked.current, ...fields };
+    locked.current = { ...locked.current, ...fields, ...(q.id === "source" && (a.escaped || a.skipped) ? { source: "Neither" } : {}) };
     for (const k of Object.keys(reopen) as (keyof Facts)[]) delete locked.current[k];
     setFacts(optimistic);
     setNewest(q.id);
@@ -105,16 +110,16 @@ function Onboarding() {
       });
       setSessionId(r.sessionId);
       // Keep what the screen just set, so an edit always wins.
-      const merged = { ...mergeFacts(r.facts, locked.current), ...reopen };
+      const merged = { ...mergeLockedFacts(r.facts, locked.current), ...reopen };
       setFacts(merged);
       setProgress(r.progress);
       if (settled) return;
       settled = true;
       // Only follow the model when it asks one of the planned steps.
-      const planned = r.question && (STEP_ORDER as readonly string[]).includes(r.question.id) && !stepKnown(r.question.id, merged) ? r.question : null;
+      const planned = q.id !== "stage" && r.question && (STEP_ORDER as readonly string[]).includes(r.question.id) && !stepKnown(r.question.id, merged) ? r.question : null;
       // Keep the model's wording but the step's own chips, type and skip chip.
       const std = planned ? questionFor(planned.id, merged) : null;
-      const nq = std && planned ? { ...std, text: planned.text } : fallbackQuestion(merged);
+      const nq = nextOnboardingQuestion(merged, std && planned ? { ...std, text: planned.text } : null);
       next(nq, r.done || !nq, merged);
     } catch {
       if (settled) return;
@@ -142,7 +147,7 @@ function Onboarding() {
         </Link>
       </div>
       <div className="mx-auto min-h-0 w-full max-w-[370px] flex-1">
-        <ChatPanel question={question} facts={facts} loading={loading} newest={newest} editing={editing} onAnswer={answer} onEdit={edit} />
+        <ChatPanel question={question} facts={facts} loading={loading} newest={newest} editing={editing} onAnswer={answer} onEdit={edit} sessionId={sessionId} importNote={importNote} onImported={(id, imported) => { locked.current = { ...locked.current, ...imported }; const merged = mergeLockedFacts(factsRef.current, imported); factsRef.current = merged; setFacts(merged); saveImportedEventId(id); setImportNote(importedLine(imported)); }} />
       </div>
     </main>
   );

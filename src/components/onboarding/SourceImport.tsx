@@ -1,0 +1,127 @@
+import { useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { lumaFetchEvent, lumaSaveEvent, lumaImportGuests } from "@/lib/luma.functions";
+import { eventbriteSaveEvent, eventbriteImportGuests } from "@/lib/eventbrite.functions";
+import { linkOnboardingEvent } from "@/lib/onboarding-import.functions";
+import { MAX_BYTES, MAX_ROWS, parseCsv, mapLumaRows, venueLine, validateLumaUrl } from "@/lib/luma-import";
+import { parseEventbriteCsv, mapEventbriteRows, validateEventbriteLink, type EventbriteResult } from "@/lib/eventbrite-import";
+import { importedEventFacts, type Facts, type ImportedEvent } from "@/lib/onboarding.logic";
+
+type Props = { source: "Luma" | "Eventbrite"; sessionId: string | null; onSaved: (id: string, facts: Facts) => void; onDone: (facts: Facts) => void };
+const inputStyle = "mt-1 h-10 w-full min-w-0 rounded-lg border border-primary-foreground/30 bg-primary px-3 text-sm text-primary-foreground outline-none focus:border-accent-glow";
+const primary = "bg-accent-glow text-primary hover:bg-accent-glow/90";
+const outline = "border border-primary-foreground/50 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground";
+
+function localDate(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+export function SourceImport({ source, sessionId, onSaved, onDone }: Props) {
+  const fetchLuma = useServerFn(lumaFetchEvent);
+  const saveLuma = useServerFn(lumaSaveEvent);
+  const importLuma = useServerFn(lumaImportGuests);
+  const saveEventbrite = useServerFn(eventbriteSaveEvent);
+  const importEventbrite = useServerFn(eventbriteImportGuests);
+  const linkEvent = useServerFn(linkOnboardingEvent);
+  const [form, setForm] = useState<ImportedEvent>({ name: "", date: "", venue: "", city: "", capacity: "", link: "" });
+  const [showDetails, setShowDetails] = useState(source === "Eventbrite");
+  const [lumaId, setLumaId] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [eventId, setEventId] = useState<string | null>(null);
+  const [savedFacts, setSavedFacts] = useState<Facts>({ source });
+  const [csv, setCsv] = useState("");
+  const [preview, setPreview] = useState<EventbriteResult | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  async function read() {
+    setBusy(true); setError(null);
+    try {
+      const r = await fetchLuma({ data: { url: form.link } });
+      if (!r.url) { setError(r.error); return; }
+      const e = r.event;
+      setForm({ link: r.url, name: e.name ?? "", date: localDate(e.startAt), venue: venueLine(e.venue, e.address), city: e.city ?? "", capacity: e.capacity ? String(e.capacity) : "" });
+      setLumaId(e.lumaEventId); setShowDetails(true);
+      setNote(r.error ?? (e.missing.length ? `Could not read: ${e.missing.join(", ")}. Fill these in if you know them.` : null));
+    } catch { setError("Could not read the Luma page. Type the details in below."); setShowDetails(true); }
+    finally { setBusy(false); }
+  }
+
+  async function save() {
+    if (!sessionId) return;
+    setBusy(true); setError(null);
+    try {
+      const cap = Number(form.capacity);
+      if (form.capacity && (!Number.isInteger(cap) || cap < 1 || cap > 1000000)) throw new Error("Enter a whole capacity between 1 and 1,000,000.");
+      const link = source === "Luma" ? validateLumaUrl(form.link) : form.link ? validateEventbriteLink(form.link)?.url : "";
+      if (link == null) throw new Error(`Check the ${source} event link.`);
+      const common = { name: form.name.trim(), eventDate: form.date ? new Date(form.date).toISOString() : null, venue: form.venue.trim() || null, city: form.city.trim() || null, capacity: form.capacity ? cap : null };
+      const r = source === "Luma" ? await saveLuma({ data: { ...common, lumaUrl: link, lumaEventId: lumaId } }) : await saveEventbrite({ data: { ...common, eventbriteLink: link, key: "", newOnly: true } });
+      await linkEvent({ data: { eventId: r.eventId, sessionId, source } });
+      const facts = importedEventFacts(source, { ...form, link });
+      setEventId(r.eventId); setSavedFacts(facts); onSaved(r.eventId, facts);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save the event. Try again."); }
+    finally { setBusy(false); }
+  }
+
+  async function upload(file: File) {
+    if (!eventId) return;
+    setError(null); setPreview(null); setResult(null); setCsv("");
+    setBusy(true);
+    try {
+      if (file.size > MAX_BYTES) throw new Error("That file is over 2 MB.");
+      const text = await file.text();
+      if (source === "Eventbrite") { setPreview(mapEventbriteRows(parseEventbriteCsv(text))); setCsv(text); return; }
+      const rows = parseCsv(text);
+      if (rows.length > MAX_ROWS) throw new Error(`That file has more than ${MAX_ROWS.toLocaleString("en-GB")} rows.`);
+      const m = mapLumaRows(rows);
+      const r = await importLuma({ data: { eventId, guests: m.guests } });
+      const duplicate = m.skipped.duplicate + r.duplicate;
+      const facts = { ...savedFacts, guests: `${r.imported.length + r.duplicate} guests from Luma` };
+      setSavedFacts(facts); onSaved(eventId, facts);
+      setResult(`Imported ${r.imported.length}. Skipped ${duplicate + m.skipped.notApproved + m.skipped.noEmail}: ${duplicate} duplicate, ${m.skipped.notApproved} not approved, ${m.skipped.noEmail} no email.`);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not import the guests. Try again."); }
+    finally { setBusy(false); }
+  }
+
+  async function runImport() {
+    if (!eventId || !preview) return;
+    setBusy(true); setError(null);
+    try {
+      const r = await importEventbrite({ data: { eventId, key: "", csv } });
+      const duplicate = r.duplicate + r.skipped.duplicate;
+      const facts = { ...savedFacts, guests: `${r.imported.length + r.duplicate} guests from Eventbrite` };
+      setSavedFacts(facts); onSaved(eventId, facts);
+      setResult(`Imported ${r.imported.length}. Skipped ${duplicate + r.skipped.notAttending + r.skipped.missingDetails}: ${duplicate} duplicate, ${r.skipped.notAttending} not attending, ${r.skipped.missingDetails} missing details.`);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not import the guests. Try again."); }
+    finally { setBusy(false); }
+  }
+
+  const field = (key: keyof ImportedEvent, label: string, type = "text") => <label className="block min-w-0 text-xs text-muted-foreground">{label}<input aria-label={label} type={type} maxLength={key === "name" ? 200 : key === "link" ? 300 : 120} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={inputStyle} /></label>;
+  return <section aria-label={`Import from ${source}`} className="space-y-3 rounded-lg border border-primary-foreground/30 p-3">
+    <h2 className="text-sm font-medium">Import from {source}</h2>
+    {!eventId && <>
+      {source === "Luma" && <>{field("link", "Luma event link")}<Button className={primary} disabled={busy || !form.link.trim()} onClick={() => void read()}>Read event</Button><Button variant="ghost" className="text-primary-foreground" disabled={busy} onClick={() => { setShowDetails(true); setNote("Could not read the event details. Fill these in if you know them."); }}>Enter details</Button></>}
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+      {showDetails && <><div className="grid min-w-0 grid-cols-1 gap-3">{field("name", "Event name")}{field("date", "Date and time", "datetime-local")}{field("venue", "Venue")}{field("city", "City")}{field("capacity", "Capacity", "number")}{source === "Eventbrite" && field("link", "Eventbrite event link (optional)")}</div><Button className={primary} disabled={busy || !sessionId || !form.name.trim()} onClick={() => void save()}>Use this event</Button></>}
+    </>}
+    {eventId && <>
+      {source === "Eventbrite" && <p className="text-xs text-muted-foreground">In Eventbrite, open your event, go to Reporting, Event reports, Attendees, and export as CSV.</p>}
+      <Button variant="outline" className={`${outline} h-auto w-full whitespace-normal`} disabled={busy} onClick={() => fileInput.current?.click()}><Upload />Upload {source === "Luma" ? "Luma guest" : "Eventbrite attendee"} CSV</Button>
+      <input ref={fileInput} aria-label={`${source} guest CSV`} type="file" accept=".csv,text/csv" className="hidden" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void upload(f); }} />
+      {preview && !result && <><p className="text-sm">{preview.guests.length} ready, {preview.skipped.notAttending} not attending, {preview.skipped.missingDetails} missing details, {preview.skipped.duplicate} duplicate.</p><Button className={primary} disabled={busy || !preview.guests.length} onClick={() => void runImport()}>Import guests</Button></>}
+      {result && <p role="status" className="text-sm">{result}</p>}
+      <Button className={result ? primary : outline} disabled={busy} onClick={() => onDone(savedFacts)}>{result ? "Continue" : "Not now"}</Button>
+    </>}
+    {error && <p role="alert" className="break-words text-sm text-primary-foreground">{error}</p>}
+    {!eventId && <Button variant="ghost" className="text-muted-foreground" disabled={busy} onClick={() => onDone({ source })}>Do this later</Button>}
+  </section>;
+}

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getRequest, setCookie } from "@tanstack/react-start/server";
 import { MAX_ROWS, inviteCode, parseLumaPage, validateLumaUrl, type LumaEvent } from "./luma-import";
 
 const empty = (missing: string[]): LumaEvent => ({ name: null, startAt: null, timezone: null, venue: null, address: null, city: null, capacity: null, lumaEventId: null, missing });
@@ -59,8 +60,9 @@ export const lumaSaveEvent = createServerFn({ method: "POST" })
       return { eventId: found.id, reused: true };
     }
     // organiser_id stays NULL for now: there is no organiser login yet.
-    const { data: created, error } = await supabaseAdmin.from("events").insert({ ...row, status: "draft", organiser_id: null }).select("id").single();
+    const { data: created, error } = await supabaseAdmin.from("events").insert({ ...row, status: "draft", organiser_id: null }).select("id,organiser_key").single();
     if (error || !created) throw new Error("Could not create the event");
+    setCookie("ripple_luma_import", `${created.id}:${created.organiser_key}`, { httpOnly: true, sameSite: "strict", secure: new URL(getRequest().url).protocol === "https:", path: "/", maxAge: 3600 });
     return { eventId: created.id, reused: false };
   });
 

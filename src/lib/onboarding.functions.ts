@@ -8,6 +8,8 @@ import {
   isDone,
   markOpen,
   mergeFacts,
+  mergeLockedFacts,
+  nextOnboardingQuestion,
   progressOf,
   validateQuestion,
   type Facts,
@@ -58,7 +60,7 @@ export const onboarding_answer = createServerFn({ method: "POST" })
       session = row as any;
       if (data.kind === "start") {
         return {
-          sessionId: session!.id,
+          sessionId: row.id,
           question: FORK_QUESTION,
           understood: [],
           progress: progressOf({}, false),
@@ -68,7 +70,8 @@ export const onboarding_answer = createServerFn({ method: "POST" })
         };
       }
     }
-    const s = session!;
+    if (!session) throw new Error("Could not start a session");
+    const s = session;
     const answer = data.answer ?? { text: "" };
     const qid = data.questionId ?? "";
 
@@ -95,6 +98,15 @@ export const onboarding_answer = createServerFn({ method: "POST" })
         signal: ctrl.signal,
       });
       facts = mergeFacts(facts, reply.facts ?? {});
+      // Confirmed imports survive subsequent model replies and are stored correctly.
+      const importLocks: Facts = {};
+      if (["Luma", "Eventbrite"].includes(s.facts.source ?? "")) {
+        for (const k of ["source", "name", "date", "start", "venue", "address", "people", "link", "guests"] as const) {
+          const value = s.facts[k];
+          if (value) importLocks[k] = value;
+        }
+      }
+      facts = mergeLockedFacts(facts, { ...importLocks, ...answer.fields });
       if (answer.escaped || answer.skipped) facts = markOpen(facts, qid);
       understood = Array.isArray(reply.understood)
         ? reply.understood.filter((u): u is string => typeof u === "string").slice(0, 10)
@@ -112,6 +124,7 @@ export const onboarding_answer = createServerFn({ method: "POST" })
     }
 
     facts = statedGoals(facts);
+    question = nextOnboardingQuestion(facts, question);
     let done = isDone(facts, questionCount) || (modelDone && isDone(facts, questionCount));
     if (!done && !question) {
       question = fallbackQuestion(facts);

@@ -23,3 +23,5 @@
 - Venue Google content retains photo attribution and bounded lookup timestamps; the optional map uses the async Google loader, while the illustrated pin board displays only fictional samples to avoid plotting Google content on a non-Google map.
 - Eventbrite CSV and future API attendee mappings share pure tested rules; imports reparse CSV server-side and require the event organiser capability (or a short-lived HttpOnly cookie for a newly created event), because event IDs alone must not authorise guest writes. Keep Luma unchanged.
 - Eventbrite OAuth stays disconnected until app registration, credentials, a verified single-use callback and encrypted token storage are implemented; later fetch organisations, their events and attending attendees with continuation paging, with optional order.placed and attendee.updated webhooks.
+
+- Onboarding inline imports share the existing platform import functions; session association requires an event capability held in an HttpOnly import cookie, because a public event ID must not authorise writes. Imported facts remain explicit locked answers in both the session and browser.
