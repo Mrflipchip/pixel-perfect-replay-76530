@@ -1,0 +1,2 @@
+import { createFileRoute } from "@tanstack/react-router";
+export const Route = createFileRoute("/api/mail/microsoft/start")({ server: { handlers: { GET: ({ request }) => { const url = new URL(request.url); url.pathname = "/api/public/mail/microsoft/start"; return new Response(null, { status: 307, headers: { Location: url.pathname + url.search, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } }); } } } });

@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      email_outbox: {
+        Row: {
+          body_html: string
+          body_text: string
+          created_at: string
+          dry_run: boolean
+          error: string | null
+          event_id: string
+          guest_id: string
+          id: string
+          kind: string
+          provider: string | null
+          provider_message_id: string | null
+          scheduled_for: string | null
+          sent_at: string | null
+          skip_reason: string | null
+          status: string
+          subject: string
+          to_address: string
+        }
+        Insert: {
+          body_html: string
+          body_text: string
+          created_at?: string
+          dry_run?: boolean
+          error?: string | null
+          event_id: string
+          guest_id: string
+          id?: string
+          kind: string
+          provider?: string | null
+          provider_message_id?: string | null
+          scheduled_for?: string | null
+          sent_at?: string | null
+          skip_reason?: string | null
+          status: string
+          subject: string
+          to_address: string
+        }
+        Update: {
+          body_html?: string
+          body_text?: string
+          created_at?: string
+          dry_run?: boolean
+          error?: string | null
+          event_id?: string
+          guest_id?: string
+          id?: string
+          kind?: string
+          provider?: string | null
+          provider_message_id?: string | null
+          scheduled_for?: string | null
+          sent_at?: string | null
+          skip_reason?: string | null
+          status?: string
+          subject?: string
+          to_address?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_outbox_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_outbox_guest_id_fkey"
+            columns: ["guest_id"]
+            isOneToOne: false
+            referencedRelation: "guests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           capacity: number | null
@@ -28,6 +103,7 @@ export type Database = {
           name: string
           onboarding_session_id: string | null
           organiser_id: string | null
+          organiser_key: string
           status: string
           updated_at: string
           venue: string | null
@@ -45,6 +121,7 @@ export type Database = {
           name: string
           onboarding_session_id?: string | null
           organiser_id?: string | null
+          organiser_key?: string
           status?: string
           updated_at?: string
           venue?: string | null
@@ -62,6 +139,7 @@ export type Database = {
           name?: string
           onboarding_session_id?: string | null
           organiser_id?: string | null
+          organiser_key?: string
           status?: string
           updated_at?: string
           venue?: string | null
@@ -156,6 +234,91 @@ export type Database = {
             columns: ["profile_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_connections: {
+        Row: {
+          access_expires_at: string
+          access_token_encrypted: string
+          connected_at: string
+          event_id: string
+          from_address: string
+          from_name: string
+          id: string
+          provider: string
+          refresh_token_encrypted: string
+          scopes: string[]
+        }
+        Insert: {
+          access_expires_at: string
+          access_token_encrypted: string
+          connected_at?: string
+          event_id: string
+          from_address: string
+          from_name?: string
+          id?: string
+          provider: string
+          refresh_token_encrypted: string
+          scopes?: string[]
+        }
+        Update: {
+          access_expires_at?: string
+          access_token_encrypted?: string
+          connected_at?: string
+          event_id?: string
+          from_address?: string
+          from_name?: string
+          id?: string
+          provider?: string
+          refresh_token_encrypted?: string
+          scopes?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_connections_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_oauth_states: {
+        Row: {
+          created_at: string
+          event_id: string
+          expires_at: string
+          id: string
+          pkce_verifier: string
+          provider: string
+          state: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          expires_at?: string
+          id?: string
+          pkce_verifier: string
+          provider: string
+          state: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          expires_at?: string
+          id?: string
+          pkce_verifier?: string
+          provider?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_oauth_states_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
             referencedColumns: ["id"]
           },
         ]

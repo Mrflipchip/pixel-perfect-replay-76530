@@ -12,8 +12,17 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckinRouteImport } from './routes/checkin'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as ApiMailGoogleCallbackRouteImport } from './routes/api/mail/google/callback'
+import { Route as ApiMailGoogleStartRouteImport } from './routes/api/mail/google/start'
+import { Route as ApiMailMicrosoftCallbackRouteImport } from './routes/api/mail/microsoft/callback'
+import { Route as ApiMailMicrosoftStartRouteImport } from './routes/api/mail/microsoft/start'
+import { Route as ApiPublicMailGoogleCallbackRouteImport } from './routes/api/public/mail/google/callback'
+import { Route as ApiPublicMailGoogleStartRouteImport } from './routes/api/public/mail/google/start'
+import { Route as ApiPublicMailMicrosoftCallbackRouteImport } from './routes/api/public/mail/microsoft/callback'
+import { Route as ApiPublicMailMicrosoftStartRouteImport } from './routes/api/public/mail/microsoft/start'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,6 +39,11 @@ const DashboardRoute = DashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmailsRoute = EmailsRouteImport.update({
+  id: '/emails',
+  path: '/emails',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
@@ -40,43 +54,167 @@ const OnboardingRoute = OnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMailGoogleCallbackRoute = ApiMailGoogleCallbackRouteImport.update({
+  id: '/api/mail/google/callback',
+  path: '/api/mail/google/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMailGoogleStartRoute = ApiMailGoogleStartRouteImport.update({
+  id: '/api/mail/google/start',
+  path: '/api/mail/google/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMailMicrosoftCallbackRoute =
+  ApiMailMicrosoftCallbackRouteImport.update({
+    id: '/api/mail/microsoft/callback',
+    path: '/api/mail/microsoft/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiMailMicrosoftStartRoute = ApiMailMicrosoftStartRouteImport.update({
+  id: '/api/mail/microsoft/start',
+  path: '/api/mail/microsoft/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMailGoogleCallbackRoute =
+  ApiPublicMailGoogleCallbackRouteImport.update({
+    id: '/api/public/mail/google/callback',
+    path: '/api/public/mail/google/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMailGoogleStartRoute =
+  ApiPublicMailGoogleStartRouteImport.update({
+    id: '/api/public/mail/google/start',
+    path: '/api/public/mail/google/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMailMicrosoftCallbackRoute =
+  ApiPublicMailMicrosoftCallbackRouteImport.update({
+    id: '/api/public/mail/microsoft/callback',
+    path: '/api/public/mail/microsoft/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicMailMicrosoftStartRoute =
+  ApiPublicMailMicrosoftStartRouteImport.update({
+    id: '/api/public/mail/microsoft/start',
+    path: '/api/public/mail/microsoft/start',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkin': typeof CheckinRoute
   '/dashboard': typeof DashboardRoute
+  '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
   '/onboarding': typeof OnboardingRoute
+  '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
+  '/api/mail/google/start': typeof ApiMailGoogleStartRoute
+  '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
+  '/api/mail/microsoft/start': typeof ApiMailMicrosoftStartRoute
+  '/api/public/mail/google/callback': typeof ApiPublicMailGoogleCallbackRoute
+  '/api/public/mail/google/start': typeof ApiPublicMailGoogleStartRoute
+  '/api/public/mail/microsoft/callback': typeof ApiPublicMailMicrosoftCallbackRoute
+  '/api/public/mail/microsoft/start': typeof ApiPublicMailMicrosoftStartRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkin': typeof CheckinRoute
   '/dashboard': typeof DashboardRoute
+  '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
   '/onboarding': typeof OnboardingRoute
+  '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
+  '/api/mail/google/start': typeof ApiMailGoogleStartRoute
+  '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
+  '/api/mail/microsoft/start': typeof ApiMailMicrosoftStartRoute
+  '/api/public/mail/google/callback': typeof ApiPublicMailGoogleCallbackRoute
+  '/api/public/mail/google/start': typeof ApiPublicMailGoogleStartRoute
+  '/api/public/mail/microsoft/callback': typeof ApiPublicMailMicrosoftCallbackRoute
+  '/api/public/mail/microsoft/start': typeof ApiPublicMailMicrosoftStartRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/checkin': typeof CheckinRoute
   '/dashboard': typeof DashboardRoute
+  '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
   '/onboarding': typeof OnboardingRoute
+  '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
+  '/api/mail/google/start': typeof ApiMailGoogleStartRoute
+  '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
+  '/api/mail/microsoft/start': typeof ApiMailMicrosoftStartRoute
+  '/api/public/mail/google/callback': typeof ApiPublicMailGoogleCallbackRoute
+  '/api/public/mail/google/start': typeof ApiPublicMailGoogleStartRoute
+  '/api/public/mail/microsoft/callback': typeof ApiPublicMailMicrosoftCallbackRoute
+  '/api/public/mail/microsoft/start': typeof ApiPublicMailMicrosoftStartRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/checkin' | '/dashboard' | '/join' | '/onboarding'
+  fullPaths:
+    | '/'
+    | '/checkin'
+    | '/dashboard'
+    | '/emails'
+    | '/join'
+    | '/onboarding'
+    | '/api/mail/google/callback'
+    | '/api/mail/google/start'
+    | '/api/mail/microsoft/callback'
+    | '/api/mail/microsoft/start'
+    | '/api/public/mail/google/callback'
+    | '/api/public/mail/google/start'
+    | '/api/public/mail/microsoft/callback'
+    | '/api/public/mail/microsoft/start'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/checkin' | '/dashboard' | '/join' | '/onboarding'
-  id: '__root__' | '/' | '/checkin' | '/dashboard' | '/join' | '/onboarding'
+  to:
+    | '/'
+    | '/checkin'
+    | '/dashboard'
+    | '/emails'
+    | '/join'
+    | '/onboarding'
+    | '/api/mail/google/callback'
+    | '/api/mail/google/start'
+    | '/api/mail/microsoft/callback'
+    | '/api/mail/microsoft/start'
+    | '/api/public/mail/google/callback'
+    | '/api/public/mail/google/start'
+    | '/api/public/mail/microsoft/callback'
+    | '/api/public/mail/microsoft/start'
+  id:
+    | '__root__'
+    | '/'
+    | '/checkin'
+    | '/dashboard'
+    | '/emails'
+    | '/join'
+    | '/onboarding'
+    | '/api/mail/google/callback'
+    | '/api/mail/google/start'
+    | '/api/mail/microsoft/callback'
+    | '/api/mail/microsoft/start'
+    | '/api/public/mail/google/callback'
+    | '/api/public/mail/google/start'
+    | '/api/public/mail/microsoft/callback'
+    | '/api/public/mail/microsoft/start'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckinRoute: typeof CheckinRoute
   DashboardRoute: typeof DashboardRoute
+  EmailsRoute: typeof EmailsRoute
   JoinRoute: typeof JoinRoute
   OnboardingRoute: typeof OnboardingRoute
+  ApiMailGoogleCallbackRoute: typeof ApiMailGoogleCallbackRoute
+  ApiMailGoogleStartRoute: typeof ApiMailGoogleStartRoute
+  ApiMailMicrosoftCallbackRoute: typeof ApiMailMicrosoftCallbackRoute
+  ApiMailMicrosoftStartRoute: typeof ApiMailMicrosoftStartRoute
+  ApiPublicMailGoogleCallbackRoute: typeof ApiPublicMailGoogleCallbackRoute
+  ApiPublicMailGoogleStartRoute: typeof ApiPublicMailGoogleStartRoute
+  ApiPublicMailMicrosoftCallbackRoute: typeof ApiPublicMailMicrosoftCallbackRoute
+  ApiPublicMailMicrosoftStartRoute: typeof ApiPublicMailMicrosoftStartRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -102,6 +240,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/emails': {
+      id: '/emails'
+      path: '/emails'
+      fullPath: '/emails'
+      preLoaderRoute: typeof EmailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/join': {
       id: '/join'
       path: '/join'
@@ -116,6 +261,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mail/google/callback': {
+      id: '/api/mail/google/callback'
+      path: '/api/mail/google/callback'
+      fullPath: '/api/mail/google/callback'
+      preLoaderRoute: typeof ApiMailGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mail/google/start': {
+      id: '/api/mail/google/start'
+      path: '/api/mail/google/start'
+      fullPath: '/api/mail/google/start'
+      preLoaderRoute: typeof ApiMailGoogleStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mail/microsoft/callback': {
+      id: '/api/mail/microsoft/callback'
+      path: '/api/mail/microsoft/callback'
+      fullPath: '/api/mail/microsoft/callback'
+      preLoaderRoute: typeof ApiMailMicrosoftCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mail/microsoft/start': {
+      id: '/api/mail/microsoft/start'
+      path: '/api/mail/microsoft/start'
+      fullPath: '/api/mail/microsoft/start'
+      preLoaderRoute: typeof ApiMailMicrosoftStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mail/google/callback': {
+      id: '/api/public/mail/google/callback'
+      path: '/api/public/mail/google/callback'
+      fullPath: '/api/public/mail/google/callback'
+      preLoaderRoute: typeof ApiPublicMailGoogleCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mail/google/start': {
+      id: '/api/public/mail/google/start'
+      path: '/api/public/mail/google/start'
+      fullPath: '/api/public/mail/google/start'
+      preLoaderRoute: typeof ApiPublicMailGoogleStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mail/microsoft/callback': {
+      id: '/api/public/mail/microsoft/callback'
+      path: '/api/public/mail/microsoft/callback'
+      fullPath: '/api/public/mail/microsoft/callback'
+      preLoaderRoute: typeof ApiPublicMailMicrosoftCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mail/microsoft/start': {
+      id: '/api/public/mail/microsoft/start'
+      path: '/api/public/mail/microsoft/start'
+      fullPath: '/api/public/mail/microsoft/start'
+      preLoaderRoute: typeof ApiPublicMailMicrosoftStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -123,8 +324,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckinRoute: CheckinRoute,
   DashboardRoute: DashboardRoute,
+  EmailsRoute: EmailsRoute,
   JoinRoute: JoinRoute,
   OnboardingRoute: OnboardingRoute,
+  ApiMailGoogleCallbackRoute: ApiMailGoogleCallbackRoute,
+  ApiMailGoogleStartRoute: ApiMailGoogleStartRoute,
+  ApiMailMicrosoftCallbackRoute: ApiMailMicrosoftCallbackRoute,
+  ApiMailMicrosoftStartRoute: ApiMailMicrosoftStartRoute,
+  ApiPublicMailGoogleCallbackRoute: ApiPublicMailGoogleCallbackRoute,
+  ApiPublicMailGoogleStartRoute: ApiPublicMailGoogleStartRoute,
+  ApiPublicMailMicrosoftCallbackRoute: ApiPublicMailMicrosoftCallbackRoute,
+  ApiPublicMailMicrosoftStartRoute: ApiPublicMailMicrosoftStartRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

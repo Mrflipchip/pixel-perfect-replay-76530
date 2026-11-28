@@ -36,6 +36,13 @@
       "when": 1795823384272,
       "tag": "0004_door_checkin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795824287631,
+      "tag": "0005_guest_emails",
+      "breakpoints": true
     }
   ]
 }
