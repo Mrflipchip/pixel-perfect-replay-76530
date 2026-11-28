@@ -20,3 +20,10 @@
 - [x] Add one Find venues link to the dashboard Venue panel.
 - [x] Verify sample search, shortlist edits, enquiry actions and mobile layout, then run tests.
 - [ ] Enable and verify live Google search. Blocked until Google Maps connection and organiser account access are available.
+
+# Eventbrite import
+- [x] Add tested CSV and API attendee mapping with the supplied fixture.
+- [x] Add Eventbrite guest and event fields in migration 0007.
+- [x] Add event selection, CSV preview and import box directly after Luma.
+- [x] Verify temporary event import and duplicate reimport, clean up and run all tests.
+- [ ] Enable Connect Eventbrite. Blocked on registering an Eventbrite app, adding EVENTBRITE_CLIENT_ID and EVENTBRITE_CLIENT_SECRET, a single-use callback route and encrypted token storage like mail_connections. Then fetch /users/me/organizations/, /organizations/{id}/events/ and /events/{id}/attendees/?status=attending with continuation paging. Optional order.placed and attendee.updated webhooks follow later. No credentials requested now.

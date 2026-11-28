@@ -50,6 +50,13 @@
       "when": 1795824856816,
       "tag": "0006_venue_search",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795825444625,
+      "tag": "0007_eventbrite_import",
+      "breakpoints": true
     }
   ]
 }

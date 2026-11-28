@@ -11,6 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LumaImport } from "./LumaImport";
+import { EventbriteImport } from "./EventbriteImport";
 import { DoorCheckinStrip } from "./DoorCheckinStrip";
 
 const ICONS: Record<PanelId, React.ComponentType<{ className?: string }>> = {
@@ -476,6 +477,7 @@ function PanelBody({ panel, event: e, setEvent, go, openReview }: Props & { pane
         </div>
 
         <LumaImport />
+        <EventbriteImport />
         <DoorCheckinStrip />
 
         <DataTable title="Approval queue" noun="items" rows={e.actions} rowKey={(a) => a.id} search={(a) => `${a.title} ${a.to ?? ""}`}

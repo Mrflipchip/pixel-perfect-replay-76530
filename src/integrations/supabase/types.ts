@@ -159,6 +159,7 @@ export type Database = {
           created_at: string
           door_key: string
           event_date: string | null
+          eventbrite_event_id: string | null
           guest_form_closes_at: string | null
           id: string
           luma_event_id: string | null
@@ -177,6 +178,7 @@ export type Database = {
           created_at?: string
           door_key?: string
           event_date?: string | null
+          eventbrite_event_id?: string | null
           guest_form_closes_at?: string | null
           id?: string
           luma_event_id?: string | null
@@ -195,6 +197,7 @@ export type Database = {
           created_at?: string
           door_key?: string
           event_date?: string | null
+          eventbrite_event_id?: string | null
           guest_form_closes_at?: string | null
           id?: string
           luma_event_id?: string | null
@@ -226,6 +229,8 @@ export type Database = {
           created_at: string
           email: string
           event_id: string
+          eventbrite_answers: Json
+          eventbrite_attendee_id: string | null
           flag_reason: string | null
           flagged: boolean
           form_filled: boolean
@@ -248,6 +253,8 @@ export type Database = {
           created_at?: string
           email: string
           event_id: string
+          eventbrite_answers?: Json
+          eventbrite_attendee_id?: string | null
           flag_reason?: string | null
           flagged?: boolean
           form_filled?: boolean
@@ -270,6 +277,8 @@ export type Database = {
           created_at?: string
           email?: string
           event_id?: string
+          eventbrite_answers?: Json
+          eventbrite_attendee_id?: string | null
           flag_reason?: string | null
           flagged?: boolean
           form_filled?: boolean
