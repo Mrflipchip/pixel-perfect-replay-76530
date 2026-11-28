@@ -8,6 +8,7 @@ import {
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PANELS, breakEven, buildTodos, health, pendingCount, spend, type Event, type Health, type PanelId } from "@/lib/event";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { LumaImport } from "./LumaImport";
 import { DoorCheckinStrip } from "./DoorCheckinStrip";
@@ -531,6 +532,7 @@ function PanelBody({ panel, event: e, setEvent, go, openReview }: Props & { pane
     const rows = e.venue.shortlist.map((v, i) => ({ ...v, i }));
     return (
       <div className="space-y-4">
+        <div className="flex justify-end"><Button variant="outline" size="sm" asChild><Link to="/venues"><Search />Find venues</Link></Button></div>
         <div className="grid gap-4 sm:grid-cols-3">
           <Kpi icon={MapPin} label="Selected venue" value={e.venue.selected ?? "Not chosen"} delta={<Pill tone={e.venue.selected ? "good" : "warn"}>{e.venue.selected ? "Held" : "Pick one"}</Pill>} />
           <Kpi icon={Users} label="Need room for" value={e.headcount ?? "Open"} />

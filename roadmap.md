@@ -12,3 +12,11 @@
 - [x] Add separate email centre with previews and copy fallback, leaving existing pages unchanged.
 - [x] Verify all four sample previews, clean preview rows and run tests.
 - [ ] Enable and verify live Gmail and Outlook connections. Blocked until provider credentials and MAIL_TOKEN_KEY are configured; no secrets requested or added.
+
+# Venue search
+- [x] Add private venue shortlist storage and eight fictional NYC sample venues.
+- [x] Add tested ranking, marketplace links, enquiry and status rules with safe server operations.
+- [x] Add separate venue screen, map preview, enquiry sheet and saved booking details.
+- [x] Add one Find venues link to the dashboard Venue panel.
+- [x] Verify sample search, shortlist edits, enquiry actions and mobile layout, then run tests.
+- [ ] Enable and verify live Google search. Blocked until Google Maps connection and organiser account access are available.

@@ -89,6 +89,69 @@ export type Database = {
           },
         ]
       }
+      event_venue: {
+        Row: {
+          confirmed_capacity: number | null
+          contact_email: string | null
+          contact_name: string | null
+          created_at: string
+          deposit_due: string | null
+          enquired_at: string | null
+          event_id: string
+          id: string
+          notes: string | null
+          quoted_min_spend_usd: number | null
+          status: string
+          updated_at: string
+          venue_id: string
+        }
+        Insert: {
+          confirmed_capacity?: number | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          deposit_due?: string | null
+          enquired_at?: string | null
+          event_id: string
+          id?: string
+          notes?: string | null
+          quoted_min_spend_usd?: number | null
+          status?: string
+          updated_at?: string
+          venue_id: string
+        }
+        Update: {
+          confirmed_capacity?: number | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          deposit_due?: string | null
+          enquired_at?: string | null
+          event_id?: string
+          id?: string
+          notes?: string | null
+          quoted_min_spend_usd?: number | null
+          status?: string
+          updated_at?: string
+          venue_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_venue_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_venue_venue_id_fkey"
+            columns: ["venue_id"]
+            isOneToOne: false
+            referencedRelation: "venues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           capacity: number | null
@@ -509,6 +572,78 @@ export type Database = {
           user_id?: string | null
           want_types?: string[]
           wants?: string | null
+        }
+        Relationships: []
+      }
+      venues: {
+        Row: {
+          address: string | null
+          area: string | null
+          capacity_seated: number | null
+          capacity_standing: number | null
+          created_at: string
+          fetched_at: string | null
+          google_place_id: string | null
+          id: string
+          is_sample: boolean
+          kind: string | null
+          lat: number | null
+          lng: number | null
+          maps_url: string | null
+          min_spend_usd: number | null
+          name: string
+          photo_attributions: Json
+          photo_url: string | null
+          price_band: number | null
+          search_query: string | null
+          source: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          area?: string | null
+          capacity_seated?: number | null
+          capacity_standing?: number | null
+          created_at?: string
+          fetched_at?: string | null
+          google_place_id?: string | null
+          id?: string
+          is_sample?: boolean
+          kind?: string | null
+          lat?: number | null
+          lng?: number | null
+          maps_url?: string | null
+          min_spend_usd?: number | null
+          name: string
+          photo_attributions?: Json
+          photo_url?: string | null
+          price_band?: number | null
+          search_query?: string | null
+          source: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          area?: string | null
+          capacity_seated?: number | null
+          capacity_standing?: number | null
+          created_at?: string
+          fetched_at?: string | null
+          google_place_id?: string | null
+          id?: string
+          is_sample?: boolean
+          kind?: string | null
+          lat?: number | null
+          lng?: number | null
+          maps_url?: string | null
+          min_spend_usd?: number | null
+          name?: string
+          photo_attributions?: Json
+          photo_url?: string | null
+          price_band?: number | null
+          search_query?: string | null
+          source?: string
+          website?: string | null
         }
         Relationships: []
       }

@@ -15,6 +15,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as VenuesRouteImport } from './routes/venues'
 import { Route as ApiMailGoogleCallbackRouteImport } from './routes/api/mail/google/callback'
 import { Route as ApiMailGoogleStartRouteImport } from './routes/api/mail/google/start'
 import { Route as ApiMailMicrosoftCallbackRouteImport } from './routes/api/mail/microsoft/callback'
@@ -52,6 +53,11 @@ const JoinRoute = JoinRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VenuesRoute = VenuesRouteImport.update({
+  id: '/venues',
+  path: '/venues',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiMailGoogleCallbackRoute = ApiMailGoogleCallbackRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
   '/onboarding': typeof OnboardingRoute
+  '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
   '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
@@ -123,6 +130,7 @@ export interface FileRoutesByTo {
   '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
   '/onboarding': typeof OnboardingRoute
+  '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
   '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
@@ -140,6 +148,7 @@ export interface FileRoutesById {
   '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
   '/onboarding': typeof OnboardingRoute
+  '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
   '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
@@ -158,6 +167,7 @@ export interface FileRouteTypes {
     | '/emails'
     | '/join'
     | '/onboarding'
+    | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
     | '/api/mail/microsoft/callback'
@@ -174,6 +184,7 @@ export interface FileRouteTypes {
     | '/emails'
     | '/join'
     | '/onboarding'
+    | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
     | '/api/mail/microsoft/callback'
@@ -190,6 +201,7 @@ export interface FileRouteTypes {
     | '/emails'
     | '/join'
     | '/onboarding'
+    | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
     | '/api/mail/microsoft/callback'
@@ -207,6 +219,7 @@ export interface RootRouteChildren {
   EmailsRoute: typeof EmailsRoute
   JoinRoute: typeof JoinRoute
   OnboardingRoute: typeof OnboardingRoute
+  VenuesRoute: typeof VenuesRoute
   ApiMailGoogleCallbackRoute: typeof ApiMailGoogleCallbackRoute
   ApiMailGoogleStartRoute: typeof ApiMailGoogleStartRoute
   ApiMailMicrosoftCallbackRoute: typeof ApiMailMicrosoftCallbackRoute
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/venues': {
+      id: '/venues'
+      path: '/venues'
+      fullPath: '/venues'
+      preLoaderRoute: typeof VenuesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/mail/google/callback': {
@@ -327,6 +347,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmailsRoute: EmailsRoute,
   JoinRoute: JoinRoute,
   OnboardingRoute: OnboardingRoute,
+  VenuesRoute: VenuesRoute,
   ApiMailGoogleCallbackRoute: ApiMailGoogleCallbackRoute,
   ApiMailGoogleStartRoute: ApiMailGoogleStartRoute,
   ApiMailMicrosoftCallbackRoute: ApiMailMicrosoftCallbackRoute,

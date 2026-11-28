@@ -43,6 +43,13 @@
       "when": 1795824287631,
       "tag": "0005_guest_emails",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795824856816,
+      "tag": "0006_venue_search",
+      "breakpoints": true
     }
   ]
 }
