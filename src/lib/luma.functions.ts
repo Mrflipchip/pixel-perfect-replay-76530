@@ -53,7 +53,7 @@ export const lumaSaveEvent = createServerFn({ method: "POST" })
     q = lumaId ? q.or(`luma_event_id.eq.${lumaId},luma_url.eq.${url}`) : q.eq("luma_url", url);
     const { data: found } = await q.maybeSingle();
     const date = data.eventDate && !Number.isNaN(Date.parse(data.eventDate)) ? new Date(data.eventDate).toISOString() : null;
-    const row = { name: data.name, event_date: date, venue: data.venue || null, city: data.city || null, capacity: data.capacity, luma_url: url, luma_event_id: lumaId };
+    const row = { name: data.name, event_date: date, venue: data.venue || null, city: data.city || null, capacity: data.capacity, luma_url: url, luma_event_id: lumaId, source: "luma" };
     if (found) {
       const { error } = await supabaseAdmin.from("events").update(row).eq("id", found.id);
       if (error) throw new Error("Could not update the event");

@@ -122,6 +122,7 @@ export function DoorScanner({ doorKey }: { doorKey: string }) {
     } catch { setError("Could not undo check in. Try again."); }
     finally { pending.current = false; setBusy(false); }
   }
+  if (!data.found && data.externalEntry) return <main className="mx-auto max-w-lg p-6"><h1 className="text-xl font-semibold">Door check in</h1><p className="mt-4">{data.message}</p></main>;
   if (!data.found || result?.status === "not_found") return <main className="mx-auto max-w-lg p-6"><h1 className="text-xl font-semibold">Door check in</h1><p className="mt-4">{INVALID_SCANNER}</p></main>;
   const visible = data.guests.filter(g => searchName(g.name, search));
   const resultTone = result?.status === "ok" ? "bg-success-soft text-success" : result?.status === "already" ? "bg-warning-soft text-warning" : "bg-danger-soft text-destructive";

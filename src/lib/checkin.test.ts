@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { doorKeySchema, isRepeatScan, maskEmail, parsePass, searchName } from "./checkin";
+import { doorKeySchema, isRepeatScan, maskEmail, parsePass, searchName, usesExternalEntry } from "./checkin";
+
+describe("external entry", () => {
+  it("uses Luma entry even without a link", () => { expect(usesExternalEntry({ source: "luma" })).toBe(true); });
+  it("uses Eventbrite entry even without a link", () => { expect(usesExternalEntry({ source: "eventbrite" })).toBe(true); });
+  it("keeps Ripple entry for manual events", () => { expect(usesExternalEntry({ source: "manual" })).toBe(false); });
+  it("recognises legacy Luma links", () => { expect(usesExternalEntry({ source: "manual", luma_url: "https://lu.ma/test" })).toBe(true); });
+  it("recognises legacy Luma IDs", () => { expect(usesExternalEntry({ luma_event_id: "evt-test" })).toBe(true); });
+  it("recognises legacy Eventbrite IDs", () => { expect(usesExternalEntry({ eventbrite_event_id: "123456" })).toBe(true); });
+  it("keeps Ripple entry when source fields are absent or empty", () => {
+    expect(usesExternalEntry({})).toBe(false);
+    expect(usesExternalEntry({ source: "manual", luma_url: null, luma_event_id: "", eventbrite_event_id: null })).toBe(false);
+  });
+});
 
 describe("door check in", () => {
   const token = "a123456789abcdef0123456789abcdef";

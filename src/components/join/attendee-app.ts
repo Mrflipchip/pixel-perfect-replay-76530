@@ -157,12 +157,14 @@ export function mountAttendee() {
   const PROFILE_STEPS = ['you','field','goals','want','when'];
   let ui_li = false;
   let guestPass = null;
+  let externalEntry = true;
+  const hasPass = () => st.inviteCode && guestPass && !externalEntry;
   let passReturn = 'welcome';
   let passImage = '';
   let passError = '';
   let passRequest = 0;
   async function openPass() {
-    if (!st.inviteCode || !guestPass) return;
+    if (!hasPass()) return;
     keepInputs();
     if (st.step !== 'pass') passReturn = st.step;
     const invite = st.inviteCode;
@@ -172,6 +174,8 @@ export function mountAttendee() {
       const res = await getGuestInvite({ data: { inviteCode: invite } });
       if (request !== passRequest || st.inviteCode !== invite || st.step !== 'pass') return;
       if (!res.found) throw new Error('pass');
+      externalEntry = res.externalEntry;
+      if (externalEntry) { guestPass = null; go(passReturn === 'pass' ? 'welcome' : passReturn); return; }
       guestPass = res.guest;
       passImage = await QRCode.toDataURL('RPL1:' + guestPass.checkin_token, { width: 320, margin: 4, errorCorrectionLevel: 'M' });
       if (request !== passRequest || st.step !== 'pass') return;
@@ -201,6 +205,7 @@ export function mountAttendee() {
 
   const VIEWS = {
     pass(){
+      if (!hasPass()) return VIEWS.welcome();
       return `<div class="att-body att-pass"><div class="att-kicker">My pass</div><h1>${esc(eventName())}</h1><p class="att-sub">${esc(guestPass?.name || st.me.name)}</p>
         <div class="att-pass-square">${passImage ? `<img src="${passImage}" width="320" height="320" alt="Guest door pass QR code">` : `<p role="status">${passError || 'Loading your pass…'}</p>`}</div>
         <p class="att-sub">Show this at the door</p>${guestPass?.checked_in_at ? `<p class="att-pass-time">Checked in at ${esc(localTime(guestPass.checked_in_at))}</p>` : ''}
@@ -319,7 +324,7 @@ export function mountAttendee() {
       const confirmed = st.meets.filter(x => x.ok).length;
       const tabs = `<div class="att-tabs" role="tablist">
         <button type="button" role="tab" data-view="deck" class="${st.view === 'deck' ? 'on' : ''}" aria-selected="${st.view === 'deck'}">Suggestions</button>
-        <button type="button" role="tab" data-view="meets" class="${st.view === 'meets' ? 'on' : ''}" aria-selected="${st.view === 'meets'}">My meetings${confirmed ? `<span class="c">${confirmed}</span>` : ''}</button>${st.inviteCode && guestPass ? '<button type="button" role="tab" data-a="show-pass" aria-selected="false">My pass</button>' : ''}</div>`;
+        <button type="button" role="tab" data-view="meets" class="${st.view === 'meets' ? 'on' : ''}" aria-selected="${st.view === 'meets'}">My meetings${confirmed ? `<span class="c">${confirmed}</span>` : ''}</button>${hasPass() ? '<button type="button" role="tab" data-a="show-pass" aria-selected="false">My pass</button>' : ''}</div>`;
       if (st.view === 'meets') return `<div class="att-body" style="padding-top:8px">${tabs}${meetsHTML()}</div>`;
       let body;
       if (st.paused) body = `<div class="att-empty"><b>Matchmaking paused</b>You're hidden from suggestions. Turn it back on below whenever you like.</div>`;
@@ -369,7 +374,7 @@ export function mountAttendee() {
     const r = root(); if (!r) return;
     syncGoals();
     const v = VIEWS[st.step] || VIEWS.code;
-    r.innerHTML = `<div class="att-in">${top()}${v()}${st.step !== 'code' ? `<div class="att-pass-links">${st.inviteCode && guestPass && st.step !== 'pass' ? '<button class="att-link mode" type="button" data-a="show-pass">My pass</button>' : ''}<a class="att-link mode" href="/onboarding">Switch to organizer mode</a></div>` : ''}</div>`;
+    r.innerHTML = `<div class="att-in">${top()}${v()}${st.step !== 'code' ? `<div class="att-pass-links">${hasPass() && st.step !== 'pass' ? '<button class="att-link mode" type="button" data-a="show-pass">My pass</button>' : ''}<a class="att-link mode" href="/onboarding">Switch to organizer mode</a></div>` : ''}</div>`;
     document.title = st.step === 'matches' ? `Matches · ${eventName()}` : `Join · ${eventName()}`;
     if (st.step === 'code') wireCode();
     if (st.step === 'matches') wireSwipe();
@@ -512,7 +517,7 @@ export function mountAttendee() {
   // called by the main router when the hash is #join
   window.__attRoute = () => {
     const code = inviteParam();
-    ++passRequest; guestPass = null; passImage = '';
+    ++passRequest; guestPass = null; passImage = ''; externalEntry = true;
     if (code == null) {
       if (st.inviteCode) { store.clear(); st = blank(); }   // invite cache never leaks into a walk in session
       paint(); return;
@@ -529,7 +534,9 @@ export function mountAttendee() {
       const fresh = st.inviteCode !== key;
       st.inviteCode = key; st.eventId = res.event.id; st.evName = res.event.name; st.invited = true; st.code = null;
       const m = st.me, g = res.guest, a = res.answers;
-      guestPass = g;
+      externalEntry = res.externalEntry;
+      guestPass = externalEntry ? null : g;
+      if (externalEntry && st.step === 'pass') st.step = 'welcome';
       m.email = g.email;
       if (fresh) {
         if (a) { Object.assign(m, { name: a.name || g.name || '', role: a.role, co: a.co, linkedin: a.linkedin || normaliseLinkedIn(g.linkedin_url) || '', type: a.type, field: a.field,

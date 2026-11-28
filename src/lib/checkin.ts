@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+type EntryEvent = { source?: string | null; luma_url?: string | null; luma_event_id?: string | null; eventbrite_event_id?: string | null };
+export function usesExternalEntry(event: EntryEvent): boolean {
+  return event.source === "luma" || event.source === "eventbrite" || Boolean(event.luma_url || event.luma_event_id || event.eventbrite_event_id);
+}
+export const EXTERNAL_ENTRY_MESSAGE = "This event uses its own check in at the door.";
+
 export const doorKeySchema = z.string().trim().regex(/^[a-f0-9]{32}$/);
 export function parsePass(raw: string): string | null {
   const token = raw.trim().replace(/^RPL1:/, "");

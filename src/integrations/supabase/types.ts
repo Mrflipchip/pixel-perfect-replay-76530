@@ -168,6 +168,7 @@ export type Database = {
           onboarding_session_id: string | null
           organiser_id: string | null
           organiser_key: string
+          source: string
           status: string
           updated_at: string
           venue: string | null
@@ -187,6 +188,7 @@ export type Database = {
           onboarding_session_id?: string | null
           organiser_id?: string | null
           organiser_key?: string
+          source?: string
           status?: string
           updated_at?: string
           venue?: string | null
@@ -206,6 +208,7 @@ export type Database = {
           onboarding_session_id?: string | null
           organiser_id?: string | null
           organiser_key?: string
+          source?: string
           status?: string
           updated_at?: string
           venue?: string | null

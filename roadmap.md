@@ -1,4 +1,6 @@
 # Door check in
+- [x] Hide Ripple passes and refuse scanner operations for external entry events; verify fixtures and clean up.
+- [x] Keep recent scanner links private and limit to five non external owned events; simplify the strip.
 - [x] Add random guest pass tokens and event door keys.
 - [x] Add invite guest passes without changing matching.
 - [x] Add capability protected scanner, manual search and undo.

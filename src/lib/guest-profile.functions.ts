@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { fromProfileRow, inviteCodeSchema, isComplete, saveInputSchema, toProfileRow } from "./guest-profile";
+import { usesExternalEntry } from "./checkin";
 
 async function findGuest(code: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("guests")
-    .select("id, name, email, phone, linkedin_url, checkin_token, checked_in_at, events(id, name, event_date, venue, city)")
+    .select("id, name, email, phone, linkedin_url, checkin_token, checked_in_at, events(id, name, event_date, venue, city, source, luma_url, luma_event_id, eventbrite_event_id)")
     .ilike("invite_code", code.replace(/[_%]/g, (c) => `\\${c}`))
     .limit(1)
     .maybeSingle();
@@ -21,11 +22,14 @@ export const getGuestInvite = createServerFn({ method: "POST" })
     const { supabaseAdmin, guest } = await findGuest(code.data);
     if (!guest || !guest.events) return { found: false as const };
     const ev = Array.isArray(guest.events) ? guest.events[0] : guest.events;
+    if (!ev) return { found: false as const };
+    const externalEntry = usesExternalEntry(ev);
     const { data: profile } = await supabaseAdmin.from("profiles").select("*").eq("email", guest.email.trim().toLowerCase()).maybeSingle();
     return {
       found: true as const,
+      externalEntry,
       event: { id: ev.id, name: ev.name, event_date: ev.event_date, venue: ev.venue, city: ev.city },
-      guest: { name: guest.name, email: guest.email, phone: guest.phone, linkedin_url: guest.linkedin_url, checkin_token: guest.checkin_token, checked_in_at: guest.checked_in_at },
+      guest: { name: guest.name, email: guest.email, phone: guest.phone, linkedin_url: guest.linkedin_url, checkin_token: externalEntry ? null : guest.checkin_token, checked_in_at: guest.checked_in_at },
       answers: fromProfileRow(profile),
     };
   });

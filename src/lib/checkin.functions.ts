@@ -1,24 +1,26 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { doorKeySchema, maskEmail, parsePass, type CheckInResult } from "./checkin";
+import { doorKeySchema, EXTERNAL_ENTRY_MESSAGE, maskEmail, parsePass, usesExternalEntry, type CheckInResult } from "./checkin";
 
 const keyInput = z.object({ key: z.string().max(100).default("") });
 // Possession of the random event key authorises only door operations for that event.
-async function door(key: string) {
+async function door(key: string, allowExternal = false) {
   const valid = doorKeySchema.safeParse(key);
   if (!valid.success) return null;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin.from("events").select("id,name,event_date,venue").eq("door_key", valid.data).maybeSingle();
+  const { data, error } = await supabaseAdmin.from("events").select("id,name,event_date,venue,source,luma_url,luma_event_id,eventbrite_event_id").eq("door_key", valid.data).maybeSingle();
   if (error) throw new Error("Could not load the event. Try again.");
+  if (data && usesExternalEntry(data) && !allowExternal) throw new Error(EXTERNAL_ENTRY_MESSAGE);
   return data ? { db: supabaseAdmin, event: data } : null;
 }
 
 export const getDoorEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => keyInput.parse(d))
   .handler(async ({ data }) => {
-    const scope = await door(data.key);
+    const scope = await door(data.key, true);
     if (!scope) return { found: false as const };
+    if (usesExternalEntry(scope.event)) return { found: false as const, externalEntry: true as const, message: EXTERNAL_ENTRY_MESSAGE };
     // Paginate past the Data API row limit so larger imports have accurate counts.
     const list: { id: string; name: string; email: string; checked_in: boolean; checked_in_at: string | null }[] = [];
     for (let offset = 0; ; offset += 1000) {
@@ -77,7 +79,7 @@ export const getRecentDoorEvents = createServerFn({ method: "POST" })
     const ids = (owned ?? []).map(e => e.id);
     if (!ids.length) return [];
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("events").select("id,name,door_key,guests!inner(count)").in("id", ids).order("created_at", { ascending: false }).limit(3);
+    const { data, error } = await supabaseAdmin.from("events").select("id,name,door_key").in("id", ids).eq("source", "manual").is("luma_url", null).is("luma_event_id", null).is("eventbrite_event_id", null).order("created_at", { ascending: false }).limit(5);
     if (error) throw new Error("Could not load scanner links.");
     return Promise.all((data ?? []).map(async e => {
       const [total, arrived] = await Promise.all([
@@ -86,5 +88,5 @@ export const getRecentDoorEvents = createServerFn({ method: "POST" })
       ]);
       if (total.error || arrived.error) throw new Error("Could not load arrival counts.");
       return { id: e.id, name: e.name, key: e.door_key, total: total.count ?? 0, arrived: arrived.count ?? 0 };
-    })).then(rows => rows.filter(e => e.total > 0));
+    }));
   });

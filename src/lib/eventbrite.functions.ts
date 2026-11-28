@@ -47,15 +47,13 @@ export const eventbriteSaveEvent = createServerFn({ method: "POST" })
       if (data.newOnly) throw new Error("This event already exists. Leave the link empty to create a new event.");
       await authoriseEvent(existingId, data.key);
       // Selecting an existing event never overwrites its details or its status.
-      if (link) {
-        const { error } = await db.from("events").update({ eventbrite_event_id: link.eventId }).eq("id", existingId);
-        if (error) throw new Error("Could not link the Eventbrite event.");
-      }
+      const { error } = await db.from("events").update({ source: "eventbrite", ...(link ? { eventbrite_event_id: link.eventId } : {}) }).eq("id", existingId);
+      if (error) throw new Error("Could not link the Eventbrite event.");
       return { eventId: existingId, reused: true };
     }
     // No organiser login yet. The new event is unowned; an HttpOnly cookie grants
     // this browser import access only. The organiser key is never in a result.
-    const { data: created, error } = await db.from("events").insert({ name: data.name, event_date: data.eventDate, venue: data.venue || null, city: data.city || null, capacity: data.capacity, eventbrite_event_id: link?.eventId ?? null, organiser_id: null, status: "draft" }).select("id,organiser_key").single();
+    const { data: created, error } = await db.from("events").insert({ name: data.name, event_date: data.eventDate, venue: data.venue || null, city: data.city || null, capacity: data.capacity, eventbrite_event_id: link?.eventId ?? null, source: "eventbrite", organiser_id: null, status: "draft" }).select("id,organiser_key").single();
     if (error || !created) throw new Error("Could not create the event. Try again.");
     setCookie(importCookie, `${created.id}:${created.organiser_key}`, { httpOnly: true, sameSite: "strict", secure: new URL(getRequest().url).protocol === "https:", path: "/", maxAge: 3600 });
     return { eventId: created.id, reused: false };
