@@ -2,9 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/onboarding/ChatPanel";
-import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { saveFacts, saveImportedEventId } from "@/lib/event-store";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, BookmarkCheck } from "lucide-react";
+import { loadImportedEventId, saveFacts, saveImportedEventId, savePendingSave } from "@/lib/event-store";
+import { useOrganiser } from "@/hooks/use-organiser";
 import { onboarding_answer } from "@/lib/onboarding.functions";
 import {
   FORK_QUESTION,
@@ -44,6 +45,8 @@ const CLIENT_GUARD_MS = 9000;
 
 function Onboarding() {
   const call = useServerFn(onboarding_answer);
+  const who = useOrganiser();
+  const navigate = useNavigate();
   const [importNote, setImportNote] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [question, setQuestion] = useState<Question | null>(FORK_QUESTION);
@@ -142,9 +145,21 @@ function Onboarding() {
       </div>
       <div className="flex items-center justify-between px-5 pt-3">
         <span className="text-sm text-muted-foreground" aria-live="polite">{countdownLabel(facts, done)}</span>
-        <Link to="/dashboard" className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:text-primary-foreground">
-          {done ? "Open your dashboard" : "Skip to dashboard"} <ArrowRight className="h-4 w-4" />
-        </Link>
+        {done ? (
+          <button
+            onClick={() => {
+              savePendingSave({ facts: factsRef.current, importedEventId: loadImportedEventId(), sessionId });
+              void navigate(who.status === "signed-in" ? { to: "/events" } : { to: "/signin", search: { save: "1", next: "/events" } });
+            }}
+            className="flex items-center gap-1.5 rounded-lg bg-accent-glow px-3 py-1.5 text-sm font-medium text-primary hover:opacity-90"
+          >
+            <BookmarkCheck className="h-4 w-4" /> Save your event
+          </button>
+        ) : (
+          <Link to={who.status === "signed-in" ? "/events" : "/dashboard"} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:text-primary-foreground">
+            {who.status === "signed-in" ? "Your events" : "Skip to dashboard"} <ArrowRight className="h-4 w-4" />
+          </Link>
+        )}
       </div>
       <div className="mx-auto min-h-0 w-full max-w-[370px] flex-1">
         <ChatPanel question={question} facts={facts} loading={loading} newest={newest} editing={editing} onAnswer={answer} onEdit={edit} sessionId={sessionId} importNote={importNote} onImported={(id, imported) => { locked.current = { ...locked.current, ...imported }; const merged = mergeLockedFacts(factsRef.current, imported); factsRef.current = merged; setFacts(merged); saveImportedEventId(id); setImportNote(importedLine(imported)); }} />

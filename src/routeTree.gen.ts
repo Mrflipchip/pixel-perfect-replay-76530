@@ -14,11 +14,13 @@ import { Route as CheckinRouteImport } from './routes/checkin'
 import { Route as CrewRouteImport } from './routes/crew'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EmailsRouteImport } from './routes/emails'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as HomePreviewRouteImport } from './routes/home-preview'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as JoinCrewRouteImport } from './routes/join-crew'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ShiftRouteImport } from './routes/shift'
+import { Route as SigninRouteImport } from './routes/signin'
 import { Route as VenuesRouteImport } from './routes/venues'
 import { Route as ApiMailGoogleCallbackRouteImport } from './routes/api/mail/google/callback'
 import { Route as ApiMailGoogleStartRouteImport } from './routes/api/mail/google/start'
@@ -54,6 +56,11 @@ const EmailsRoute = EmailsRouteImport.update({
   path: '/emails',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HomePreviewRoute = HomePreviewRouteImport.update({
   id: '/home-preview',
   path: '/home-preview',
@@ -77,6 +84,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const ShiftRoute = ShiftRouteImport.update({
   id: '/shift',
   path: '/shift',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VenuesRoute = VenuesRouteImport.update({
@@ -136,11 +148,13 @@ export interface FileRoutesByFullPath {
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
+  '/events': typeof EventsRoute
   '/home-preview': typeof HomePreviewRoute
   '/join': typeof JoinRoute
   '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
   '/shift': typeof ShiftRoute
+  '/signin': typeof SigninRoute
   '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
@@ -157,11 +171,13 @@ export interface FileRoutesByTo {
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
+  '/events': typeof EventsRoute
   '/home-preview': typeof HomePreviewRoute
   '/join': typeof JoinRoute
   '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
   '/shift': typeof ShiftRoute
+  '/signin': typeof SigninRoute
   '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
@@ -179,11 +195,13 @@ export interface FileRoutesById {
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
+  '/events': typeof EventsRoute
   '/home-preview': typeof HomePreviewRoute
   '/join': typeof JoinRoute
   '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
   '/shift': typeof ShiftRoute
+  '/signin': typeof SigninRoute
   '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
@@ -202,11 +220,13 @@ export interface FileRouteTypes {
     | '/crew'
     | '/dashboard'
     | '/emails'
+    | '/events'
     | '/home-preview'
     | '/join'
     | '/join-crew'
     | '/onboarding'
     | '/shift'
+    | '/signin'
     | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
@@ -223,11 +243,13 @@ export interface FileRouteTypes {
     | '/crew'
     | '/dashboard'
     | '/emails'
+    | '/events'
     | '/home-preview'
     | '/join'
     | '/join-crew'
     | '/onboarding'
     | '/shift'
+    | '/signin'
     | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
@@ -244,11 +266,13 @@ export interface FileRouteTypes {
     | '/crew'
     | '/dashboard'
     | '/emails'
+    | '/events'
     | '/home-preview'
     | '/join'
     | '/join-crew'
     | '/onboarding'
     | '/shift'
+    | '/signin'
     | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
@@ -266,11 +290,13 @@ export interface RootRouteChildren {
   CrewRoute: typeof CrewRoute
   DashboardRoute: typeof DashboardRoute
   EmailsRoute: typeof EmailsRoute
+  EventsRoute: typeof EventsRoute
   HomePreviewRoute: typeof HomePreviewRoute
   JoinRoute: typeof JoinRoute
   JoinCrewRoute: typeof JoinCrewRoute
   OnboardingRoute: typeof OnboardingRoute
   ShiftRoute: typeof ShiftRoute
+  SigninRoute: typeof SigninRoute
   VenuesRoute: typeof VenuesRoute
   ApiMailGoogleCallbackRoute: typeof ApiMailGoogleCallbackRoute
   ApiMailGoogleStartRoute: typeof ApiMailGoogleStartRoute
@@ -319,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmailsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/home-preview': {
       id: '/home-preview'
       path: '/home-preview'
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       path: '/shift'
       fullPath: '/shift'
       preLoaderRoute: typeof ShiftRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/venues': {
@@ -426,11 +466,13 @@ const rootRouteChildren: RootRouteChildren = {
   CrewRoute: CrewRoute,
   DashboardRoute: DashboardRoute,
   EmailsRoute: EmailsRoute,
+  EventsRoute: EventsRoute,
   HomePreviewRoute: HomePreviewRoute,
   JoinRoute: JoinRoute,
   JoinCrewRoute: JoinCrewRoute,
   OnboardingRoute: OnboardingRoute,
   ShiftRoute: ShiftRoute,
+  SigninRoute: SigninRoute,
   VenuesRoute: VenuesRoute,
   ApiMailGoogleCallbackRoute: ApiMailGoogleCallbackRoute,
   ApiMailGoogleStartRoute: ApiMailGoogleStartRoute,
