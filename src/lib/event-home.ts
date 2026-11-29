@@ -205,8 +205,14 @@ export function venuesFor(e: Event, details: VenueDetail[] = SAMPLE_VENUES): Ven
 
 /* ---------- Guest list you can ask ---------- */
 
-export type GuestStatus = "going" | "invited" | "checked";
-export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string };
+export type GuestStatus = "going" | "invited" | "checked" | "contact";
+export type SponsorStage = "not-contacted" | "talking" | "confirmed";
+export type SponsorLink = { tier: string; stage: SponsorStage; amount: number };
+/**
+ * One person in the People list. Guests and sponsor contacts live together: a sponsor contact can be
+ * a guest too. "contact" means not invited as a guest. Enriched means company and role came from LinkedIn.
+ */
+export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string; enriched: boolean; sponsor?: SponsorLink };
 export type GuestChip = "all" | "going" | "invited" | "checked" | "vip";
 export const GUEST_CHIPS: { id: GuestChip; label: string }[] = [
   { id: "all", label: "All" },
@@ -217,21 +223,61 @@ export const GUEST_CHIPS: { id: GuestChip; label: string }[] = [
 ];
 
 export const SAMPLE_GUESTS: Guest[] = [
-  { id: "g1", name: "Amara Okafor", role: "Partnerships lead", company: "Northwind Bank", industry: "Fintech", status: "going", vip: true, wants: "Founders raising a seed round" },
-  { id: "g2", name: "Tunde Bello", role: "Founder", company: "Lagos Ventures", industry: "Investing", status: "going", vip: true, wants: "Early fintech and logistics teams" },
-  { id: "g3", name: "Sara Mensah", role: "Lawyer", company: "Brightline Legal", industry: "Legal", status: "going", vip: false, wants: "Startups needing legal help" },
-  { id: "g4", name: "Kofi Asante", role: "Founder", company: "Paystack Pal", industry: "Fintech", status: "going", vip: false, wants: "Angel investors" },
-  { id: "g5", name: "Nia Adeyemi", role: "Product manager", company: "Kora", industry: "Fintech", status: "invited", vip: false, wants: "Other product people" },
-  { id: "g6", name: "Yaw Boateng", role: "Founder", company: "FarmLink", industry: "Agritech", status: "going", vip: false, wants: "Distribution partners" },
-  { id: "g7", name: "Zainab Musa", role: "Investor", company: "Savanna Capital", industry: "Investing", status: "invited", vip: true, wants: "Climate and agritech founders" },
-  { id: "g8", name: "Daniel Osei", role: "Engineer", company: "Flutter Labs", industry: "Software", status: "going", vip: false, wants: "A cofounder" },
-  { id: "g9", name: "Ife Johnson", role: "Founder", company: "MedHub", industry: "Health", status: "invited", vip: false, wants: "Hospital partners" },
-  { id: "g10", name: "Chidi Eze", role: "Designer", company: "Studio Eze", industry: "Design", status: "going", vip: false, wants: "Startups needing a brand" },
-  { id: "g11", name: "Efua Owusu", role: "Founder", company: "SolarBox", industry: "Climate", status: "going", vip: false, wants: "Impact investors" },
-  { id: "g12", name: "Musa Bako", role: "Analyst", company: "Lagos Ventures", industry: "Investing", status: "invited", vip: false, wants: "Deal flow" },
+  { id: "g1", name: "Amara Okafor", role: "Partnerships lead", company: "Northwind Bank", industry: "Fintech", status: "going", vip: true, wants: "Founders raising a seed round", enriched: true, sponsor: { tier: "Headline", stage: "talking", amount: 1500 } },
+  { id: "g2", name: "Tunde Bello", role: "Founder", company: "Lagos Ventures", industry: "Investing", status: "going", vip: true, wants: "Early fintech and logistics teams", enriched: true },
+  { id: "g3", name: "Sara Mensah", role: "Lawyer", company: "Brightline Legal", industry: "Legal", status: "going", vip: false, wants: "Startups needing legal help", enriched: true, sponsor: { tier: "Friend", stage: "confirmed", amount: 150 } },
+  { id: "g4", name: "Kofi Asante", role: "Founder", company: "Paystack Pal", industry: "Fintech", status: "going", vip: false, wants: "Angel investors", enriched: true },
+  { id: "g5", name: "Nia Adeyemi", role: "Product manager", company: "Kora", industry: "Fintech", status: "invited", vip: false, wants: "Other product people", enriched: false },
+  { id: "g6", name: "Yaw Boateng", role: "Founder", company: "FarmLink", industry: "Agritech", status: "going", vip: false, wants: "Distribution partners", enriched: true },
+  { id: "g7", name: "Zainab Musa", role: "Investor", company: "Savanna Capital", industry: "Investing", status: "invited", vip: true, wants: "Climate and agritech founders", enriched: true },
+  { id: "g8", name: "Daniel Osei", role: "Engineer", company: "Flutter Labs", industry: "Software", status: "going", vip: false, wants: "A cofounder", enriched: true },
+  { id: "g9", name: "Ife Johnson", role: "Founder", company: "MedHub", industry: "Health", status: "invited", vip: false, wants: "Hospital partners", enriched: false },
+  { id: "g10", name: "Chidi Eze", role: "Designer", company: "Studio Eze", industry: "Design", status: "going", vip: false, wants: "Startups needing a brand", enriched: true },
+  { id: "g11", name: "Efua Owusu", role: "Founder", company: "SolarBox", industry: "Climate", status: "going", vip: false, wants: "Impact investors", enriched: true },
+  { id: "g12", name: "Musa Bako", role: "Analyst", company: "Lagos Ventures", industry: "Investing", status: "invited", vip: false, wants: "Deal flow", enriched: false },
+  { id: "s1", name: "Grace Danso", role: "Head of brand", company: "Sahel Telecom", industry: "Telecoms", status: "contact", vip: false, wants: "Brand reach with young founders", enriched: true, sponsor: { tier: "Partner", stage: "talking", amount: 500 } },
+  { id: "s2", name: "Ade Lawal", role: "Marketing director", company: "Lagos Ventures", industry: "Investing", status: "contact", vip: false, wants: "Deal flow from the room", enriched: true, sponsor: { tier: "Partner", stage: "not-contacted", amount: 500 } },
+  { id: "s3", name: "Femi Adesina", role: "", company: "Copper Coffee", industry: "Food and drink", status: "contact", vip: false, wants: "Free coffee in return for the logo on the wall", enriched: false, sponsor: { tier: "Friend", stage: "not-contacted", amount: 150 } },
 ];
 
-export const chipMatch = (g: Guest, chip: GuestChip) => (chip === "all" ? true : chip === "vip" ? g.vip : g.status === chip);
+/* ---------- People: guests and sponsor contacts in one list ---------- */
+
+export type PeopleView = "guests" | "sponsors" | "everyone";
+export const PEOPLE_VIEWS: { id: PeopleView; label: string }[] = [
+  { id: "guests", label: "Guests" },
+  { id: "sponsors", label: "Sponsors" },
+  { id: "everyone", label: "Everyone" },
+];
+export const inView = (p: Guest, v: PeopleView) => (v === "guests" ? p.status !== "contact" : v === "sponsors" ? !!p.sponsor : true);
+
+export type SponsorChip = "all" | SponsorStage;
+export const SPONSOR_CHIPS: { id: SponsorChip; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "not-contacted", label: "Not contacted" },
+  { id: "talking", label: "In talks" },
+  { id: "confirmed", label: "Confirmed" },
+];
+export const SPONSOR_STAGE_LABEL: Record<SponsorStage, string> = { "not-contacted": "Not contacted", talking: "In talks", confirmed: "Confirmed" };
+export const sponsorChipMatch = (p: Guest, c: SponsorChip) => !!p.sponsor && (c === "all" || p.sponsor.stage === c);
+
+/** Sponsor money and counts for the People card. Confirmed is counted; in talks is what could come. */
+export function sponsorSummary(people: Guest[]) {
+  const s = people.filter((p) => p.sponsor).map((p) => p.sponsor as SponsorLink);
+  const confirmed = s.filter((x) => x.stage === "confirmed");
+  const talking = s.filter((x) => x.stage === "talking");
+  return {
+    total: s.length,
+    confirmed: confirmed.length,
+    talking: talking.length,
+    notContacted: s.length - confirmed.length - talking.length,
+    confirmedAmount: confirmed.reduce((n, x) => n + x.amount, 0),
+    possibleAmount: talking.reduce((n, x) => n + x.amount, 0),
+  };
+}
+
+export const enrichedCount = (people: Guest[]) => people.filter((p) => p.enriched).length;
+
+export const chipMatch = (g: Guest, chip: GuestChip) => g.status !== "contact" && (chip === "all" ? true : chip === "vip" ? g.vip : g.status === chip);
 export const chipCount = (gs: Guest[], chip: GuestChip) => gs.filter((g) => chipMatch(g, chip)).length;
 
 /**
@@ -247,6 +293,9 @@ export function askGuests(gs: Guest[], question: string): { guests: Guest[]; lab
   else if (/checked in|inside|arrived/.test(q)) { out = out.filter((g) => g.status === "checked"); said.push("checked in"); }
   else if (/\bgoing\b|coming|confirmed/.test(q)) { out = out.filter((g) => g.status === "going"); said.push("going"); }
   if (/\bvip/.test(q)) { out = out.filter((g) => g.vip); said.push("VIP"); }
+  if (/sponsor/.test(q)) { out = out.filter((g) => g.sponsor); said.push("sponsor contacts"); }
+  if (/in talks|talking/.test(q)) { out = out.filter((g) => g.sponsor?.stage === "talking"); said.push("in talks"); }
+  if (/missing details|not filled|no linkedin/.test(q)) { out = out.filter((g) => !g.enriched); said.push("details missing"); }
   const roles = ["founder", "investor", "engineer", "designer", "lawyer", "analyst"];
   const role = roles.find((r) => q.includes(r));
   if (role) { out = out.filter((g) => g.role.toLowerCase().includes(role)); said.push(`${role}s`); }
@@ -262,3 +311,108 @@ export function askGuests(gs: Guest[], question: string): { guests: Guest[]; lab
 }
 
 export const GUEST_ASK_SUGGESTIONS = ["Who hasn't replied?", "Founders in fintech", "Show VIPs"];
+
+export const SPONSOR_ASK_SUGGESTIONS = ["Sponsors in talks", "Who is missing details?", "Fintech sponsors"];
+
+/* ---------- Timeline: what gets settled when ---------- */
+
+export type MilestoneId = "page" | "invites" | "venue" | "sponsors" | "crew" | "reminder" | "doors";
+export type MilestoneStatus = "done" | "late" | "next" | "later";
+export type Milestone = { id: MilestoneId; label: string; date: string; status: MilestoneStatus; detail: string };
+
+const MILESTONES: { id: MilestoneId; label: string; offset: number; detail: string }[] = [
+  { id: "page", label: "Event page live", offset: -40, detail: "Luma and Eventbrite pages up" },
+  { id: "invites", label: "Invites out", offset: -20, detail: "Sent to your community list" },
+  { id: "venue", label: "Venue confirmed", offset: -7, detail: "Pick one from your shortlist" },
+  { id: "sponsors", label: "Sponsors locked", offset: -5, detail: "Every sponsor confirmed or dropped" },
+  { id: "crew", label: "Crew filled", offset: -3, detail: "Every shift has someone" },
+  { id: "reminder", label: "Reminder to guests", offset: -2, detail: "Goes out at 9:00" },
+  { id: "doors", label: "Doors open", offset: 0, detail: "The night itself" },
+];
+
+/** Adds days to a YYYY-MM-DD date, staying on calendar days whatever the time zone. */
+export function addDays(iso: string, n: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y ?? 1970, (m ?? 1) - 1, (d ?? 1) + n)).toISOString().slice(0, 10);
+}
+export const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Milestones counted back from the event day. The first open one still ahead is "next"; open ones already past are "late". */
+export function timelineFor(e: Event, now: Date, done: MilestoneId[]): Milestone[] {
+  const today = isoDay(now);
+  let nextGiven = false;
+  return MILESTONES.map((m) => {
+    const date = addDays(e.date, m.offset);
+    let status: MilestoneStatus;
+    if (done.includes(m.id)) status = "done";
+    else if (date < today) status = "late";
+    else if (!nextGiven) { status = "next"; nextGiven = true; }
+    else status = "later";
+    return { id: m.id, label: m.label, date, status, detail: m.detail };
+  });
+}
+/** What the strip under the countdown shows: open milestones, overdue ones first, then the soonest. */
+export const upcomingMilestones = (ms: Milestone[], n = 2) => ms.filter((m) => m.status !== "done").slice(0, n);
+
+/** Days from today to a date, in plain words. */
+export function dueLabel(date: string, now: Date): string {
+  const [y, m, d] = date.split("-").map(Number);
+  const n = Math.round((Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000);
+  if (n === 0) return "today";
+  if (n === 1) return "tomorrow";
+  if (n > 1) return `in ${n} days`;
+  return n === -1 ? "1 day late" : `${-n} days late`;
+}
+
+export const shortDay = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+/** Month grids (Monday first) covering every month from the first date to the last. */
+export function monthGrids(from: string, to: string, maxMonths = 3): { label: string; weeks: (string | null)[][] }[] {
+  const [fy, fm] = from.split("-").map(Number);
+  const [ty, tm] = to.split("-").map(Number);
+  const out: { label: string; weeks: (string | null)[][] }[] = [];
+  let y = fy ?? 1970;
+  let m = (fm ?? 1) - 1;
+  const endY = ty ?? y;
+  const endM = (tm ?? 1) - 1;
+  while ((y < endY || (y === endY && m <= endM)) && out.length < maxMonths) {
+    const first = new Date(Date.UTC(y, m, 1));
+    const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const lead = (first.getUTCDay() + 6) % 7;
+    const cells: (string | null)[] = [...Array<null>(lead).fill(null), ...Array.from({ length: days }, (_, i) => `${y}-${String(m + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`)];
+    while (cells.length % 7) cells.push(null);
+    const weeks: (string | null)[][] = [];
+    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
+    out.push({ label: first.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }), weeks });
+    m += 1;
+    if (m > 11) { m = 0; y += 1; }
+  }
+  return out;
+}
+
+/* ---------- Crew, its own section ---------- */
+
+export function crewSummary(e: Event) {
+  const needed = e.volunteers.roles.reduce((n, r) => n + r.needed, 0);
+  const filled = e.volunteers.roles.reduce((n, r) => n + Math.min(r.filled, r.needed), 0);
+  return { needed, filled, open: needed - filled, full: needed > 0 && filled >= needed };
+}
+
+/* ---------- Filling in people's details, one column at a time ---------- */
+
+export type DetailSource = "LinkedIn" | "Company site";
+export type FillResult = { ok: true; role: string; source: DetailSource } | { ok: false; reason: string };
+
+/** The steps a cell shows while it fills, and how it ends. LinkedIn first, the company's own site as backup. */
+export function fillPlan(p: Guest, attempt: number): { steps: string[]; result: FillResult } {
+  const linkedin = `Searching LinkedIn for ${p.name}`;
+  const site = `Checking ${p.company}'s site`;
+  if (p.id === "s3" && attempt === 0) return { steps: [linkedin], result: { ok: false, reason: "No LinkedIn profile found" } };
+  if (p.id === "s3") return { steps: [site, `Reading ${p.company}'s team page`], result: { ok: true, role: "Owner", source: "Company site" } };
+  return { steps: [linkedin, `Matching ${p.company}`], result: { ok: true, role: p.role || "Team member", source: "LinkedIn" } };
+}
+
+export const detailLine = (p: Pick<Guest, "role" | "company">) => (p.role ? `${p.role} at ${p.company}` : p.company);
+
+/** Order to fill a column in: only people missing details, two at a time. */
+export const fillQueue = (people: Guest[]) => people.filter((p) => !p.enriched).map((p) => p.id);

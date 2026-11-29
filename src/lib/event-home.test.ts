@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
-import { SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, talkReply, upNext, venuesFor, waitingCount } from "@/lib/event-home";
+import { SAMPLE_EVENT as SE } from "@/lib/event";
+import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, talkReply, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
 
@@ -110,8 +111,61 @@ describe("event home", () => {
     expect(f.guests.map((g) => g.name)).toEqual(["Kofi Asante"]);
     expect(f.label).toBe("founders, in fintech");
     expect(askGuests(SAMPLE_GUESTS, "Show VIPs").guests).toHaveLength(3);
-    expect(askGuests(SAMPLE_GUESTS, "lagos").guests).toHaveLength(2);
+    expect(askGuests(SAMPLE_GUESTS, "lagos").guests).toHaveLength(3);
     expect(askGuests(SAMPLE_GUESTS, "").guests).toHaveLength(SAMPLE_GUESTS.length);
     expect(chipCount(SAMPLE_GUESTS, "checked")).toBe(0);
+  });
+
+  it("keeps guests and sponsor contacts in one list with views", () => {
+    expect(SAMPLE_GUESTS.filter((p) => inView(p, "guests"))).toHaveLength(12);
+    expect(SAMPLE_GUESTS.filter((p) => inView(p, "sponsors"))).toHaveLength(5);
+    expect(SAMPLE_GUESTS.filter((p) => inView(p, "everyone"))).toHaveLength(15);
+    expect(chipCount(SAMPLE_GUESTS, "all")).toBe(12);
+    expect(SAMPLE_GUESTS.filter((p) => sponsorChipMatch(p, "talking")).map((p) => p.id)).toEqual(["g1", "s1"]);
+    expect(askGuests(SAMPLE_GUESTS, "Sponsors in talks").guests.map((p) => p.id)).toEqual(["g1", "s1"]);
+    expect(askGuests(SAMPLE_GUESTS, "Who is missing details?").guests.map((p) => p.id)).toEqual(["g5", "g9", "g12", "s3"]);
+  });
+
+  it("sums sponsor money, counting only what is confirmed", () => {
+    expect(sponsorSummary(SAMPLE_GUESTS)).toEqual({ total: 5, confirmed: 1, talking: 2, notContacted: 2, confirmedAmount: 150, possibleAmount: 2000 });
+    expect(sponsorSummary([])).toMatchObject({ total: 0, confirmedAmount: 0 });
+  });
+
+  it("fills details from LinkedIn first and a company site as backup", () => {
+    const femi = SAMPLE_GUESTS.find((p) => p.id === "s3")!;
+    const first = fillPlan(femi, 0);
+    expect(first.result).toEqual({ ok: false, reason: "No LinkedIn profile found" });
+    expect(fillPlan(femi, 1).result).toEqual({ ok: true, role: "Owner", source: "Company site" });
+    const nia = SAMPLE_GUESTS.find((p) => p.id === "g5")!;
+    const plan = fillPlan(nia, 0);
+    expect(plan.steps[0]).toBe("Searching LinkedIn for Nia Adeyemi");
+    expect(plan.result).toEqual({ ok: true, role: "Product manager", source: "LinkedIn" });
+  });
+
+  it("builds a timeline counted back from the event day", () => {
+    const now = new Date(2026, 10, 29, 12);
+    const ms = timelineFor(SE, now, ["page", "invites"]);
+    expect(ms.map((m) => m.date)).toEqual(["2026-10-31", "2026-11-20", "2026-12-03", "2026-12-05", "2026-12-07", "2026-12-08", "2026-12-10"]);
+    expect(ms.map((m) => m.status)).toEqual(["done", "done", "next", "later", "later", "later", "later"]);
+    expect(upcomingMilestones(ms).map((m) => m.id)).toEqual(["venue", "sponsors"]);
+    const late = timelineFor(SE, new Date(2026, 11, 4, 12), ["page", "invites"]);
+    expect(late.find((m) => m.id === "venue")?.status).toBe("late");
+    expect(late.find((m) => m.id === "sponsors")?.status).toBe("next");
+    expect(dueLabel("2026-12-03", now)).toBe("in 4 days");
+    expect(dueLabel("2026-11-30", now)).toBe("tomorrow");
+    expect(dueLabel("2026-11-27", now)).toBe("2 days late");
+    expect(addDays("2026-12-01", -1)).toBe("2026-11-30");
+  });
+
+  it("lays out month grids Monday first", () => {
+    const g = monthGrids("2026-11-29", "2026-12-10");
+    expect(g.map((m) => m.label)).toEqual(["November 2026", "December 2026"]);
+    expect(g[1]?.weeks[0]).toEqual([null, "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06"]);
+    expect(g[0]?.weeks.every((w) => w.length === 7)).toBe(true);
+    expect(monthGrids("2026-01-01", "2026-12-01", 3)).toHaveLength(3);
+  });
+
+  it("counts crew shifts apart from people", () => {
+    expect(crewSummary(SE)).toEqual({ needed: 8, filled: 5, open: 3, full: false });
   });
 });

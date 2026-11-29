@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, MessageSquareText, PartyPopper, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, waitingCount, type EventHue, type Guest, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
-import { GuestSheet } from "@/components/home/GuestSheet";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, waitingCount, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
+import { PeopleSheet } from "@/components/home/GuestSheet";
+import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
@@ -30,8 +31,21 @@ export function EventHome({ event }: { event: Event }) {
   const [hue, setHue] = useState<EventHue>("indigo");
   const [guests, setGuests] = useState<Guest[]>(SAMPLE_GUESTS);
   const [sheet, setSheet] = useState(false);
+  const [view, setView] = useState<PeopleView>("guests");
+  const [focus, setFocus] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(event.venue.selected);
-  const shared: Shared = { hue, setHue, picked, setPicked, openGuests: () => setSheet(true), onDone: toast.show };
+  const openPeople = (v: PeopleView, id: string | null = null) => { setView(v); setFocus(id); setSheet(true); };
+  const done = useMemo<MilestoneId[]>(() => {
+    const sp = sponsorSummary(guests);
+    return [
+      "page", "invites",
+      ...(picked ? (["venue"] as const) : []),
+      ...(sp.total > 0 && sp.talking + sp.notContacted === 0 ? (["sponsors"] as const) : []),
+      ...(crewSummary(event).full ? (["crew"] as const) : []),
+    ];
+  }, [guests, picked, event]);
+  const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
+  const shared: Shared = { hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show };
 
   const day = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
@@ -54,14 +68,14 @@ export function EventHome({ event }: { event: Event }) {
           </motion.div>
         </AnimatePresence>
       </div>
-      <GuestSheet open={sheet} onClose={() => setSheet(false)} guests={guests} setGuests={setGuests} onDone={toast.show} />
+      <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} />
       {toast.node}
     </div>
   );
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openGuests: () => void; onDone: Notify };
+type Shared = { hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -118,6 +132,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
             ))}
           </div>
         </div>
+        <TimelineStrip items={upcomingMilestones(s.milestones)} now={now} onOpen={() => document.getElementById("timeline")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
       </div>
     </section>
   );
@@ -297,24 +312,26 @@ function Actions({ primary, onPrimary, onLater }: { primary: string; onPrimary: 
   );
 }
 
-function GuestPulse({ event, onOpen }: { event: Event; onOpen: () => void }) {
+function People({ event, s }: { event: Event; s: Shared }) {
   const going = pulseShare(PULSE.going, PULSE.capacity);
   const goal = goalTargets(event, { attendees: PULSE.going, intros: 0, sponsors: 0 }).find((t) => t.label.includes("attend"));
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold tracking-tight">Guests</h2>
-        <span className="text-sm text-muted-foreground">+{PULSE.newThisWeek} this week</span>
+        <h2 className="text-lg font-semibold tracking-tight">People</h2>
+        <span className="text-sm text-muted-foreground">Guests and sponsors, +{PULSE.newThisWeek} this week</span>
       </div>
       <div className="grid gap-2.5 sm:grid-cols-3">
         <Tile label="Going" sub={goal ? `goal ${goal.target}, ${PULSE.capacity} spots` : `of ${PULSE.capacity} spots`}><AnimatedNumber value={PULSE.going} /><Bar value={goal ? goal.share : going} className="mt-3" /></Tile>
         <Tile label="Replied" sub={`${PULSE.replied} of ${PULSE.invited} invited`}><AnimatedNumber value={pulseShare(PULSE.replied, PULSE.invited)} />%</Tile>
         <Tile label="Profiles filled" sub="ready to meet people"><AnimatedNumber value={PULSE.profiles} /></Tile>
       </div>
-      <button onClick={onOpen} className="mt-3 flex w-full items-center gap-3 rounded-2xl border bg-background px-4 py-3 text-left transition-colors hover:border-primary/30">
+      <div className="mt-2.5"><SponsorStrip people={s.people} onOpen={() => s.openPeople("sponsors")} /></div>
+      <div className="mt-2.5"><PeoplePreview people={s.people} setPeople={s.setPeople} onOpen={(id) => s.openPeople("everyone", id)} onDone={s.onDone} /></div>
+      <button onClick={() => s.openPeople("guests")} className="mt-2.5 flex w-full items-center gap-3 rounded-2xl border bg-background px-4 py-3 text-left transition-colors hover:border-primary/30">
         <AvatarGroup names={RECENT} extra={PULSE.newThisWeek - RECENT.length} />
         <span className="flex-1 text-sm text-muted-foreground">joined since Monday</span>
-        <span className="text-sm font-medium text-primary">See all guests</span>
+        <span className="text-sm font-medium text-primary">See all people</span>
       </button>
     </section>
   );
@@ -419,7 +436,9 @@ function Before({ event, now, day, s }: { event: Event; now: Date | null; day: s
       <Listings onDone={s.onDone} />
       <TalkBar event={event} onDone={s.onDone} />
       <UpNextList event={event} onDone={s.onDone} onPick={s.setPicked} />
-      <GuestPulse event={event} onOpen={s.openGuests} />
+      <TimelineCard event={event} items={s.milestones} now={now} />
+      <People event={event} s={s} />
+      <CrewCard event={event} onDone={s.onDone} />
       <Targets event={event} />
       <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} />
       <MoneyCard event={event} onDone={s.onDone} />
