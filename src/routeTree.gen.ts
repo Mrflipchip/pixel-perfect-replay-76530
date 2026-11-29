@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckinRouteImport } from './routes/checkin'
+import { Route as CrewRouteImport } from './routes/crew'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as JoinCrewRouteImport } from './routes/join-crew'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as ShiftRouteImport } from './routes/shift'
 import { Route as VenuesRouteImport } from './routes/venues'
 import { Route as ApiMailGoogleCallbackRouteImport } from './routes/api/mail/google/callback'
 import { Route as ApiMailGoogleStartRouteImport } from './routes/api/mail/google/start'
@@ -35,6 +38,11 @@ const CheckinRoute = CheckinRouteImport.update({
   path: '/checkin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CrewRoute = CrewRouteImport.update({
+  id: '/crew',
+  path: '/crew',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -50,9 +58,19 @@ const JoinRoute = JoinRouteImport.update({
   path: '/join',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JoinCrewRoute = JoinCrewRouteImport.update({
+  id: '/join-crew',
+  path: '/join-crew',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShiftRoute = ShiftRouteImport.update({
+  id: '/shift',
+  path: '/shift',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VenuesRoute = VenuesRouteImport.update({
@@ -109,10 +127,13 @@ const ApiPublicMailMicrosoftStartRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkin': typeof CheckinRoute
+  '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
+  '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
+  '/shift': typeof ShiftRoute
   '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
@@ -126,10 +147,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkin': typeof CheckinRoute
+  '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
+  '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
+  '/shift': typeof ShiftRoute
   '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
@@ -144,10 +168,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/checkin': typeof CheckinRoute
+  '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
   '/join': typeof JoinRoute
+  '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
+  '/shift': typeof ShiftRoute
   '/venues': typeof VenuesRoute
   '/api/mail/google/callback': typeof ApiMailGoogleCallbackRoute
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
@@ -163,10 +190,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/checkin'
+    | '/crew'
     | '/dashboard'
     | '/emails'
     | '/join'
+    | '/join-crew'
     | '/onboarding'
+    | '/shift'
     | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
@@ -180,10 +210,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/checkin'
+    | '/crew'
     | '/dashboard'
     | '/emails'
     | '/join'
+    | '/join-crew'
     | '/onboarding'
+    | '/shift'
     | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
@@ -197,10 +230,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/checkin'
+    | '/crew'
     | '/dashboard'
     | '/emails'
     | '/join'
+    | '/join-crew'
     | '/onboarding'
+    | '/shift'
     | '/venues'
     | '/api/mail/google/callback'
     | '/api/mail/google/start'
@@ -215,10 +251,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckinRoute: typeof CheckinRoute
+  CrewRoute: typeof CrewRoute
   DashboardRoute: typeof DashboardRoute
   EmailsRoute: typeof EmailsRoute
   JoinRoute: typeof JoinRoute
+  JoinCrewRoute: typeof JoinCrewRoute
   OnboardingRoute: typeof OnboardingRoute
+  ShiftRoute: typeof ShiftRoute
   VenuesRoute: typeof VenuesRoute
   ApiMailGoogleCallbackRoute: typeof ApiMailGoogleCallbackRoute
   ApiMailGoogleStartRoute: typeof ApiMailGoogleStartRoute
@@ -246,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crew': {
+      id: '/crew'
+      path: '/crew'
+      fullPath: '/crew'
+      preLoaderRoute: typeof CrewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -267,11 +313,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JoinRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/join-crew': {
+      id: '/join-crew'
+      path: '/join-crew'
+      fullPath: '/join-crew'
+      preLoaderRoute: typeof JoinCrewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding': {
       id: '/onboarding'
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shift': {
+      id: '/shift'
+      path: '/shift'
+      fullPath: '/shift'
+      preLoaderRoute: typeof ShiftRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/venues': {
@@ -343,10 +403,13 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckinRoute: CheckinRoute,
+  CrewRoute: CrewRoute,
   DashboardRoute: DashboardRoute,
   EmailsRoute: EmailsRoute,
   JoinRoute: JoinRoute,
+  JoinCrewRoute: JoinCrewRoute,
   OnboardingRoute: OnboardingRoute,
+  ShiftRoute: ShiftRoute,
   VenuesRoute: VenuesRoute,
   ApiMailGoogleCallbackRoute: ApiMailGoogleCallbackRoute,
   ApiMailGoogleStartRoute: ApiMailGoogleStartRoute,

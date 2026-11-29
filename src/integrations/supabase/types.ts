@@ -172,6 +172,10 @@ export type Database = {
           status: string
           updated_at: string
           venue: string | null
+          volunteer_code: string
+          volunteer_contact: string | null
+          volunteer_meeting_point: string | null
+          volunteer_signup_open: boolean
         }
         Insert: {
           capacity?: number | null
@@ -192,6 +196,10 @@ export type Database = {
           status?: string
           updated_at?: string
           venue?: string | null
+          volunteer_code?: string
+          volunteer_contact?: string | null
+          volunteer_meeting_point?: string | null
+          volunteer_signup_open?: boolean
         }
         Update: {
           capacity?: number | null
@@ -212,6 +220,10 @@ export type Database = {
           status?: string
           updated_at?: string
           venue?: string | null
+          volunteer_code?: string
+          volunteer_contact?: string | null
+          volunteer_meeting_point?: string | null
+          volunteer_signup_open?: boolean
         }
         Relationships: [
           {
@@ -658,6 +670,308 @@ export type Database = {
           website?: string | null
         }
         Relationships: []
+      }
+      volunteer_clubs: {
+        Row: {
+          best_time: string
+          city: string
+          contact_label: string
+          created_at: string
+          focus: string
+          id: string
+          is_sample: boolean
+          kind: string
+          name: string
+          size_band: string
+          tags: string[]
+        }
+        Insert: {
+          best_time?: string
+          city: string
+          contact_label?: string
+          created_at?: string
+          focus?: string
+          id?: string
+          is_sample?: boolean
+          kind: string
+          name: string
+          size_band?: string
+          tags?: string[]
+        }
+        Update: {
+          best_time?: string
+          city?: string
+          contact_label?: string
+          created_at?: string
+          focus?: string
+          id?: string
+          is_sample?: boolean
+          kind?: string
+          name?: string
+          size_band?: string
+          tags?: string[]
+        }
+        Relationships: [
+        ]
+      }
+      volunteer_emails: {
+        Row: {
+          body_text: string
+          created_at: string
+          error: string | null
+          event_id: string
+          id: string
+          kind: string
+          provider: string | null
+          provider_message_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string
+          to_address: string
+          volunteer_id: string
+        }
+        Insert: {
+          body_text: string
+          created_at?: string
+          error?: string | null
+          event_id: string
+          id?: string
+          kind: string
+          provider?: string | null
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status: string
+          subject: string
+          to_address: string
+          volunteer_id: string
+        }
+        Update: {
+          body_text?: string
+          created_at?: string
+          error?: string | null
+          event_id?: string
+          id?: string
+          kind?: string
+          provider?: string | null
+          provider_message_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string
+          to_address?: string
+          volunteer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "volunteer_emails_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "volunteer_emails_volunteer_id_fkey"
+            columns: ["volunteer_id"]
+            isOneToOne: false
+            referencedRelation: "volunteers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      volunteer_pool: {
+        Row: {
+          city: string | null
+          email: string
+          id: string
+          joined_at: string
+          name: string
+          opted_in: boolean
+          roles: string[]
+          shifts_done: number
+          updated_at: string
+        }
+        Insert: {
+          city?: string | null
+          email: string
+          id?: string
+          joined_at?: string
+          name: string
+          opted_in?: boolean
+          roles?: string[]
+          shifts_done?: number
+          updated_at?: string
+        }
+        Update: {
+          city?: string | null
+          email?: string
+          id?: string
+          joined_at?: string
+          name?: string
+          opted_in?: boolean
+          roles?: string[]
+          shifts_done?: number
+          updated_at?: string
+        }
+        Relationships: [
+        ]
+      }
+      volunteer_roles: {
+        Row: {
+          brief: string
+          created_at: string
+          event_id: string
+          id: string
+          name: string
+          sort: number
+        }
+        Insert: {
+          brief?: string
+          created_at?: string
+          event_id: string
+          id?: string
+          name: string
+          sort?: number
+        }
+        Update: {
+          brief?: string
+          created_at?: string
+          event_id?: string
+          id?: string
+          name?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "volunteer_roles_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      volunteer_shifts: {
+        Row: {
+          created_at: string
+          ends_at: string
+          event_id: string
+          id: string
+          location: string | null
+          needed: number
+          role_id: string
+          starts_at: string
+        }
+        Insert: {
+          created_at?: string
+          ends_at: string
+          event_id: string
+          id?: string
+          location?: string | null
+          needed?: number
+          role_id: string
+          starts_at: string
+        }
+        Update: {
+          created_at?: string
+          ends_at?: string
+          event_id?: string
+          id?: string
+          location?: string | null
+          needed?: number
+          role_id?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "volunteer_shifts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "volunteer_shifts_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "volunteer_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      volunteers: {
+        Row: {
+          availability: string | null
+          checked_in_at: string | null
+          created_at: string
+          email: string
+          event_id: string
+          id: string
+          name: string
+          pool_opt_in: boolean
+          preferred_role_id: string | null
+          responded_at: string | null
+          shift_id: string | null
+          source: string
+          status: string
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          availability?: string | null
+          checked_in_at?: string | null
+          created_at?: string
+          email: string
+          event_id: string
+          id?: string
+          name: string
+          pool_opt_in?: boolean
+          preferred_role_id?: string | null
+          responded_at?: string | null
+          shift_id?: string | null
+          source: string
+          status: string
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          availability?: string | null
+          checked_in_at?: string | null
+          created_at?: string
+          email?: string
+          event_id?: string
+          id?: string
+          name?: string
+          pool_opt_in?: boolean
+          preferred_role_id?: string | null
+          responded_at?: string | null
+          shift_id?: string | null
+          source?: string
+          status?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "volunteers_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "volunteers_preferred_role_id_fkey"
+            columns: ["preferred_role_id"]
+            isOneToOne: false
+            referencedRelation: "volunteer_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "volunteers_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "volunteer_shifts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

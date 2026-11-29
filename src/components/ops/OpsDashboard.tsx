@@ -605,6 +605,7 @@ function PanelBody({ panel, event: e, setEvent, go, openReview }: Props & { pane
     const gaps = e.volunteers.roles.filter((r) => r.filled < r.needed);
     return (
       <div className="space-y-4">
+        <div className="flex justify-end"><Button variant="outline" size="sm" asChild><Link to="/crew"><HandHeart />Manage crew</Link></Button></div>
         <div className="grid gap-4 sm:grid-cols-3">
           {e.volunteers.roles.map((r) => (
             <Card key={r.role} label={r.role} value={`${r.filled}/${r.needed}`} delta={<Pill tone={r.filled >= r.needed ? "good" : "warn"}>{r.filled >= r.needed ? "Full" : `${r.needed - r.filled} short`}</Pill>}>
