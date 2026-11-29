@@ -14,13 +14,13 @@ type Notify = (t: string, undo?: () => void) => void;
 export function SponsorStrip({ people, onOpen }: { people: Guest[]; onOpen: () => void }) {
   const s = sponsorSummary(people);
   return (
-    <button onClick={onOpen} className="flex w-full items-center gap-3 rounded-2xl border bg-background px-4 py-3 text-left transition-colors hover:border-primary/30">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-accent text-primary"><Handshake className="size-4" /></span>
+    <button onClick={onOpen} className="flex w-full items-center gap-3 rounded-lg border bg-background px-3.5 py-3 text-left transition-colors hover:bg-muted/50">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-md border text-muted-foreground"><Handshake className="size-3.5" /></span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{gbp(s.confirmedAmount)} from sponsors so far</span>
-        <span className="block truncate text-sm text-muted-foreground">{gbp(s.possibleAmount)} in talks, {s.notContacted} not contacted yet</span>
+        <span className="block truncate text-[13px] text-muted-foreground">{gbp(s.possibleAmount)} in talks, {s.notContacted} not contacted yet</span>
       </span>
-      <span className="shrink-0 text-sm font-medium text-primary">See sponsors</span>
+      <span className="shrink-0 text-[13px] text-muted-foreground">See sponsors</span>
     </button>
   );
 }
@@ -42,21 +42,21 @@ export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold tracking-tight">Crew</h2>
-        <span className="text-sm text-muted-foreground">{c.filled} of {c.needed} shifts filled</span>
+        <h2 className="text-sm font-semibold">Crew</h2>
+        <span className="text-[13px] text-muted-foreground">{c.filled} of {c.needed} shifts filled</span>
       </div>
-      <div className="rounded-2xl border bg-background p-4">
+      <div className="rounded-lg border bg-background p-3.5">
         <ul className="space-y-3">
           {event.volunteers.roles.map((r) => {
             const Icon = ROLE_ICON[r.role] ?? UsersRound;
             const full = r.filled >= r.needed;
             return (
               <li key={r.role} className="flex items-center gap-3">
-                <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg", full ? "bg-[var(--success-soft)] text-[var(--success)]" : "bg-muted text-muted-foreground")}><Icon className="size-4" /></span>
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-md border text-muted-foreground"><Icon className="size-3.5" /></span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2 text-sm">
+                  <span className="flex items-baseline justify-between gap-2">
                     <span className="truncate font-medium">{r.role}</span>
-                    <span className={cn("shrink-0 tabular-nums", full ? "text-[var(--success)]" : "text-muted-foreground")}>{full ? "Full" : `${r.filled} of ${r.needed}`}</span>
+                    <span className={cn("shrink-0 tabular-nums", "text-[13px] text-muted-foreground")}>{full ? "Full" : `${r.filled} of ${r.needed}`}</span>
                   </span>
                   <Bar value={r.needed ? Math.round((Math.min(r.filled, r.needed) / r.needed) * 100) : 0} className="mt-1.5" />
                 </span>
@@ -65,8 +65,8 @@ export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
           })}
         </ul>
         {!c.full && (
-          <button onClick={() => onDone(`Call out for ${c.open} more crew drafted for you to check`)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-muted py-2.5 text-sm font-medium hover:bg-accent">
-            <UsersRound className="size-4" />Find {c.open} more
+          <button onClick={() => onDone(`Call out for ${c.open} more crew drafted for you to check`)} className="mt-3.5 flex h-8 w-full items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted">
+            <UsersRound className="size-3.5" />Find {c.open} more
           </button>
         )}
       </div>
@@ -80,21 +80,21 @@ export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
 export function TimelineStrip({ items, now, onOpen }: { items: Milestone[]; now: Date | null; onOpen: () => void }) {
   if (!items.length || !now) return null;
   return (
-    <button onClick={onOpen} className="mt-4 flex w-full flex-wrap items-center gap-2 rounded-2xl bg-white/[0.07] px-3 py-2.5 text-left text-sm ring-1 ring-white/10 transition-colors hover:bg-white/10">
-      <span className="text-white/60">Coming up</span>
+    <button onClick={onOpen} className="mt-3 flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md border px-3 py-2 text-left text-[13px] transition-colors hover:bg-muted/50">
+      <span className="text-muted-foreground">Coming up</span>
       {items.map((m) => (
-        <span key={m.id} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1">
-          <span className={cn("size-1.5 rounded-full", m.status === "late" ? "bg-[oklch(0.8_0.15_60)]" : "bg-[var(--lime)]")} />
+        <span key={m.id} className="inline-flex items-center gap-1.5">
+          <span className={cn("size-1.5 rounded-full", m.status === "late" ? "bg-primary" : "bg-foreground/40")} />
           <span className="font-medium">{m.label}</span>
-          <span className="text-white/60">{dueLabel(m.date, now)}</span>
+          <span className="text-muted-foreground">{dueLabel(m.date, now)}</span>
         </span>
       ))}
-      <span className="ml-auto text-white/60">Timeline</span>
+      <span className="ml-auto text-muted-foreground">Timeline</span>
     </button>
   );
 }
 
-const DOT = { done: "bg-[var(--success)]", late: "bg-[var(--warning)]", next: "bg-primary", later: "bg-muted-foreground/50" } as const;
+const DOT = { done: "bg-foreground/40", late: "bg-primary", next: "bg-primary", later: "bg-muted-foreground/40" } as const;
 
 export function TimelineCard({ event, items, now }: { event: Event; items: Milestone[]; now: Date | null }) {
   const today = now ? isoDay(now) : event.date;
@@ -115,16 +115,16 @@ export function TimelineCard({ event, items, now }: { event: Event; items: Miles
   return (
     <section id="timeline" className="scroll-mt-6">
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold tracking-tight">Timeline</h2>
-        <span className="text-sm text-muted-foreground">{items.filter((m) => m.status === "done").length} of {items.length} settled</span>
+        <h2 className="text-sm font-semibold">Timeline</h2>
+        <span className="text-[13px] text-muted-foreground">{items.filter((m) => m.status === "done").length} of {items.length} settled</span>
       </div>
-      <div className="grid gap-3 rounded-2xl border bg-background p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-5">
+      <div className="grid gap-3 rounded-lg border bg-background p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-5">
         {month && (
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <button onClick={() => setMi(idx - 1)} disabled={idx === 0} aria-label="Previous month" className="flex size-7 items-center justify-center rounded-lg hover:bg-muted disabled:opacity-30"><ChevronLeft className="size-4" /></button>
+              <button onClick={() => setMi(idx - 1)} disabled={idx === 0} aria-label="Previous month" className="flex size-7 items-center justify-center rounded-md hover:bg-muted disabled:opacity-30"><ChevronLeft className="size-4" /></button>
               <span className="text-sm font-medium">{month.label}</span>
-              <button onClick={() => setMi(idx + 1)} disabled={idx >= months.length - 1} aria-label="Next month" className="flex size-7 items-center justify-center rounded-lg hover:bg-muted disabled:opacity-30"><ChevronRight className="size-4" /></button>
+              <button onClick={() => setMi(idx + 1)} disabled={idx >= months.length - 1} aria-label="Next month" className="flex size-7 items-center justify-center rounded-md hover:bg-muted disabled:opacity-30"><ChevronRight className="size-4" /></button>
             </div>
             <div className="grid grid-cols-7 gap-0.5 text-center text-[11px] text-muted-foreground">
               {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="py-1">{d}</span>)}
@@ -140,11 +140,11 @@ export function TimelineCard({ event, items, now }: { event: Event; items: Miles
                     onClick={() => setPicked(ms.length ? (picked === d ? null : d) : null)}
                     aria-label={`${shortDay(d)}${ms.length ? `: ${ms.map((m) => m.label).join(", ")}` : ""}`}
                     className={cn(
-                      "relative flex aspect-square flex-col items-center justify-center rounded-lg text-sm tabular-nums transition-colors",
-                      isEvent ? "bg-[var(--lime)] font-semibold text-[oklch(0.2_0.04_275)]" : ms.length ? "font-medium hover:bg-muted" : "text-muted-foreground",
+                      "relative flex aspect-square flex-col items-center justify-center rounded-md text-[13px] tabular-nums transition-colors",
+                      isEvent ? "bg-foreground font-medium text-background" : ms.length ? "font-medium hover:bg-muted" : "text-muted-foreground",
                       d < today && !isEvent && "opacity-50",
                       d === today && !isEvent && "ring-1 ring-foreground/40",
-                      picked === d && "ring-2 ring-primary",
+                      picked === d && "ring-1 ring-primary",
                     )}
                   >
                     {Number(d.slice(8))}
@@ -157,7 +157,7 @@ export function TimelineCard({ event, items, now }: { event: Event; items: Miles
             </div>
             <AnimatePresence initial={false}>
               {pickedItems.length > 0 && (
-                <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mt-2 overflow-hidden text-sm text-muted-foreground">
+                <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mt-2 overflow-hidden text-[13px] text-muted-foreground">
                   {shortDay(picked as string)}: {pickedItems.map((m) => m.label).join(", ")}
                 </motion.p>
               )}
@@ -166,13 +166,13 @@ export function TimelineCard({ event, items, now }: { event: Event; items: Miles
         )}
         <ol className="relative space-y-0.5 sm:border-l sm:pl-5">
           {items.map((m) => (
-            <li key={m.id} className={cn("flex items-start gap-3 rounded-xl px-2 py-2", m.status === "next" && "bg-accent/60", picked === m.date && "ring-1 ring-primary/40")}>
+            <li key={m.id} className={cn("flex items-start gap-3 rounded-md px-2 py-2", m.status === "next" && "bg-muted", picked === m.date && "ring-1 ring-primary/40")}>
               <span className="mt-0.5 shrink-0">
-                {m.status === "done" ? <Check className="size-4 text-[var(--success)]" /> : m.status === "late" ? <AlertCircle className="size-4 text-[var(--warning)]" /> : <CircleDot className={cn("size-4", m.status === "next" ? "text-primary" : "text-muted-foreground/60")} />}
+                {m.status === "done" ? <Check className="size-3.5 text-muted-foreground" /> : m.status === "late" ? <AlertCircle className="size-3.5 text-primary" /> : <CircleDot className={cn("size-3.5", m.status === "next" ? "text-primary" : "text-muted-foreground/60")} />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">
-                  <span className={cn("truncate text-sm font-medium", m.status === "done" && "text-muted-foreground line-through decoration-muted-foreground/40")}>{m.label}</span>
+                  <span className={cn("truncate text-[13px] font-medium", m.status === "done" && "text-muted-foreground line-through decoration-muted-foreground/40")}>{m.label}</span>
                   <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{shortDay(m.date)}</span>
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">

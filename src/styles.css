@@ -124,6 +124,38 @@
   --shadow-card: 0 1px 2px oklch(0.2 0.03 265 / 0.04), 0 2px 8px -4px oklch(0.2 0.03 265 / 0.06);
 }
 
+/* Quiet look for the event home preview only: greys, one accent, hairlines. Scoped so the organiser dashboard is untouched. */
+.quiet {
+  --radius: 0.5rem;
+  --background: oklch(1 0 0);
+  --card: oklch(0.985 0 0);
+  --card-foreground: oklch(0.21 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0 0);
+  --foreground: oklch(0.21 0 0);
+  --primary: oklch(0.51 0.15 272);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.21 0 0);
+  --muted: oklch(0.966 0 0);
+  --muted-foreground: oklch(0.54 0 0);
+  --accent: oklch(0.955 0 0);
+  --accent-foreground: oklch(0.21 0 0);
+  --border: oklch(0.915 0 0);
+  --input: oklch(0.915 0 0);
+  --ring: oklch(0.51 0.15 272);
+  --success: oklch(0.42 0 0);
+  --success-soft: oklch(0.955 0 0);
+  --warning: oklch(0.51 0.15 272);
+  --warning-soft: oklch(0.96 0.02 272);
+  --lime: oklch(0.21 0 0);
+  --track: oklch(0.93 0 0);
+  --shadow-card: none;
+  font-size: 14px;
+  letter-spacing: -0.006em;
+  color: var(--foreground);
+}
+
 .chat-theme {
   --primary: oklch(0.17 0.03 275);
   --primary-foreground: oklch(0.98 0.005 275);

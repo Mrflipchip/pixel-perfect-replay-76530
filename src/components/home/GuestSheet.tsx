@@ -2,18 +2,15 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowUp, Globe, Handshake, LayoutList, Linkedin, MessageSquareText, Search, Star, Table2, X } from "lucide-react";
 import { GUEST_ASK_SUGGESTIONS, GUEST_CHIPS, PEOPLE_VIEWS, SPONSOR_ASK_SUGGESTIONS, SPONSOR_CHIPS, SPONSOR_STAGE_LABEL, askGuests, chipCount, chipMatch, detailLine, gbp, inView, sponsorChipMatch, sponsorSummary, type Guest, type GuestChip, type PeopleView, type SponsorChip, type SponsorStage } from "@/lib/event-home";
-import { PeopleTable } from "@/components/home/PeopleTable";
+import { PeopleTable, StatusDot } from "@/components/home/PeopleTable";
 import { cn } from "@/lib/utils";
 
 type Notify = (t: string, undo?: () => void) => void;
 
 export const STATUS_LABEL = { going: "Going", invited: "Not replied", checked: "Checked in", contact: "Not invited" } as const;
-const HUES = [258, 295, 165, 75, 25, 200];
-
-export function Initials({ name, i, size = "md" }: { name: string; i: number; size?: "md" | "lg" }) {
-  const h = HUES[i % HUES.length];
+export function Initials({ name, size = "md" }: { name: string; i?: number; size?: "sm" | "md" | "lg" }) {
   return (
-    <span style={{ backgroundColor: `oklch(0.9 0.06 ${h})`, color: `oklch(0.35 0.12 ${h})` }} className={cn("flex shrink-0 items-center justify-center rounded-full font-semibold", size === "lg" ? "size-14 text-lg" : "size-9 text-xs")}>
+    <span className={cn("flex shrink-0 items-center justify-center rounded-full border bg-muted font-medium text-muted-foreground", size === "lg" ? "size-11 text-sm" : size === "sm" ? "size-6 text-[10px]" : "size-8 text-[11px]")}>
       {name.split(" ").map((p) => p[0]).join("")}
     </span>
   );
@@ -71,8 +68,8 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <button aria-label="Close people" onClick={onClose} className="absolute inset-0 bg-[oklch(0.2_0.03_275/0.35)] backdrop-blur-[2px]" />
-          <motion.div role="dialog" aria-label="People" layout initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 36 }} className={cn("relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-card shadow-2xl sm:rounded-3xl", layout === "table" && !person ? "max-w-4xl" : "max-w-lg")}>
+          <button aria-label="Close people" onClick={onClose} className="absolute inset-0 bg-black/20" />
+          <motion.div role="dialog" aria-label="People" layout initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 36 }} className={cn("relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-card shadow-2xl sm:rounded-lg", layout === "table" && !person ? "max-w-4xl" : "max-w-lg")}>
             <AnimatePresence mode="wait" initial={false}>
               {person ? (
                 <motion.div key="person" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} className="overflow-y-auto bg-background p-5">
@@ -80,38 +77,38 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                   <div className="flex items-center gap-3">
                     <Initials name={person.name} i={people.indexOf(person)} size="lg" />
                     <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 text-lg font-semibold">{person.name}{person.vip && <Star className="size-4 fill-[var(--warning)] text-[var(--warning)]" />}</p>
+                      <p className="flex items-center gap-1.5 text-base font-medium">{person.name}{person.vip && <Star className="size-3.5 fill-muted-foreground/60 text-muted-foreground/60" />}</p>
                       <p className="text-sm text-muted-foreground">{detailLine(person)}</p>
                     </div>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
-                    <span className="rounded-full bg-muted px-2.5 py-1 font-medium">{person.sponsor ? "Sponsor contact" : STATUS_LABEL[person.status]}</span>
-                    <span className="rounded-full bg-muted px-2.5 py-1 font-medium">{person.industry}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 font-medium">
+                    <span className="rounded border px-2 py-0.5 text-muted-foreground">{person.sponsor ? "Sponsor contact" : STATUS_LABEL[person.status]}</span>
+                    <span className="rounded border px-2 py-0.5 text-muted-foreground">{person.industry}</span>
+                    <span className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-muted-foreground">
                       {person.enriched ? <><Linkedin className="size-3" />Details filled in</> : <><Globe className="size-3" />Details missing</>}
                     </span>
                   </div>
                   {person.sponsor && (
-                    <div className="mt-4 flex items-center gap-3 rounded-2xl border p-3.5">
-                      <Handshake className="size-5 shrink-0 text-primary" />
+                    <div className="mt-4 flex items-center gap-3 rounded-lg border p-3.5">
+                      <Handshake className="size-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-medium">{person.sponsor.tier} sponsor, {gbp(person.sponsor.amount)}</span>
                         <span className="block text-sm text-muted-foreground">{SPONSOR_STAGE_LABEL[person.sponsor.stage]}</span>
                       </span>
                       {NEXT_STAGE[person.sponsor.stage] && (
-                        <button onClick={() => moveStage(person)} className="rounded-xl bg-muted px-3 py-1.5 text-sm font-medium hover:bg-accent">
+                        <button onClick={() => moveStage(person)} className="rounded-md border px-2.5 py-1 text-[13px] font-medium hover:bg-muted">
                           Mark {SPONSOR_STAGE_LABEL[NEXT_STAGE[person.sponsor.stage] as SponsorStage].toLowerCase()}
                         </button>
                       )}
                     </div>
                   )}
-                  <div className="mt-4 rounded-2xl bg-muted p-3.5">
-                    <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">{person.sponsor ? "What they want from it" : "Wants to meet"}</p>
+                  <div className="mt-4 rounded-lg bg-muted p-3.5">
+                    <p className="text-xs text-muted-foreground">{person.sponsor ? "What they want from it" : "Wants to meet"}</p>
                     <p className="mt-1 text-sm">{person.wants}</p>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-2">
-                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"><MessageSquareText className="size-4" />Message</button>
-                    <button onClick={() => toggleVip(person)} className="flex items-center justify-center gap-2 rounded-xl border py-2.5 text-sm font-medium hover:bg-muted"><Star className="size-4" />{person.vip ? "Remove VIP" : "Tag VIP"}</button>
+                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex items-center justify-center gap-2 rounded-md bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"><MessageSquareText className="size-4" />Message</button>
+                    <button onClick={() => toggleVip(person)} className="flex items-center justify-center gap-2 rounded-md border py-2.5 text-sm font-medium hover:bg-muted"><Star className="size-4" />{person.vip ? "Remove VIP" : "Tag VIP"}</button>
                   </div>
                 </motion.div>
               ) : (
@@ -119,33 +116,33 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                   <div className="border-b bg-background p-4 pb-3">
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h2 className="text-lg font-semibold tracking-tight">People</h2>
+                        <h2 className="text-sm font-semibold">People</h2>
                         <p className="text-sm text-muted-foreground">{summary}, sample list</p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className="hidden rounded-xl bg-muted p-0.5 sm:flex" role="group" aria-label="Layout">
-                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("flex size-8 items-center justify-center rounded-lg", layout === "table" ? "bg-background shadow-sm" : "text-muted-foreground")}><Table2 className="size-4" /></button>
-                          <button onClick={() => setLayout("list")} aria-pressed={layout === "list"} aria-label="List" className={cn("flex size-8 items-center justify-center rounded-lg", layout === "list" ? "bg-background shadow-sm" : "text-muted-foreground")}><LayoutList className="size-4" /></button>
+                        <div className="hidden rounded-md border p-0.5 sm:flex" role="group" aria-label="Layout">
+                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("flex size-7 items-center justify-center rounded", layout === "table" ? "bg-muted" : "text-muted-foreground")}><Table2 className="size-4" /></button>
+                          <button onClick={() => setLayout("list")} aria-pressed={layout === "list"} aria-label="List" className={cn("flex size-7 items-center justify-center rounded", layout === "list" ? "bg-muted" : "text-muted-foreground")}><LayoutList className="size-4" /></button>
                         </div>
-                        <button onClick={onClose} aria-label="Close" className="flex size-9 items-center justify-center rounded-full hover:bg-muted"><X className="size-4" /></button>
+                        <button onClick={onClose} aria-label="Close" className="flex size-8 items-center justify-center rounded-md hover:bg-muted"><X className="size-4" /></button>
                       </div>
                     </div>
-                    <div className="mb-3 flex gap-1 rounded-2xl bg-muted p-1" role="tablist" aria-label="Who to show">
+                    <div className="mb-3 flex gap-1 rounded-md border p-0.5" role="tablist" aria-label="Who to show">
                       {PEOPLE_VIEWS.map((v) => (
-                        <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => switchView(v.id)} className={cn("relative flex-1 rounded-xl py-1.5 text-sm font-medium transition-colors", view === v.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                          {view === v.id && <motion.span layoutId="people-view" className="absolute inset-0 rounded-xl bg-background shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                        <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => switchView(v.id)} className={cn("relative flex-1 rounded py-1 text-[13px] font-medium transition-colors", view === v.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                          {view === v.id && <motion.span layoutId="people-view" className="absolute inset-0 rounded bg-muted" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                           <span className="relative">{v.label} <span className="opacity-60">{people.filter((p) => inView(p, v.id)).length}</span></span>
                         </button>
                       ))}
                     </div>
-                    <form onSubmit={submit} className="flex items-center gap-2 rounded-2xl border bg-card p-1.5 pl-3.5 focus-within:ring-2 focus-within:ring-primary/25">
+                    <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-card p-1.5 pl-3.5 focus-within:border-foreground/30">
                       <Search className="size-4 shrink-0 text-muted-foreground" />
-                      <input value={text} onChange={(e) => { setText(e.target.value); if (!e.target.value) setQuestion(""); }} placeholder={view === "sponsors" ? "Ask about your sponsors" : "Ask about your people"} aria-label="Ask about your people" className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] outline-none placeholder:text-muted-foreground" />
-                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                      <input value={text} onChange={(e) => { setText(e.target.value); if (!e.target.value) setQuestion(""); }} placeholder={view === "sponsors" ? "Ask about your sponsors" : "Ask about your people"} aria-label="Ask about your people" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
+                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground disabled:opacity-30"><ArrowUp className="size-4" /></button>
                     </form>
                     {!question && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
-                        {ASK[view].map((s) => <button key={s} onClick={() => ask(s)} className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground">{s}</button>)}
+                        {ASK[view].map((s) => <button key={s} onClick={() => ask(s)} className="rounded-md border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{s}</button>)}
                       </div>
                     )}
                     {view !== "everyone" && (
@@ -159,7 +156,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                   {question && (
                     <p className="flex items-center justify-between bg-background px-4 pt-3 text-sm text-muted-foreground">
                       <span>{answer.guests.length} {answer.guests.length === 1 ? "person" : "people"}, {answer.label}</span>
-                      <button onClick={() => { setQuestion(""); setText(""); }} className="font-medium text-primary">Clear</button>
+                      <button onClick={() => { setQuestion(""); setText(""); }} className="font-medium text-foreground hover:underline">Clear</button>
                     </p>
                   )}
                   {layout === "table" ? (
@@ -170,16 +167,16 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                   <ul className={cn("min-h-0 flex-1 overflow-y-auto bg-background p-2", layout === "table" && "sm:hidden")}>
                     {shown.map((g) => (
                       <motion.li key={g.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                        <button onClick={() => setFocus(g.id)} className="flex w-full items-center gap-3 rounded-2xl px-2.5 py-2.5 text-left hover:bg-muted">
+                        <button onClick={() => setFocus(g.id)} className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left hover:bg-muted">
                           <Initials name={g.name} i={people.indexOf(g)} />
                           <span className="min-w-0 flex-1">
-                            <span className="flex items-center gap-1 truncate font-medium">{g.name}{g.vip && <Star className="size-3.5 shrink-0 fill-[var(--warning)] text-[var(--warning)]" />}</span>
-                            <span className="block truncate text-sm text-muted-foreground">{g.role ? `${g.role}, ${g.company}` : g.company}</span>
+                            <span className="flex items-center gap-1 truncate font-medium">{g.name}{g.vip && <Star className="size-3 shrink-0 fill-muted-foreground/60 text-muted-foreground/60" />}</span>
+                            <span className="block truncate text-[13px] text-muted-foreground">{g.role ? `${g.role}, ${g.company}` : g.company}</span>
                           </span>
                           {g.sponsor ? (
-                            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", g.sponsor.stage === "confirmed" ? "bg-[var(--success-soft)] text-[var(--success)]" : g.sponsor.stage === "talking" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-muted text-muted-foreground")}>{SPONSOR_STAGE_LABEL[g.sponsor.stage]}</span>
+                            <StatusDot tone={g.sponsor.stage === "confirmed" ? "good" : g.sponsor.stage === "talking" ? "warn" : "quiet"}>{SPONSOR_STAGE_LABEL[g.sponsor.stage]}</StatusDot>
                           ) : (
-                            <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", g.status === "invited" ? "bg-[var(--warning-soft)] text-[var(--warning)]" : "bg-[var(--success-soft)] text-[var(--success)]")}>{STATUS_LABEL[g.status]}</span>
+                            <StatusDot tone={g.status === "invited" ? "warn" : "good"}>{STATUS_LABEL[g.status]}</StatusDot>
                           )}
                         </button>
                       </motion.li>
@@ -198,7 +195,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
 
 function Chip({ on, onClick, label, n }: { on: boolean; onClick: () => void; label: string; n: number }) {
   return (
-    <button onClick={onClick} className={cn("shrink-0 rounded-full px-3 py-1.5 text-sm font-medium transition-colors", on ? "bg-foreground text-background" : "bg-muted text-muted-foreground hover:text-foreground")}>
+    <button onClick={onClick} className={cn("shrink-0 rounded-md border px-2.5 py-1 text-[13px] font-medium transition-colors", on ? "border-foreground/25 bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}>
       {label} <span className="opacity-60">{n}</span>
     </button>
   );
