@@ -1,4 +1,4 @@
-ALTER TABLE public.events ADD COLUMN volunteer_code text NOT NULL DEFAULT encode(gen_random_bytes(8), 'hex') UNIQUE;
+ALTER TABLE public.events ADD COLUMN volunteer_code text NOT NULL DEFAULT encode(extensions.gen_random_bytes(8), 'hex') UNIQUE;
 ALTER TABLE public.events ADD COLUMN volunteer_signup_open boolean NOT NULL DEFAULT false;
 ALTER TABLE public.events ADD COLUMN volunteer_contact text CHECK (char_length(volunteer_contact) <= 200);
 ALTER TABLE public.events ADD COLUMN volunteer_meeting_point text CHECK (char_length(volunteer_meeting_point) <= 200);
@@ -33,7 +33,7 @@ CREATE TABLE public.volunteers (
  preferred_role_id uuid REFERENCES public.volunteer_roles(id) ON DELETE SET NULL,
  shift_id uuid REFERENCES public.volunteer_shifts(id) ON DELETE SET NULL,
  availability text CHECK (char_length(availability) <= 300),
- token text NOT NULL UNIQUE DEFAULT encode(gen_random_bytes(16), 'hex'),
+ token text NOT NULL UNIQUE DEFAULT encode(extensions.gen_random_bytes(16), 'hex'),
  pool_opt_in boolean NOT NULL DEFAULT false,
  responded_at timestamptz, checked_in_at timestamptz,
  UNIQUE (event_id, email)
