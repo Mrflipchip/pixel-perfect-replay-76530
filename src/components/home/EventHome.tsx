@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp, Check, CheckCircle2, Clock, DoorOpen, Mail, MapPin, MessageSquareText, PartyPopper, Repeat, ScanLine, Users } from "lucide-react";
+import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, MessageSquareText, PartyPopper, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { PHASES, TALK_SUGGESTIONS, countdown, eventStart, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, waitingCount, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, waitingCount, type EventHue, type Guest, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
+import { GuestSheet } from "@/components/home/GuestSheet";
+import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +27,11 @@ export function EventHome({ event }: { event: Event }) {
     return () => clearInterval(t);
   }, [event]);
   const toast = useToast();
+  const [hue, setHue] = useState<EventHue>("indigo");
+  const [guests, setGuests] = useState<Guest[]>(SAMPLE_GUESTS);
+  const [sheet, setSheet] = useState(false);
+  const [picked, setPicked] = useState<string | null>(event.venue.selected);
+  const shared: Shared = { hue, setHue, picked, setPicked, openGuests: () => setSheet(true), onDone: toast.show };
 
   const day = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
@@ -41,35 +48,64 @@ export function EventHome({ event }: { event: Event }) {
 
         <AnimatePresence mode="wait">
           <motion.div key={phase} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }} className="space-y-6">
-            {phase === "before" && <Before event={event} now={now} day={day} onDone={toast.show} />}
+            {phase === "before" && <Before event={event} now={now} day={day} s={shared} />}
             {phase === "night" && <Night event={event} now={now} onDone={toast.show} />}
             {phase === "after" && <After event={event} onDone={toast.show} />}
           </motion.div>
         </AnimatePresence>
       </div>
+      <GuestSheet open={sheet} onClose={() => setSheet(false)} guests={guests} setGuests={setGuests} onDone={toast.show} />
       {toast.node}
     </div>
   );
 }
 
-function Hero({ event, now, day }: { event: Event; now: Date | null; day: string }) {
+type Notify = (t: string, undo?: () => void) => void;
+type Shared = { hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openGuests: () => void; onDone: Notify };
+
+function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
   const stage = stageFor(c?.days ?? 11);
+  const h = hueOf(s.hue);
+  const venue = venuesFor(event).find((v) => v.name === s.picked);
+  const [dd, mon] = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }).split(" ");
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[oklch(0.2_0.04_275)] p-5 text-white sm:p-7">
-      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[oklch(0.6_0.21_258)] opacity-40 blur-3xl" />
-      <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 size-56 rounded-full bg-[oklch(0.6_0.24_295)] opacity-30 blur-3xl" />
+    <section className="relative overflow-hidden rounded-3xl p-5 text-white transition-colors duration-500 sm:p-7" style={{ backgroundColor: `oklch(0.2 0.04 ${h})` }}>
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full opacity-40 blur-3xl transition-colors duration-500" style={{ backgroundColor: `oklch(0.6 0.21 ${h - 17})` }} />
+      <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 size-56 rounded-full opacity-30 blur-3xl transition-colors duration-500" style={{ backgroundColor: `oklch(0.6 0.24 ${h + 20})` }} />
       <div className="relative">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-white/70">
+          <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{venue ? `${venue.area}, ${venue.name}` : `${event.city}, venue to pick`}</span>
           <span>{day}, doors {event.programme[0]?.time ?? "18:00"}</span>
-          <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{event.venue.selected ?? `${event.city}, venue to pick`}</span>
           <span className="inline-flex items-center gap-1"><Users className="size-3.5" />{event.headcount ?? "?"} people</span>
         </div>
-        <div className="mt-5 flex gap-2.5 sm:gap-3" aria-label={c ? `${c.days} days ${c.hours} hours ${c.minutes} minutes to go` : "Counting down"}>
-          <Digit value={c?.days ?? 0} label="days" />
-          <Digit value={c?.hours ?? 0} label="hours" />
-          <Digit value={c?.minutes ?? 0} label="mins" />
-          <Digit value={c?.seconds ?? 0} label="secs" />
+        <div className="mt-5 flex items-stretch gap-4 sm:gap-5">
+          <motion.div layout className="relative hidden w-28 shrink-0 overflow-hidden rounded-2xl ring-1 ring-white/15 min-[420px]:block sm:w-36" style={{ background: `linear-gradient(160deg, oklch(0.72 0.17 ${h - 10}), oklch(0.42 0.2 ${h + 25}))` }} aria-label="Event banner">
+            <div aria-hidden className="absolute -right-6 top-6 size-20 rounded-full bg-white/25 blur-xl" />
+            <div aria-hidden className="absolute -left-4 bottom-4 size-16 rounded-full bg-[var(--lime)]/40 blur-xl" />
+            <div className="relative flex h-full flex-col justify-between p-3">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80">{event.city}</span>
+              <span>
+                <span className="block text-3xl font-semibold leading-none">{dd}</span>
+                <span className="block text-xs uppercase tracking-[0.14em] text-white/80">{mon}</span>
+                <span className="mt-2 block text-sm font-semibold leading-tight">{event.name}</span>
+              </span>
+            </div>
+          </motion.div>
+          <div className="min-w-0 flex-1">
+            <div className="flex gap-2 sm:gap-3" aria-label={c ? `${c.days} days ${c.hours} hours ${c.minutes} minutes to go` : "Counting down"}>
+              <Digit value={c?.days ?? 0} label="days" />
+              <Digit value={c?.hours ?? 0} label="hours" />
+              <Digit value={c?.minutes ?? 0} label="mins" />
+              <Digit value={c?.seconds ?? 0} label="secs" />
+            </div>
+            <div className="mt-4 flex items-center gap-2">
+              <span className="text-xs text-white/60">Event colour</span>
+              {EVENT_HUES.map((x) => (
+                <button key={x.id} onClick={() => s.setHue(x.id)} aria-label={x.label} aria-pressed={s.hue === x.id} className={cn("size-5 rounded-full ring-2 transition-transform", s.hue === x.id ? "scale-110 ring-white" : "ring-white/20 hover:scale-105")} style={{ backgroundColor: `oklch(0.62 0.19 ${x.hue})` }} />
+              ))}
+            </div>
+          </div>
         </div>
         <div className="mt-6">
           <div className="flex items-center justify-between text-sm">
@@ -77,12 +113,64 @@ function Hero({ event, now, day }: { event: Event; now: Date | null; day: string
             <span className="text-white/60">Next: {STAGES[stage.index + 1] ?? "Doors open"}</span>
           </div>
           <div className="mt-2 grid grid-cols-4 gap-1.5">
-            {STAGES.map((s, i) => (
-              <motion.div key={s} className={cn("h-1.5 rounded-full", i <= stage.index ? "bg-[var(--lime)]" : "bg-white/15")} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} style={{ originX: 0 }} transition={{ delay: 0.1 + i * 0.08, duration: 0.4 }} />
+            {STAGES.map((st, i) => (
+              <motion.div key={st} className={cn("h-1.5 rounded-full", i <= stage.index ? "bg-[var(--lime)]" : "bg-white/15")} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} style={{ originX: 0 }} transition={{ delay: 0.1 + i * 0.08, duration: 0.4 }} />
             ))}
           </div>
         </div>
       </div>
+    </section>
+  );
+}
+
+const PLATFORM_HUE = { Luma: 300, Eventbrite: 40, Partiful: 350 } as const;
+
+function Listings({ onDone }: { onDone: Notify }) {
+  const [list, setList] = useState<Listing[]>(SAMPLE_LISTINGS);
+  const [adding, setAdding] = useState(false);
+  const [link, setLink] = useState("");
+  const [err, setErr] = useState(false);
+  const add = (e: FormEvent) => {
+    e.preventDefault();
+    if (!isPartifulLink(link)) { setErr(true); return; }
+    const before = list;
+    setList((l) => l.map((x) => (x.platform === "Partiful" ? { ...x, status: "live", detail: "Link added" } : x)));
+    setAdding(false); setLink(""); setErr(false);
+    onDone("Partiful link added", () => setList(before));
+  };
+  return (
+    <section>
+      <div className="mb-3 flex items-baseline justify-between">
+        <h2 className="text-lg font-semibold tracking-tight">Where it's listed</h2>
+        <span className="text-sm text-muted-foreground">{listedCount(list)} of {list.length} live</span>
+      </div>
+      <div className="grid grid-cols-3 gap-2">
+        {list.map((l) => (
+          <div key={l.platform} className="rounded-2xl border bg-background p-3">
+            <span className="flex items-center gap-1.5 text-sm font-semibold"><span className="size-2.5 rounded-full" style={{ backgroundColor: `oklch(0.65 0.18 ${PLATFORM_HUE[l.platform]})` }} />{l.platform}</span>
+            {l.status === "live" ? (
+              <>
+                <span className="mt-2 flex items-center gap-1 text-xs font-medium text-[var(--success)]"><span className="size-1.5 rounded-full bg-[var(--success)]" />Live</span>
+                <span className="block truncate text-xs text-muted-foreground">{l.detail}</span>
+              </>
+            ) : (
+              <button onClick={() => setAdding((a) => !a)} className="mt-2 inline-flex items-center gap-1 rounded-lg bg-muted px-2 py-1 text-xs font-medium hover:bg-accent"><Plus className="size-3" />Add link</button>
+            )}
+          </div>
+        ))}
+      </div>
+      <AnimatePresence initial={false}>
+        {adding && (
+          <motion.form onSubmit={add} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+            <div className="mt-2 flex items-center gap-2 rounded-2xl border bg-background p-1.5 pl-3.5">
+              <Link2 className="size-4 shrink-0 text-muted-foreground" />
+              <input autoFocus value={link} onChange={(e) => { setLink(e.target.value); setErr(false); }} placeholder="Paste your Partiful event link" aria-label="Partiful event link" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
+              <button type="submit" disabled={!link.trim()} className="rounded-xl bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground disabled:opacity-30">Add</button>
+            </div>
+            {err && <p className="mt-1.5 text-xs text-[var(--warning)]">That doesn't look like a Partiful link. It should start with https://partiful.com</p>}
+          </motion.form>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
@@ -135,9 +223,9 @@ function TalkBar({ event, onDone }: { event: Event; onDone: (t: string, undo?: (
   );
 }
 
-const KIND_ICON = { approve: Mail, choose: MapPin, crew: Users, task: CheckCircle2 } as const;
+const KIND_ICON = { approve: Mail, pay: CreditCard, choose: MapPin, crew: Users, task: CheckCircle2 } as const;
 
-function UpNextList({ event, onDone }: { event: Event; onDone: (t: string, undo?: () => void) => void }) {
+function UpNextList({ event, onDone, onPick }: { event: Event; onDone: Notify; onPick: (n: string | null) => void }) {
   const [done, setDone] = useState<string[]>([]);
   const [open, setOpen] = useState<string | null>(null);
   const items = useMemo(() => upNext(event, done), [event, done]);
@@ -166,12 +254,18 @@ function UpNextList({ event, onDone }: { event: Event; onDone: (t: string, undo?
                     <Actions primary="Approve and send" onPrimary={() => finish(item, `${action.title} approved`)} onLater={() => finish(item, "Moved to later")} />
                   </>
                 )}
+                {item.kind === "pay" && action && (
+                  <>
+                    <p className="rounded-xl bg-muted px-3 py-2.5 text-sm leading-relaxed text-foreground/80">{action.body} You pay them from your own account, then mark it here.</p>
+                    <Actions primary="Mark as paid" onPrimary={() => finish(item, `${action.title} marked as paid`)} onLater={() => finish(item, "Moved to later")} />
+                  </>
+                )}
                 {item.kind === "choose" && (
                   <div className="grid gap-2 sm:grid-cols-2">
                     {event.venue.shortlist.slice(0, 2).map((v) => (
-                      <button key={v.name} onClick={() => finish(item, `${v.name} picked`)} className="rounded-xl border p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/40">
-                        <span className="block font-medium">{v.name}</span>
-                        <span className="block text-sm text-muted-foreground">{v.area}, fits {v.capacity}, £{v.price.toLocaleString("en-GB")}</span>
+                      <button key={v.name} onClick={() => { onPick(v.name); finish(item, `${v.name} picked`); }} className="rounded-xl border p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/40">
+                        <span className="flex items-center gap-1 font-medium"><MapPin className="size-3.5 text-primary" />{v.area}</span>
+                        <span className="block text-sm text-muted-foreground">{v.name}, fits {v.capacity}, £{v.price.toLocaleString("en-GB")}</span>
                       </button>
                     ))}
                   </div>
@@ -203,8 +297,9 @@ function Actions({ primary, onPrimary, onLater }: { primary: string; onPrimary: 
   );
 }
 
-function GuestPulse() {
+function GuestPulse({ event, onOpen }: { event: Event; onOpen: () => void }) {
   const going = pulseShare(PULSE.going, PULSE.capacity);
+  const goal = goalTargets(event, { attendees: PULSE.going, intros: 0, sponsors: 0 }).find((t) => t.label.includes("attend"));
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between">
@@ -212,13 +307,81 @@ function GuestPulse() {
         <span className="text-sm text-muted-foreground">+{PULSE.newThisWeek} this week</span>
       </div>
       <div className="grid gap-2.5 sm:grid-cols-3">
-        <Tile label="Going" sub={`of ${PULSE.capacity} spots`}><AnimatedNumber value={PULSE.going} /><Bar value={going} className="mt-3" /></Tile>
+        <Tile label="Going" sub={goal ? `goal ${goal.target}, ${PULSE.capacity} spots` : `of ${PULSE.capacity} spots`}><AnimatedNumber value={PULSE.going} /><Bar value={goal ? goal.share : going} className="mt-3" /></Tile>
         <Tile label="Replied" sub={`${PULSE.replied} of ${PULSE.invited} invited`}><AnimatedNumber value={pulseShare(PULSE.replied, PULSE.invited)} />%</Tile>
         <Tile label="Profiles filled" sub="ready to meet people"><AnimatedNumber value={PULSE.profiles} /></Tile>
       </div>
-      <div className="mt-3 flex items-center gap-3 rounded-2xl border bg-background px-4 py-3">
+      <button onClick={onOpen} className="mt-3 flex w-full items-center gap-3 rounded-2xl border bg-background px-4 py-3 text-left transition-colors hover:border-primary/30">
         <AvatarGroup names={RECENT} extra={PULSE.newThisWeek - RECENT.length} />
-        <span className="text-sm text-muted-foreground">joined since Monday</span>
+        <span className="flex-1 text-sm text-muted-foreground">joined since Monday</span>
+        <span className="text-sm font-medium text-primary">See all guests</span>
+      </button>
+    </section>
+  );
+}
+
+function Targets({ event }: { event: Event }) {
+  const ts = goalTargets(event, { attendees: PULSE.going, intros: 0, sponsors: 1 });
+  if (!ts.length) return null;
+  return (
+    <div className="rounded-2xl border bg-background p-4">
+      <p className="mb-3 flex items-center gap-1.5 text-sm font-medium"><TargetIcon className="size-4 text-primary" />Your goals</p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {ts.map((t) => (
+          <div key={t.label}>
+            <p className="text-sm"><span className="font-semibold tabular-nums">{t.current}</span><span className="text-muted-foreground"> of {t.target} {t.label}</span></p>
+            <Bar value={t.share} className="mt-1.5" />
+            {t.label.includes("intro") && <p className="mt-1 text-xs text-muted-foreground">Counts up on the night</p>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MoneyCard({ event, onDone }: { event: Event; onDone: Notify }) {
+  const [open, setOpen] = useState(false);
+  const m = moneySummary(event, PULSE.going, SAMPLE_OWED);
+  return (
+    <section>
+      <h2 className="mb-3 text-lg font-semibold tracking-tight">Money</h2>
+      <div className="overflow-hidden rounded-2xl border bg-background shadow-[var(--shadow-card)]">
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 p-4 text-left">
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm text-muted-foreground">On track for</span>
+            <span className={cn("block text-3xl font-semibold tracking-tight", m.profit >= 0 ? "text-[var(--success)]" : "text-[var(--warning)]")}>{m.profit >= 0 ? "+" : ""}{gbp(m.profit)}</span>
+            <span className="block text-sm text-muted-foreground">{gbp(m.owedTotal)} still owed to you, {gbp(m.ifPaid)} if it all comes in</span>
+          </span>
+          <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-muted-foreground"><ChevronDown className="size-4" /></motion.span>
+        </button>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="space-y-4 border-t px-4 pb-4 pt-3">
+                <div>
+                  <p className="mb-2 text-xs uppercase tracking-[0.12em] text-muted-foreground">Who owes you</p>
+                  <ul className="space-y-2">
+                    {m.owed.map((o) => (
+                      <li key={o.who} className="flex items-center gap-3 text-sm">
+                        <span className="min-w-0 flex-1"><span className="block font-medium">{o.who}</span><span className="block text-muted-foreground">{o.what}</span></span>
+                        <span className="font-medium tabular-nums">{gbp(o.amount)}</span>
+                        <button onClick={() => onDone(`Nudge to ${o.who} drafted for you to check`)} className="rounded-lg bg-muted px-2.5 py-1 text-xs font-medium hover:bg-accent">Nudge</button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="mb-2 text-xs uppercase tracking-[0.12em] text-muted-foreground">In and out</p>
+                  <ul className="space-y-1.5 text-sm">
+                    <li className="flex justify-between"><span>Tickets, {PULSE.going} at {gbp(event.money.ticketPrice ?? 0)}</span><span className="tabular-nums text-[var(--success)]">+{gbp(m.tickets)}</span></li>
+                    {event.money.costs.map((c) => <li key={c.label} className="flex justify-between text-muted-foreground"><span>{c.label}</span><span className="tabular-nums">-{gbp(c.amount)}</span></li>)}
+                  </ul>
+                </div>
+                <p className="text-xs text-muted-foreground">Ripple keeps track. Money moves through your own bank and ticketing apps.</p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );
@@ -249,13 +412,17 @@ function InHand() {
   );
 }
 
-function Before({ event, now, day, onDone }: { event: Event; now: Date | null; day: string; onDone: (t: string, undo?: () => void) => void }) {
+function Before({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   return (
     <>
-      <Hero event={event} now={now} day={day} />
-      <TalkBar event={event} onDone={onDone} />
-      <UpNextList event={event} onDone={onDone} />
-      <GuestPulse />
+      <Hero event={event} now={now} day={day} s={s} />
+      <Listings onDone={s.onDone} />
+      <TalkBar event={event} onDone={s.onDone} />
+      <UpNextList event={event} onDone={s.onDone} onPick={s.setPicked} />
+      <GuestPulse event={event} onOpen={s.openGuests} />
+      <Targets event={event} />
+      <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} />
+      <MoneyCard event={event} onDone={s.onDone} />
       <InHand />
     </>
   );
@@ -315,8 +482,17 @@ function After({ event, onDone }: { event: Event; onDone: (t: string, undo?: () 
       <section className="rounded-3xl bg-[oklch(0.2_0.04_275)] p-6 text-white">
         <p className="text-sm text-white/60">How {event.name} went</p>
         <div className="mt-4 grid grid-cols-3 gap-3">
-          {[{ v: 74, s: "%", l: "turned up" }, { v: 46, s: "", l: "people met" }, { v: 31, s: "", l: "new contacts" }].map((m) => (
+          {[{ v: 74, s: "%", l: "turned up" }, { v: 46, s: "", l: "intros made" }, { v: 31, s: "", l: "new contacts" }].map((m) => (
             <div key={m.l}><p className="text-4xl font-semibold tracking-tight"><AnimatedNumber value={m.v} />{m.s}</p><p className="mt-1 text-sm text-white/60">{m.l}</p></div>
+          ))}
+        </div>
+        <div className="mt-5 space-y-2 border-t border-white/10 pt-4">
+          {goalTargets(event, { attendees: 135, intros: 46, sponsors: 1 }).map((t) => (
+            <div key={t.label} className="flex items-center gap-2 text-sm">
+              {t.met ? <CheckCircle2 className="size-4 text-[var(--lime)]" /> : <TargetIcon className="size-4 text-white/50" />}
+              <span>{t.current} of {t.target} {t.label}</span>
+              <span className="ml-auto text-white/60">{t.met ? "Goal met" : `${t.share}%`}</span>
+            </div>
           ))}
         </div>
       </section>
