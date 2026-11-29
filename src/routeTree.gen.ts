@@ -14,7 +14,6 @@ import { Route as CheckinRouteImport } from './routes/checkin'
 import { Route as CrewRouteImport } from './routes/crew'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as EmailsRouteImport } from './routes/emails'
-import { Route as HomePreviewRouteImport } from './routes/home-preview'
 import { Route as JoinRouteImport } from './routes/join'
 import { Route as JoinCrewRouteImport } from './routes/join-crew'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -52,11 +51,6 @@ const DashboardRoute = DashboardRouteImport.update({
 const EmailsRoute = EmailsRouteImport.update({
   id: '/emails',
   path: '/emails',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HomePreviewRoute = HomePreviewRouteImport.update({
-  id: '/home-preview',
-  path: '/home-preview',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinRoute = JoinRouteImport.update({
@@ -136,7 +130,6 @@ export interface FileRoutesByFullPath {
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
-  '/home-preview': typeof HomePreviewRoute
   '/join': typeof JoinRoute
   '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
@@ -157,7 +150,6 @@ export interface FileRoutesByTo {
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
-  '/home-preview': typeof HomePreviewRoute
   '/join': typeof JoinRoute
   '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
@@ -179,7 +171,6 @@ export interface FileRoutesById {
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
   '/emails': typeof EmailsRoute
-  '/home-preview': typeof HomePreviewRoute
   '/join': typeof JoinRoute
   '/join-crew': typeof JoinCrewRoute
   '/onboarding': typeof OnboardingRoute
@@ -202,7 +193,6 @@ export interface FileRouteTypes {
     | '/crew'
     | '/dashboard'
     | '/emails'
-    | '/home-preview'
     | '/join'
     | '/join-crew'
     | '/onboarding'
@@ -223,7 +213,6 @@ export interface FileRouteTypes {
     | '/crew'
     | '/dashboard'
     | '/emails'
-    | '/home-preview'
     | '/join'
     | '/join-crew'
     | '/onboarding'
@@ -244,7 +233,6 @@ export interface FileRouteTypes {
     | '/crew'
     | '/dashboard'
     | '/emails'
-    | '/home-preview'
     | '/join'
     | '/join-crew'
     | '/onboarding'
@@ -266,7 +254,6 @@ export interface RootRouteChildren {
   CrewRoute: typeof CrewRoute
   DashboardRoute: typeof DashboardRoute
   EmailsRoute: typeof EmailsRoute
-  HomePreviewRoute: typeof HomePreviewRoute
   JoinRoute: typeof JoinRoute
   JoinCrewRoute: typeof JoinCrewRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -317,13 +304,6 @@ declare module '@tanstack/react-router' {
       path: '/emails'
       fullPath: '/emails'
       preLoaderRoute: typeof EmailsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/home-preview': {
-      id: '/home-preview'
-      path: '/home-preview'
-      fullPath: '/home-preview'
-      preLoaderRoute: typeof HomePreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join': {
@@ -426,7 +406,6 @@ const rootRouteChildren: RootRouteChildren = {
   CrewRoute: CrewRoute,
   DashboardRoute: DashboardRoute,
   EmailsRoute: EmailsRoute,
-  HomePreviewRoute: HomePreviewRoute,
   JoinRoute: JoinRoute,
   JoinCrewRoute: JoinCrewRoute,
   OnboardingRoute: OnboardingRoute,
