@@ -77,7 +77,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
         <button
           onClick={() => (empty.length ? run(empty) : onDone("Everyone's details are filled in"))}
           disabled={running > 0}
-          className="flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+          className="flex h-7 items-center gap-1.5 rounded-full bg-primary px-2.5 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
           {running ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3 fill-current" />}
           {running ? `Filling ${running}` : empty.length ? `Fill column (${empty.length})` : "All filled"}
@@ -164,7 +164,7 @@ function DetailCell({ p, c, onRun }: { p: Guest; c: Cell; onRun: () => void }) {
             <span className="text-shimmer truncate">{c.label}</span>
           </motion.span>
         ) : c.state === "failed" ? (
-          <motion.span key="fail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-1.5 text-primary">
+          <motion.span key="fail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex items-center gap-1.5 text-accent">
             <AlertCircle className="size-3.5 shrink-0" /><span className="truncate">Failed: {c.reason.toLowerCase()}</span>
           </motion.span>
         ) : c.state === "done" ? (
@@ -198,7 +198,7 @@ function Pill({ tone, children }: { tone: "good" | "warn" | "quiet"; children: R
 export function StatusDot({ tone, children }: { tone: "good" | "warn" | "quiet"; children: React.ReactNode }) {
   return (
     <span className="inline-flex w-fit shrink-0 items-center gap-1.5 text-[13px]">
-      <span className={cn("size-1.5 shrink-0 rounded-full", tone === "warn" ? "bg-primary" : tone === "good" ? "bg-foreground/40" : "border border-muted-foreground/60")} />
+      <span className={cn("size-1.5 shrink-0 rounded-full", tone === "warn" ? "bg-accent" : tone === "good" ? "bg-foreground/40" : "border border-muted-foreground/60")} />
       <span className={tone === "quiet" ? "text-muted-foreground" : ""}>{children}</span>
     </span>
   );

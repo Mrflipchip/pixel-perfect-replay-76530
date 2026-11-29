@@ -97,7 +97,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                         <span className="block text-sm text-muted-foreground">{SPONSOR_STAGE_LABEL[person.sponsor.stage]}</span>
                       </span>
                       {NEXT_STAGE[person.sponsor.stage] && (
-                        <button onClick={() => moveStage(person)} className="rounded-md border px-2.5 py-1 text-[13px] font-medium hover:bg-muted">
+                        <button onClick={() => moveStage(person)} className="rounded-full border px-3 py-1 text-[13px] font-medium hover:bg-muted">
                           Mark {SPONSOR_STAGE_LABEL[NEXT_STAGE[person.sponsor.stage] as SponsorStage].toLowerCase()}
                         </button>
                       )}
@@ -108,8 +108,8 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <p className="mt-1 text-sm">{person.wants}</p>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-2">
-                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex h-9 items-center justify-center gap-2 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"><MessageSquareText className="size-4" />Message</button>
-                    <button onClick={() => toggleVip(person)} className="flex h-9 items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted"><Star className="size-4" />{person.vip ? "Remove VIP" : "Tag VIP"}</button>
+                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex h-9 items-center justify-center gap-2 rounded-full bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"><MessageSquareText className="size-4" />Message</button>
+                    <button onClick={() => toggleVip(person)} className="flex h-10 items-center justify-center gap-2 rounded-full border text-[13px] font-medium hover:bg-muted"><Star className="size-4" />{person.vip ? "Remove VIP" : "Tag VIP"}</button>
                   </div>
                 </motion.div>
               ) : (
@@ -121,17 +121,17 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                         <p className="text-sm text-muted-foreground">{summary}, sample list</p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className="hidden rounded-md border p-0.5 sm:flex" role="group" aria-label="Layout">
-                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("flex size-7 items-center justify-center rounded-[3px]", layout === "table" ? "bg-muted" : "text-muted-foreground")}><Table2 className="size-4" /></button>
-                          <button onClick={() => setLayout("list")} aria-pressed={layout === "list"} aria-label="List" className={cn("flex size-7 items-center justify-center rounded-[3px]", layout === "list" ? "bg-muted" : "text-muted-foreground")}><LayoutList className="size-4" /></button>
+                        <div className="hidden rounded-full border p-0.5 sm:flex" role="group" aria-label="Layout">
+                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("flex size-7 items-center justify-center rounded-full", layout === "table" ? "bg-muted" : "text-muted-foreground")}><Table2 className="size-4" /></button>
+                          <button onClick={() => setLayout("list")} aria-pressed={layout === "list"} aria-label="List" className={cn("flex size-7 items-center justify-center rounded-full", layout === "list" ? "bg-muted" : "text-muted-foreground")}><LayoutList className="size-4" /></button>
                         </div>
                         <button onClick={onClose} aria-label="Close" className="flex size-8 items-center justify-center rounded-md hover:bg-muted"><X className="size-4" /></button>
                       </div>
                     </div>
-                    <div className="mb-3 flex gap-1 rounded-md border p-0.5" role="tablist" aria-label="Who to show">
+                    <div className="mb-3 flex gap-1 rounded-full border p-0.5" role="tablist" aria-label="Who to show">
                       {PEOPLE_VIEWS.map((v) => (
-                        <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => switchView(v.id)} className={cn("relative flex-1 rounded-[3px] py-1 text-[13px] font-medium transition-colors", view === v.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                          {view === v.id && <motion.span layoutId="people-view" className="absolute inset-0 rounded-[3px] bg-muted" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                        <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => switchView(v.id)} className={cn("relative flex-1 rounded-full py-1 text-[13px] font-medium transition-colors", view === v.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                          {view === v.id && <motion.span layoutId="people-view" className="absolute inset-0 rounded-full bg-muted" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                           <span className="relative">{v.label} <span className="opacity-60">{people.filter((p) => inView(p, v.id)).length}</span></span>
                         </button>
                       ))}
@@ -139,11 +139,11 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-background p-1 pl-3 focus-within:border-foreground/30">
                       <Search className="size-4 shrink-0 text-muted-foreground" />
                       <input value={text} onChange={(e) => { setText(e.target.value); if (!e.target.value) setQuestion(""); }} placeholder={view === "sponsors" ? "Ask about your sponsors" : "Ask about your people"} aria-label="Ask about your people" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
-                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-[3px] bg-primary text-primary-foreground disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-30"><ArrowUp className="size-4" /></button>
                     </form>
                     {!question && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
-                        {ASK[view].map((s) => <button key={s} onClick={() => ask(s)} className="rounded-md border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{s}</button>)}
+                        {ASK[view].map((s) => <button key={s} onClick={() => ask(s)} className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground">{s}</button>)}
                       </div>
                     )}
                     {view !== "everyone" && (

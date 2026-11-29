@@ -124,23 +124,25 @@
   --shadow-card: 0 1px 2px oklch(0.2 0.03 265 / 0.04), 0 2px 8px -4px oklch(0.2 0.03 265 / 0.06);
 }
 
-/* Quiet look for the event home preview only: greys, one accent, hairlines. Scoped so the organiser dashboard is untouched. */
+/* Event home preview only, so the organiser dashboard is untouched.
+ * Colours stay the quiet greys and one accent. Shape, type, space and motion follow the Evelogy design system:
+ * Inter for the interface, Fraunces for event names, Plex Mono for times; 12px cards with a hairline and no shadow; pill buttons. */
 .quiet {
-  --radius: 0.5rem;
+  --radius: 0.75rem;
   --background: oklch(1 0 0);
   --card: oklch(0.985 0 0);
   --card-foreground: oklch(0.21 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0 0);
   --foreground: oklch(0.21 0 0);
-  --primary: oklch(0.51 0.15 272);
+  --primary: oklch(0.21 0 0);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.965 0 0);
   --secondary-foreground: oklch(0.21 0 0);
   --muted: oklch(0.966 0 0);
-  --muted-foreground: oklch(0.54 0 0);
-  --accent: oklch(0.955 0 0);
-  --accent-foreground: oklch(0.21 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.51 0.15 272);
+  --accent-foreground: oklch(0.99 0 0);
   --border: oklch(0.915 0 0);
   --input: oklch(0.915 0 0);
   --ring: oklch(0.51 0.15 272);
@@ -151,15 +153,41 @@
   --lime: oklch(0.21 0 0);
   --track: oklch(0.93 0 0);
   --shadow-card: none;
-  /* Elevation as a layered ring rather than a border (better-ui surfaces). */
-  --shadow-border: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0 oklch(0 0 0 / 0.04);
-  --shadow-border-hover: 0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.06);
+  /* Cards: one hairline, no drop shadow. */
+  --shadow-border: 0 0 0 1px var(--border);
+  --shadow-border-hover: 0 0 0 1px oklch(0 0 0 / 0.16);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  font-size: 14px;
-  letter-spacing: -0.006em;
+  font-family: "Inter", system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss03";
+  font-size: 16px;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
   color: var(--foreground);
   -webkit-tap-highlight-color: transparent;
 }
+/* On the night: same greys turned down, huge light buttons, no shadows. */
+.quiet.night {
+  --background: oklch(0.19 0 0);
+  --card: oklch(0.13 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.19 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --foreground: oklch(0.97 0 0);
+  --primary: oklch(0.97 0 0);
+  --primary-foreground: oklch(0.15 0 0);
+  --secondary: oklch(0.24 0 0);
+  --secondary-foreground: oklch(0.97 0 0);
+  --muted: oklch(0.24 0 0);
+  --muted-foreground: oklch(0.7 0 0);
+  --accent: oklch(0.72 0.12 272);
+  --border: oklch(0.29 0 0);
+  --input: oklch(0.29 0 0);
+  --ring: oklch(0.72 0.12 272);
+  --track: oklch(0.28 0 0);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.2);
+}
+.quiet .font-display { font-family: "Fraunces", Georgia, serif; font-weight: 500; letter-spacing: -0.01em; font-optical-sizing: auto; }
+.quiet .font-mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; letter-spacing: 0; }
 /* Icons: stroke follows the weight of the text beside them. */
 .quiet svg.lucide { stroke-width: 1.5px; }
 .quiet svg.lucide * { vector-effect: non-scaling-stroke; }
@@ -167,7 +195,7 @@
 /* Keyboard focus is always visible. */
 .quiet :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Buttons answer a press. Wide rows are left still, a small scale moves their edges too far. */
-.quiet button { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
+.quiet button { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 150ms; transition-timing-function: var(--ease-out); }
 .quiet button:not(:disabled):not(.w-full):active { transform: scale(0.97); }
 /* Small icon buttons get a 44px touch area on touch screens without changing how they look. */
 @media (pointer: coarse) {
