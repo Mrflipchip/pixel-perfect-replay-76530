@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Check, Linkedin, Globe, Pencil, Play, RotateCw, Star, Loader2 } from "lucide-react";
 import { SPONSOR_STAGE_LABEL, detailLine, fillPlan, gbp, type DetailSource, type Guest } from "@/lib/event-home";
 import { Initials, STATUS_LABEL } from "@/components/home/GuestSheet";
+import { EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
 
 type Notify = (t: string, undo?: () => void) => void;
@@ -67,7 +68,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
   const rows = limit ? people.slice(0, limit) : people;
 
   return (
-    <div className="overflow-hidden rounded-lg border bg-background text-[13px]">
+    <div className="surface overflow-hidden rounded-lg text-[13px]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
         <div className="flex items-baseline gap-2">
           <h3 className="font-medium">{title}</h3>
@@ -93,7 +94,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
               <th className="min-w-56 border-l px-3 py-1.5 font-normal">
                 <span className="flex items-center gap-1.5 text-foreground"><Linkedin className="size-3 text-muted-foreground" />Details</span>
                 {editing ? (
-                  <input autoFocus value={prompt} onChange={(e) => setPrompt(e.target.value)} onBlur={() => setEditing(false)} onKeyDown={(e) => e.key === "Enter" && setEditing(false)} aria-label="What to find" className="mt-0.5 w-full rounded-md border bg-background px-1.5 py-0.5 text-xs font-normal text-foreground outline-none" />
+                  <input autoFocus value={prompt} onChange={(e) => setPrompt(e.target.value)} onBlur={() => setEditing(false)} onKeyDown={(e) => e.key === "Enter" && setEditing(false)} aria-label="What to find" className="mt-0.5 w-full rounded-md border bg-background px-1.5 py-0.5 text-xs font-normal text-foreground outline-none focus:border-foreground/30" />
                 ) : (
                   <button onClick={() => setEditing(true)} className="group mt-0.5 flex items-center gap-1 text-xs font-normal hover:text-foreground">
                     Find: {prompt}<Pencil className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -167,9 +168,9 @@ function DetailCell({ p, c, onRun }: { p: Guest; c: Cell; onRun: () => void }) {
             <AlertCircle className="size-3.5 shrink-0" /><span className="truncate">Failed: {c.reason.toLowerCase()}</span>
           </motion.span>
         ) : c.state === "done" ? (
-          <motion.span key="done" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="min-w-0">
+          <motion.span key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18, ease: EASE_OUT }} className="min-w-0">
             <span className="flex items-center gap-1.5">
-              {c.fresh && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 18 }}><Check className="size-3.5 text-muted-foreground" /></motion.span>}
+              {c.fresh && <motion.span initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.18, ease: EASE_OUT }}><Check className="size-3.5 text-muted-foreground" /></motion.span>}
               <span className="truncate">{detailLine(p)}</span>
             </span>
             <span className="flex items-center gap-1 text-xs text-muted-foreground">

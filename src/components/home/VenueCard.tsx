@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { EASE_OUT } from "@/components/home/parts";
 import { Clock, Globe, Mail, MapPin, Navigation, Users } from "lucide-react";
 import { type VenueDetail, gbp } from "@/lib/event-home";
 import { cn } from "@/lib/utils";
@@ -27,10 +28,10 @@ export function VenueCard({ venues, picked, onPick, onDone }: { venues: VenueDet
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-lg border bg-background sm:grid sm:grid-cols-[1.05fr_1fr]">
+      <div className="surface overflow-hidden rounded-lg sm:grid sm:grid-cols-[1.05fr_1fr]">
         <SampleMap venues={venues} active={v.name} picked={picked} onSelect={setActive} />
         <AnimatePresence mode="wait">
-          <motion.div key={v.name} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -8 }} transition={{ duration: 0.2 }} className="min-w-0 p-4">
+          <motion.div key={v.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="min-w-0 p-4">
             <div className="-mx-4 -mt-4 mb-3 flex snap-x gap-1.5 overflow-x-auto px-4 pt-4">
               {v.photos.map((p) => (
                 <div key={p.label} className="relative h-20 w-28 shrink-0 snap-start overflow-hidden rounded-md border bg-muted">
@@ -108,7 +109,7 @@ function SampleMap({ venues, active, picked, onSelect }: { venues: VenueDetail[]
           <button key={v.name} onClick={() => onSelect(v.name)} aria-label={`${v.area}, ${v.name}`} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: `${v.x}%`, top: `${v.y}%` }}>
             {on && <motion.span layoutId="pin-label" className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs font-medium text-background">{v.area}</motion.span>}
             <motion.span animate={{ scale: on ? 1.15 : 1 }} className="relative block">
-              <MapPin className={cn("relative size-6", on ? "fill-primary text-white" : picked === v.name ? "fill-foreground text-white" : "fill-muted-foreground/70 text-white")} />
+              <MapPin className={cn("relative size-6", on ? "fill-primary text-background" : picked === v.name ? "fill-foreground text-background" : "fill-muted-foreground/70 text-background")} />
             </motion.span>
           </button>
         );

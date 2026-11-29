@@ -4,7 +4,7 @@ import { AlertCircle, Camera, Check, ChevronLeft, ChevronRight, CircleDot, DoorO
 import { type Event } from "@/lib/event";
 import { crewSummary, dueLabel, gbp, isoDay, monthGrids, shortDay, sponsorSummary, type Guest, type Milestone } from "@/lib/event-home";
 import { PeopleTable } from "@/components/home/PeopleTable";
-import { Bar } from "@/components/home/parts";
+import { Bar, EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
 
 type Notify = (t: string, undo?: () => void) => void;
@@ -14,7 +14,7 @@ type Notify = (t: string, undo?: () => void) => void;
 export function SponsorStrip({ people, onOpen }: { people: Guest[]; onOpen: () => void }) {
   const s = sponsorSummary(people);
   return (
-    <button onClick={onOpen} className="flex w-full items-center gap-3 rounded-lg border bg-background px-3.5 py-3 text-left transition-colors hover:bg-muted/50">
+    <button onClick={onOpen} className="surface surface-hover flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left">
       <span className="flex size-7 shrink-0 items-center justify-center rounded-md border text-muted-foreground"><Handshake className="size-3.5" /></span>
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{gbp(s.confirmedAmount)} from sponsors so far</span>
@@ -45,8 +45,8 @@ export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
         <h2 className="text-sm font-semibold">Crew</h2>
         <span className="text-[13px] text-muted-foreground">{c.filled} of {c.needed} shifts filled</span>
       </div>
-      <div className="rounded-lg border bg-background p-3.5">
-        <ul className="space-y-3">
+      <div className="surface rounded-lg p-3.5">
+        <ul className="flex flex-col gap-3">
           {event.volunteers.roles.map((r) => {
             const Icon = ROLE_ICON[r.role] ?? UsersRound;
             const full = r.filled >= r.needed;
@@ -118,7 +118,7 @@ export function TimelineCard({ event, items, now }: { event: Event; items: Miles
         <h2 className="text-sm font-semibold">Timeline</h2>
         <span className="text-[13px] text-muted-foreground">{items.filter((m) => m.status === "done").length} of {items.length} settled</span>
       </div>
-      <div className="grid gap-3 rounded-lg border bg-background p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-5">
+      <div className="grid gap-3 surface rounded-lg p-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:gap-5">
         {month && (
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -157,14 +157,14 @@ export function TimelineCard({ event, items, now }: { event: Event; items: Miles
             </div>
             <AnimatePresence initial={false}>
               {pickedItems.length > 0 && (
-                <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="mt-2 overflow-hidden text-[13px] text-muted-foreground">
+                <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="mt-2 overflow-hidden text-[13px] text-muted-foreground">
                   {shortDay(picked as string)}: {pickedItems.map((m) => m.label).join(", ")}
                 </motion.p>
               )}
             </AnimatePresence>
           </div>
         )}
-        <ol className="relative space-y-0.5 sm:border-l sm:pl-5">
+        <ol className="relative flex flex-col gap-0.5 sm:border-l sm:pl-5">
           {items.map((m) => (
             <li key={m.id} className={cn("flex items-start gap-3 rounded-md px-2 py-2", m.status === "next" && "bg-muted", picked === m.date && "ring-1 ring-primary/40")}>
               <span className="mt-0.5 shrink-0">

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowUp, Globe, Handshake, LayoutList, Linkedin, MessageSquareText, Search, Star, Table2, X } from "lucide-react";
 import { GUEST_ASK_SUGGESTIONS, GUEST_CHIPS, PEOPLE_VIEWS, SPONSOR_ASK_SUGGESTIONS, SPONSOR_CHIPS, SPONSOR_STAGE_LABEL, askGuests, chipCount, chipMatch, detailLine, gbp, inView, sponsorChipMatch, sponsorSummary, type Guest, type GuestChip, type PeopleView, type SponsorChip, type SponsorStage } from "@/lib/event-home";
 import { PeopleTable, StatusDot } from "@/components/home/PeopleTable";
+import { EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
 
 type Notify = (t: string, undo?: () => void) => void;
@@ -68,12 +69,12 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-40 flex items-end justify-center sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <button aria-label="Close people" onClick={onClose} className="absolute inset-0 bg-black/20" />
-          <motion.div role="dialog" aria-label="People" layout initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 36 }} className={cn("relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-3xl bg-card shadow-2xl sm:rounded-lg", layout === "table" && !person ? "max-w-4xl" : "max-w-lg")}>
+          <button aria-label="Close people" onClick={onClose} className="absolute inset-0 bg-foreground/20" />
+          <motion.div role="dialog" aria-label="People" layout initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }} className={cn("relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl bg-card shadow-lg sm:rounded-xl", layout === "table" && !person ? "max-w-4xl" : "max-w-lg")}>
             <AnimatePresence mode="wait" initial={false}>
               {person ? (
-                <motion.div key="person" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} className="overflow-y-auto bg-background p-5">
-                  <button onClick={() => setFocus(null)} className="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" />All people</button>
+                <motion.div key="person" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="overflow-y-auto overscroll-contain bg-background p-5">
+                  <button onClick={() => setFocus(null)} className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" />All people</button>
                   <div className="flex items-center gap-3">
                     <Initials name={person.name} i={people.indexOf(person)} size="lg" />
                     <div className="min-w-0">
@@ -107,12 +108,12 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <p className="mt-1 text-sm">{person.wants}</p>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-2">
-                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex items-center justify-center gap-2 rounded-md bg-primary py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"><MessageSquareText className="size-4" />Message</button>
-                    <button onClick={() => toggleVip(person)} className="flex items-center justify-center gap-2 rounded-md border py-2.5 text-sm font-medium hover:bg-muted"><Star className="size-4" />{person.vip ? "Remove VIP" : "Tag VIP"}</button>
+                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex h-9 items-center justify-center gap-2 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"><MessageSquareText className="size-4" />Message</button>
+                    <button onClick={() => toggleVip(person)} className="flex h-9 items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted"><Star className="size-4" />{person.vip ? "Remove VIP" : "Tag VIP"}</button>
                   </div>
                 </motion.div>
               ) : (
-                <motion.div key="list" initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} className="flex min-h-0 flex-col">
+                <motion.div key="list" initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="flex min-h-0 flex-col">
                   <div className="border-b bg-background p-4 pb-3">
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -121,24 +122,24 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="hidden rounded-md border p-0.5 sm:flex" role="group" aria-label="Layout">
-                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("flex size-7 items-center justify-center rounded", layout === "table" ? "bg-muted" : "text-muted-foreground")}><Table2 className="size-4" /></button>
-                          <button onClick={() => setLayout("list")} aria-pressed={layout === "list"} aria-label="List" className={cn("flex size-7 items-center justify-center rounded", layout === "list" ? "bg-muted" : "text-muted-foreground")}><LayoutList className="size-4" /></button>
+                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("flex size-7 items-center justify-center rounded-[3px]", layout === "table" ? "bg-muted" : "text-muted-foreground")}><Table2 className="size-4" /></button>
+                          <button onClick={() => setLayout("list")} aria-pressed={layout === "list"} aria-label="List" className={cn("flex size-7 items-center justify-center rounded-[3px]", layout === "list" ? "bg-muted" : "text-muted-foreground")}><LayoutList className="size-4" /></button>
                         </div>
                         <button onClick={onClose} aria-label="Close" className="flex size-8 items-center justify-center rounded-md hover:bg-muted"><X className="size-4" /></button>
                       </div>
                     </div>
                     <div className="mb-3 flex gap-1 rounded-md border p-0.5" role="tablist" aria-label="Who to show">
                       {PEOPLE_VIEWS.map((v) => (
-                        <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => switchView(v.id)} className={cn("relative flex-1 rounded py-1 text-[13px] font-medium transition-colors", view === v.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-                          {view === v.id && <motion.span layoutId="people-view" className="absolute inset-0 rounded bg-muted" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+                        <button key={v.id} role="tab" aria-selected={view === v.id} onClick={() => switchView(v.id)} className={cn("relative flex-1 rounded-[3px] py-1 text-[13px] font-medium transition-colors", view === v.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+                          {view === v.id && <motion.span layoutId="people-view" className="absolute inset-0 rounded-[3px] bg-muted" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
                           <span className="relative">{v.label} <span className="opacity-60">{people.filter((p) => inView(p, v.id)).length}</span></span>
                         </button>
                       ))}
                     </div>
-                    <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-card p-1.5 pl-3.5 focus-within:border-foreground/30">
+                    <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-background p-1 pl-3 focus-within:border-foreground/30">
                       <Search className="size-4 shrink-0 text-muted-foreground" />
                       <input value={text} onChange={(e) => { setText(e.target.value); if (!e.target.value) setQuestion(""); }} placeholder={view === "sponsors" ? "Ask about your sponsors" : "Ask about your people"} aria-label="Ask about your people" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
-                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-[3px] bg-primary text-primary-foreground disabled:opacity-30"><ArrowUp className="size-4" /></button>
                     </form>
                     {!question && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
@@ -160,13 +161,13 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     </p>
                   )}
                   {layout === "table" ? (
-                    <div className="hidden min-h-0 flex-1 overflow-y-auto p-3 sm:block">
+                    <div className="hidden min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:block">
                       {shown.length ? <PeopleTable people={shown} setPeople={setPeople} onOpen={setFocus} onDone={onDone} title={PEOPLE_VIEWS.find((v) => v.id === view)?.label ?? "People"} /> : <Empty view={view} chip={chip} />}
                     </div>
                   ) : null}
-                  <ul className={cn("min-h-0 flex-1 overflow-y-auto bg-background p-2", layout === "table" && "sm:hidden")}>
+                  <ul className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-2", layout === "table" && "sm:hidden")}>
                     {shown.map((g) => (
-                      <motion.li key={g.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                      <motion.li key={g.id} layout transition={{ duration: 0.2, ease: EASE_OUT }}>
                         <button onClick={() => setFocus(g.id)} className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left hover:bg-muted">
                           <Initials name={g.name} i={people.indexOf(g)} />
                           <span className="min-w-0 flex-1">
