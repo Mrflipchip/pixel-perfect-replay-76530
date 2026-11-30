@@ -711,8 +711,7 @@ export type Database = {
           size_band?: string
           tags?: string[]
         }
-        Relationships: [
-        ]
+        Relationships: []
       }
       volunteer_emails: {
         Row: {
@@ -811,8 +810,7 @@ export type Database = {
           shifts_done?: number
           updated_at?: string
         }
-        Relationships: [
-        ]
+        Relationships: []
       }
       volunteer_roles: {
         Row: {
