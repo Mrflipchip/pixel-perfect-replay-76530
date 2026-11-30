@@ -109,7 +109,7 @@ export function useToast() {
     return () => clearTimeout(t);
   }, [toast]);
   const node = (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-20 z-50 flex justify-center px-4">
       <AnimatePresence>
         {toast && (
           <motion.div key={toast.id} initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={{ duration: 0.3, ease: EASE_OUT }} className="pointer-events-auto flex items-center gap-3 rounded-md bg-foreground py-2 pl-3.5 pr-1.5 text-[13px] text-background shadow-md">

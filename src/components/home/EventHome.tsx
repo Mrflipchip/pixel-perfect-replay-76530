@@ -9,6 +9,7 @@ import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
+import { NotchToolbar, type NotchItem } from "./NotchToolbar";
 import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
 
@@ -55,11 +56,36 @@ export function EventHome({ event: base }: { event: Event }) {
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
   const shared: Shared = { root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show };
 
+  const jump = (heading: string | null) => {
+    const go = () => {
+      if (!heading) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      const h = [...(rootRef.current?.querySelectorAll("h2") ?? [])].find((x) => x.textContent?.trim() === heading);
+      (h?.closest("section") ?? h)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    if (phase !== "before") { setPhase("before"); setTimeout(go, 260); } else go();
+  };
+  const phaseAt = PHASES.findIndex((p) => p.id === phase);
+  const stepPhase = (d: number) => setPhase(PHASES[(phaseAt + d + PHASES.length) % PHASES.length]?.id ?? "before");
+  const copyLink = () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    navigator.clipboard?.writeText(url).then(() => toast.show("Event link copied"), () => toast.show("Couldn't copy the link"));
+  };
+  const notchItems: NotchItem[] = [
+    ...([["Countdown", null], ["Where it's listed", "Where it's listed"], ["Up next", "Up next"], ["To send", "To send"], ["Timeline", "Timeline"], ["People", "People"], ["Crew", "Crew"], ["Venue", "Venue"], ["Money", "Money"], ["In hand", "In hand"]] as const).map(([name, h]) => ({ name, kind: "Section", run: () => jump(h) })),
+    { name: "All people", kind: "Action", run: () => openPeople("everyone", null, "table") },
+    { name: "Everyone's faces", kind: "Action", run: () => openPeople("everyone", null, "faces") },
+    { name: "Sponsors", kind: "Action", run: () => openPeople("sponsors", null, "table") },
+    { name: dark ? "Switch to light mode" : "Switch to dark mode", kind: "Action", run: () => setDark((d) => !d) },
+    { name: "Copy event link", kind: "Action", run: copyLink },
+    ...PHASES.map((p) => ({ name: p.label, kind: "Phase", run: () => setPhase(p.id) })),
+    ...guests.map((g) => ({ name: g.name, kind: "Person", run: () => openPeople("everyone", g.id) })),
+  ];
+
   const day = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
   return (
     <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim")}>
-      <div className="mx-auto max-w-2xl px-4 pb-56 pt-6 sm:pt-10">
+      <div className="mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-base font-semibold tracking-tight">{event.name}</h1>
@@ -80,6 +106,7 @@ export function EventHome({ event: base }: { event: Event }) {
         </AnimatePresence>
       </div>
       <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} layout={layout} setLayout={setLayout} />
+      <TalkDock event={event} onDone={toast.show} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
       {toast.node}
     </div>
   );
@@ -226,9 +253,10 @@ function ToSend({ event, onDone }: { event: Event; onDone: Notify }) {
 }
 
 /** Everything else, one tap away: people, crew, timeline, venue, money, listings. */
-/** Talk bar pinned to the bottom, with one suggestion chip and the event's suggestion card just above it. */
-function TalkDock({ event, onDone }: { event: Event; onDone: Notify }) {
-  const [text, setText] = useState("");
+type NotchProps = { items: NotchItem[]; phaseLabel: string; onPrev: () => void; onNext: () => void; onCopy: () => void };
+
+/** Talk to your event: the notch toolbar at the bottom edge, with the event's suggestion card just above it. */
+function TalkDock({ event, onDone, notch }: { event: Event; onDone: Notify; notch: NotchProps }) {
   const [card, setCard] = useState<TalkReply | null>(null);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
@@ -238,12 +266,11 @@ function TalkDock({ event, onDone }: { event: Event; onDone: Notify }) {
     const r = talkReply(q, event, seq);
     setCard(r); setDraft(r.body); setEditing(false);
     setSeq((n) => n + 1);
-    setText("");
   };
-  const submit = (e: FormEvent) => { e.preventDefault(); ask(text); };
   const chip = TALK_SUGGESTIONS[(seq - 1) % TALK_SUGGESTIONS.length] ?? "Remind people who haven't replied";
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 bg-gradient-to-t from-card via-card/95 to-transparent px-4 pb-4 pt-8 sm:pb-6">
+    <>
+    <div className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-16 pt-8 sm:pb-[4.5rem]", card && "bg-gradient-to-t from-card via-card/90 to-transparent")}>
       <div className="pointer-events-auto mx-auto max-w-xl">
         <AnimatePresence>
           {card && (
@@ -263,18 +290,10 @@ function TalkDock({ event, onDone }: { event: Event; onDone: Notify }) {
             </motion.div>
           )}
         </AnimatePresence>
-        {!card && !text && (
-          <button onClick={() => ask(chip)} className="glow-card group mb-2 rounded-md border bg-background px-2.5 py-1 text-[13px] text-muted-foreground"><span className="glow-text">{chip}</span></button>
-        )}
-        <form onSubmit={submit} className="glow-card group flex items-center gap-2 rounded-lg border bg-background p-1 pl-3.5 shadow-sm focus-within:border-foreground/30">
-          <div className="relative min-w-0 flex-1">
-            {!text && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-sm text-muted-foreground"><span className="glow-text">Tell your event what you need</span></span>}
-            <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Tell your event what you need" className="relative w-full bg-transparent py-1.5 text-sm outline-none" />
-          </div>
-          <button type="submit" disabled={!text.trim()} aria-label="Send" className="flex size-8 items-center justify-center rounded-[3px] bg-foreground text-background hover:bg-foreground/85 disabled:opacity-30"><ArrowUp className="size-4" /></button>
-        </form>
       </div>
     </div>
+    <NotchToolbar {...notch} suggestion={card ? null : chip} onAsk={ask} />
+    </>
   );
 }
 
@@ -602,7 +621,6 @@ function Before({ event, now, day, s }: { event: Event; now: Date | null; day: s
       <Listings event={event} s={s} />
       <UpNextList event={event} onDone={s.onDone} onPick={s.setPicked} />
       <ToSend event={event} onDone={s.onDone} />
-      <TalkDock event={event} onDone={s.onDone} />
       <TimelineCard event={event} items={s.milestones} now={now} />
       <People event={event} s={s} />
       <CrewCard event={event} onDone={s.onDone} />
