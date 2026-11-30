@@ -65,7 +65,7 @@ export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
           })}
         </ul>
         {!c.full && (
-          <button onClick={() => onDone(`Call out for ${c.open} more crew drafted for you to check`)} className="mt-3.5 flex h-10 w-full items-center justify-center gap-2 rounded-full border text-[13px] font-medium hover:bg-muted">
+          <button onClick={() => onDone(`Call out for ${c.open} more crew drafted for you to check`)} className="mt-3.5 flex h-8 w-full items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted">
             <UsersRound className="size-3.5" />Find {c.open} more
           </button>
         )}
@@ -84,7 +84,7 @@ export function TimelineStrip({ items, now, onOpen }: { items: Milestone[]; now:
       <span className="text-muted-foreground">Coming up</span>
       {items.map((m) => (
         <span key={m.id} className="inline-flex items-center gap-1.5">
-          <span className={cn("size-1.5 rounded-full", m.status === "late" ? "bg-accent" : "bg-foreground/40")} />
+          <span className={cn("size-1.5 rounded-full", m.status === "late" ? "bg-primary" : "bg-foreground/40")} />
           <span className="font-medium">{m.label}</span>
           <span className="text-muted-foreground">{dueLabel(m.date, now)}</span>
         </span>
@@ -94,7 +94,7 @@ export function TimelineStrip({ items, now, onOpen }: { items: Milestone[]; now:
   );
 }
 
-const DOT = { done: "bg-foreground/40", late: "bg-accent", next: "bg-accent", later: "bg-muted-foreground/40" } as const;
+const DOT = { done: "bg-foreground/40", late: "bg-primary", next: "bg-primary", later: "bg-muted-foreground/40" } as const;
 
 export function TimelineCard({ event, items, now }: { event: Event; items: Milestone[]; now: Date | null }) {
   const today = now ? isoDay(now) : event.date;
@@ -168,7 +168,7 @@ export function TimelineCard({ event, items, now }: { event: Event; items: Miles
           {items.map((m) => (
             <li key={m.id} className={cn("flex items-start gap-3 rounded-md px-2 py-2", m.status === "next" && "bg-muted", picked === m.date && "ring-1 ring-primary/40")}>
               <span className="mt-0.5 shrink-0">
-                {m.status === "done" ? <Check className="size-3.5 text-muted-foreground" /> : m.status === "late" ? <AlertCircle className="size-3.5 text-accent" /> : <CircleDot className={cn("size-3.5", m.status === "next" ? "text-accent" : "text-muted-foreground/60")} />}
+                {m.status === "done" ? <Check className="size-3.5 text-muted-foreground" /> : m.status === "late" ? <AlertCircle className="size-3.5 text-primary" /> : <CircleDot className={cn("size-3.5", m.status === "next" ? "text-primary" : "text-muted-foreground/60")} />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">

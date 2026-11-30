@@ -6,22 +6,13 @@ import { cn } from "@/lib/utils";
 /** Strong ease out: starts fast, so it reads as an answer to the press. */
 export const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
-/** Button shapes from the design system: pills, ink for the main action, a hairline for the rest. */
-export const BTN = {
-  ink: "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-30",
-  line: "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border bg-background px-4 text-sm font-medium hover:bg-muted",
-  ghost: "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
-  sm: "h-8 px-3 text-[13px]",
-  big: "h-16 w-full text-[22px] font-semibold",
-};
-
 /** Pill switch with a sliding highlight. */
 export function Segmented<T extends string>({ value, options, onChange, className }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; className?: string }) {
   return (
-    <div role="tablist" className={cn("inline-flex rounded-full border bg-background p-0.5 text-[13px]", className)}>
+    <div role="tablist" className={cn("inline-flex rounded-md border bg-background p-0.5 text-[13px]", className)}>
       {options.map((o) => (
-        <button key={o.id} role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)} className={cn("relative rounded-full px-3 py-1 font-medium transition-colors", value === o.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
-          {value === o.id && <motion.span layoutId="seg-pill" className="absolute inset-0 rounded-full bg-muted" transition={{ duration: 0.2, ease: EASE_OUT }} />}
+        <button key={o.id} role="tab" aria-selected={value === o.id} onClick={() => onChange(o.id)} className={cn("relative rounded-[3px] px-3 py-1 font-medium transition-colors", value === o.id ? "text-foreground" : "text-muted-foreground hover:text-foreground")}>
+          {value === o.id && <motion.span layoutId="seg-pill" className="absolute inset-0 rounded-[3px] bg-muted" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
@@ -68,7 +59,7 @@ export function ExpandableCard({ icon, title, detail, open, onToggle, children, 
   return (
     <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: 24, transition: { duration: 0.18, ease: EASE_OUT } }} transition={{ duration: 0.2, ease: EASE_OUT }} className="overflow-hidden">
       <button onClick={onToggle} aria-expanded={open} className={cn("flex w-full items-center gap-3 px-3.5 py-3 text-left hover:bg-muted/50", open && "bg-muted/40")}>
-        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md border", tone === "accent" ? "text-accent" : "text-muted-foreground")}>{icon}</span>
+        <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md border", tone === "accent" ? "text-primary" : "text-muted-foreground")}>{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{title}</span>
           <span className="block truncate text-[13px] text-muted-foreground">{detail}</span>
@@ -118,12 +109,12 @@ export function useToast() {
     return () => clearTimeout(t);
   }, [toast]);
   const node = (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-32 z-50 flex justify-center px-4">
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
       <AnimatePresence>
         {toast && (
-          <motion.div key={toast.id} initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={{ duration: 0.3, ease: EASE_OUT }} className="pointer-events-auto flex items-center gap-3 rounded-full bg-foreground py-2 pl-4 pr-1.5 text-[13px] text-background">
+          <motion.div key={toast.id} initial={{ opacity: 0, y: 12, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }} transition={{ duration: 0.3, ease: EASE_OUT }} className="pointer-events-auto flex items-center gap-3 rounded-md bg-foreground py-2 pl-3.5 pr-1.5 text-[13px] text-background shadow-md">
             <span>{toast.text}</span>
-            {toast.undo && <button onClick={() => { toast.undo?.(); setToast(null); }} className="rounded-full px-2.5 py-1 font-medium text-background/80 hover:bg-background/10 hover:text-background">Undo</button>}
+            {toast.undo && <button onClick={() => { toast.undo?.(); setToast(null); }} className="rounded px-2.5 py-1 font-medium text-background/80 hover:bg-background/10 hover:text-background">Undo</button>}
           </motion.div>
         )}
       </AnimatePresence>

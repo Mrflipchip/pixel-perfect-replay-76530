@@ -124,25 +124,23 @@
   --shadow-card: 0 1px 2px oklch(0.2 0.03 265 / 0.04), 0 2px 8px -4px oklch(0.2 0.03 265 / 0.06);
 }
 
-/* Event home preview only, so the organiser dashboard is untouched.
- * Colours stay the quiet greys and one accent. Shape, type, space and motion follow the Evelogy design system:
- * Inter for the interface, Fraunces for event names, Plex Mono for times; 12px cards with a hairline and no shadow; pill buttons. */
+/* Quiet look for the event home preview only: greys, one accent, hairlines. Scoped so the organiser dashboard is untouched. */
 .quiet {
-  --radius: 0.75rem;
+  --radius: 0.5rem;
   --background: oklch(1 0 0);
   --card: oklch(0.985 0 0);
   --card-foreground: oklch(0.21 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0 0);
   --foreground: oklch(0.21 0 0);
-  --primary: oklch(0.21 0 0);
+  --primary: oklch(0.51 0.15 272);
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.965 0 0);
   --secondary-foreground: oklch(0.21 0 0);
   --muted: oklch(0.966 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.51 0.15 272);
-  --accent-foreground: oklch(0.99 0 0);
+  --muted-foreground: oklch(0.54 0 0);
+  --accent: oklch(0.955 0 0);
+  --accent-foreground: oklch(0.21 0 0);
   --border: oklch(0.915 0 0);
   --input: oklch(0.915 0 0);
   --ring: oklch(0.51 0.15 272);
@@ -153,41 +151,15 @@
   --lime: oklch(0.21 0 0);
   --track: oklch(0.93 0 0);
   --shadow-card: none;
-  /* Cards: one hairline, no drop shadow. */
-  --shadow-border: 0 0 0 1px var(--border);
-  --shadow-border-hover: 0 0 0 1px oklch(0 0 0 / 0.16);
+  /* Elevation as a layered ring rather than a border (better-ui surfaces). */
+  --shadow-border: 0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0 oklch(0 0 0 / 0.04);
+  --shadow-border-hover: 0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.06);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  font-family: "Inter", system-ui, sans-serif;
-  font-feature-settings: "cv11", "ss03";
-  font-size: 16px;
-  line-height: 1.5;
-  letter-spacing: -0.011em;
+  font-size: 14px;
+  letter-spacing: -0.006em;
   color: var(--foreground);
   -webkit-tap-highlight-color: transparent;
 }
-/* On the night: same greys turned down, huge light buttons, no shadows. */
-.quiet.night {
-  --background: oklch(0.19 0 0);
-  --card: oklch(0.13 0 0);
-  --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.19 0 0);
-  --popover-foreground: oklch(0.97 0 0);
-  --foreground: oklch(0.97 0 0);
-  --primary: oklch(0.97 0 0);
-  --primary-foreground: oklch(0.15 0 0);
-  --secondary: oklch(0.24 0 0);
-  --secondary-foreground: oklch(0.97 0 0);
-  --muted: oklch(0.24 0 0);
-  --muted-foreground: oklch(0.7 0 0);
-  --accent: oklch(0.72 0.12 272);
-  --border: oklch(0.29 0 0);
-  --input: oklch(0.29 0 0);
-  --ring: oklch(0.72 0.12 272);
-  --track: oklch(0.28 0 0);
-  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.2);
-}
-.quiet .font-display { font-family: "Fraunces", Georgia, serif; font-weight: 500; letter-spacing: -0.01em; font-optical-sizing: auto; }
-.quiet .font-mono { font-family: "IBM Plex Mono", ui-monospace, monospace; font-weight: 500; letter-spacing: 0; }
 /* Icons: stroke follows the weight of the text beside them. */
 .quiet svg.lucide { stroke-width: 1.5px; }
 .quiet svg.lucide * { vector-effect: non-scaling-stroke; }
@@ -195,7 +167,7 @@
 /* Keyboard focus is always visible. */
 .quiet :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Buttons answer a press. Wide rows are left still, a small scale moves their edges too far. */
-.quiet button { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 150ms; transition-timing-function: var(--ease-out); }
+.quiet button { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
 .quiet button:not(:disabled):not(.w-full):active { transform: scale(0.97); }
 /* Small icon buttons get a 44px touch area on touch screens without changing how they look. */
 @media (pointer: coarse) {
@@ -233,6 +205,17 @@
 @utility animate-fill { animation: fill 1.4s ease-out both; }
 @utility animate-pop { animation: pop .32s cubic-bezier(.3,1.4,.5,1) both; }
 @utility animate-hop { animation: hop .45s ease-out 1; }
+/* Moving bubble gradient behind the countdown: the panel pans slowly and three soft bubbles drift over it. */
+@keyframes pan { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes drift-a { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(-22%,18%) scale(1.15); } 66% { transform: translate(10%,10%) scale(.9); } }
+@keyframes drift-b { 0%,100% { transform: translate(0,0) scale(1); } 40% { transform: translate(28%,-16%) scale(1.1); } 75% { transform: translate(6%,-28%) scale(.95); } }
+@keyframes drift-c { 0%,100% { transform: translate(0,0) scale(.9); } 50% { transform: translate(-30%,-20%) scale(1.2); } }
+@utility animate-pan { background-size: 300% 300%; animation: pan 18s ease-in-out infinite; }
+@utility animate-drift-a { animation: drift-a 16s ease-in-out infinite; }
+@utility animate-drift-b { animation: drift-b 21s ease-in-out infinite; }
+@utility animate-drift-c { animation: drift-c 13s ease-in-out infinite; }
+.glow { --foreground: oklch(0.99 0 0); --muted-foreground: oklch(1 0 0 / 0.74); --border: oklch(1 0 0 / 0.24); color: var(--foreground); isolation: isolate; }
+.glow-bubble { position: absolute; z-index: -1; border-radius: 9999px; filter: blur(42px); will-change: transform; transition: background-color .5s ease; pointer-events: none; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 /* Raised surface: transparent border keeps an edge in forced colours, the ring does the work. */
 @utility surface { border: 1px solid transparent; background-color: var(--color-background); box-shadow: var(--shadow-border); }

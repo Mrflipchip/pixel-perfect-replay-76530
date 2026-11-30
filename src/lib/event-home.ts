@@ -123,6 +123,7 @@ export const listedCount = (ls: Listing[]) => ls.filter((l) => l.status === "liv
 /* ---------- Event look: banner and colour ---------- */
 
 export const EVENT_HUES = [
+  { id: "blue", label: "Blue", hue: 255 },
   { id: "indigo", label: "Indigo", hue: 275 },
   { id: "violet", label: "Violet", hue: 300 },
   { id: "teal", label: "Teal", hue: 190 },
