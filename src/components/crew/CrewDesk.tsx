@@ -32,7 +32,7 @@ export function CrewDesk({ organiserKey }: { organiserKey: string }) {
   return <Desk data={data} organiserKey={organiserKey} />;
 }
 function Notice({ title, text }: { title: string; text: string }) {
-  return <main className="mx-auto max-w-xl p-8"><p className="text-sm text-muted-foreground">{APP_NAME} / Crew</p><h1 className="mt-2 text-xl font-semibold">{title}</h1><p className="mt-2 text-sm text-muted-foreground">{text}</p><Button variant="outline" size="sm" className="mt-6" asChild><Link to="/dashboard">Back to dashboard</Link></Button></main>;
+  return <main className="mx-auto max-w-xl p-8"><p className="text-sm text-muted-foreground">{APP_NAME} / Crew</p><h1 className="mt-2 text-xl font-semibold">{title}</h1><p className="mt-2 text-sm text-muted-foreground">{text}</p><Button variant="outline" size="sm" className="mt-6" asChild><Link to="/dashboard">Back to your event</Link></Button></main>;
 }
 
 function Desk({ data, organiserKey }: { data: Desk; organiserKey: string }) {

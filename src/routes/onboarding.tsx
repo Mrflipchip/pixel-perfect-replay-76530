@@ -157,7 +157,7 @@ function Onboarding() {
           </button>
         ) : (
           <Link to={who.status === "signed-in" ? "/events" : "/dashboard"} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:text-primary-foreground">
-            {who.status === "signed-in" ? "Your events" : "Skip to dashboard"} <ArrowRight className="h-4 w-4" />
+            {who.status === "signed-in" ? "Your events" : "Skip to your event"} <ArrowRight className="h-4 w-4" />
           </Link>
         )}
       </div>

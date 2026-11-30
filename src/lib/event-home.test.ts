@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
 import { SAMPLE_EVENT as SE } from "@/lib/event";
-import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, talkReply, upNext, venuesFor, waitingCount } from "@/lib/event-home";
+import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
 
@@ -58,6 +58,37 @@ describe("event home", () => {
     expect(talkReply("find door help", SAMPLE_EVENT, 2).action).toBe("Send to your crew list");
     expect(talkReply("how are ticket sales?", SAMPLE_EVENT, 3).title).toMatch(/going/);
     expect(talkReply("book a DJ", SAMPLE_EVENT, 4).title).toBe("Added to your list");
+  });
+
+  it("answers questions with the right card and sends asks to a draft", () => {
+    const cases: [string, ReturnType<typeof talkShow>][] = [
+      ["What's happening?", "overview"],
+      ["catch me up", "overview"],
+      ["How many days left?", "countdown"],
+      ["when is my event", "countdown"],
+      ["Bring up my Luma", "listings"],
+      ["show my eventbrite", "listings"],
+      ["What should I do next?", "next"],
+      ["next steps", "next"],
+      ["bring up my CRM", "people"],
+      ["who's coming", "people"],
+      ["How are ticket sales?", "tickets"],
+      ["show me sponsors", "sponsors"],
+      ["how's the budget", "money"],
+      ["show the timeline", "timeline"],
+      ["crew status", "crew"],
+      ["give me a status update", "overview"],
+      ["how's my crew", "crew"],
+      ["I need a venue", "venue"],
+      ["Remind people who haven't replied", null],
+      ["Find 2 more door helpers", null],
+      ["follow up with sponsors", null],
+      ["book a DJ", null],
+    ];
+    for (const [q, want] of cases) expect([q, talkShow(q)]).toEqual([q, want]);
+    expect(talkAnswer("Bring up my Luma", SAMPLE_EVENT, 7)).toEqual({ kind: "show", id: "s7", show: "listings", asked: "Bring up my Luma" });
+    const d = talkAnswer("Remind people who haven't replied", SAMPLE_EVENT, 8);
+    expect(d.kind === "draft" && d.reply.action).toBe("Send reminder");
   });
 
   it("keeps shares between 0 and 100", () => {

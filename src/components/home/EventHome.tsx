@@ -4,12 +4,13 @@ import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type Listing, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
 import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
 import { NotchToolbar, type NotchItem } from "./NotchToolbar";
+import { cardFor, type TalkCtx } from "./TalkCards";
 import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
 
@@ -106,7 +107,7 @@ export function EventHome({ event: base }: { event: Event }) {
         </AnimatePresence>
       </div>
       <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} layout={layout} setLayout={setLayout} />
-      <TalkDock event={event} onDone={toast.show} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
+      <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
       {toast.node}
     </div>
   );
@@ -256,43 +257,63 @@ function ToSend({ event, onDone }: { event: Event; onDone: Notify }) {
 type NotchProps = { items: NotchItem[]; phaseLabel: string; onPrev: () => void; onNext: () => void; onCopy: () => void };
 
 /** Talk to your event: the notch toolbar at the bottom edge, with the event's suggestion card just above it. */
-function TalkDock({ event, onDone, notch }: { event: Event; onDone: Notify; notch: NotchProps }) {
-  const [card, setCard] = useState<TalkReply | null>(null);
+function TalkDock({ event, onDone, notch, ctx }: { event: Event; onDone: Notify; notch: NotchProps; ctx: TalkCtx }) {
+  const [answer, setAnswer] = useState<TalkAnswer | null>(null);
   const [draft, setDraft] = useState("");
   const [editing, setEditing] = useState(false);
   const [seq, setSeq] = useState(1);
   const ask = (q: string) => {
     if (!q.trim()) return;
-    const r = talkReply(q, event, seq);
-    setCard(r); setDraft(r.body); setEditing(false);
+    const a = talkAnswer(q, event, seq);
+    setAnswer(a); setEditing(false);
+    if (a.kind === "draft") setDraft(a.reply.body);
     setSeq((n) => n + 1);
   };
-  const chip = TALK_SUGGESTIONS[(seq - 1) % TALK_SUGGESTIONS.length] ?? "Remind people who haven't replied";
+  const close = () => setAnswer(null);
+  const first = (seq - 1) % TALK_SUGGESTIONS.length;
+  const suggestions = [...TALK_SUGGESTIONS.slice(first), ...TALK_SUGGESTIONS.slice(0, first)];
+  const shown = answer?.kind === "show" ? cardFor(answer.show, ctx) : null;
+  const key = answer ? (answer.kind === "show" ? answer.id : answer.reply.id) : "none";
   return (
     <>
-    <div className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-16 pt-8 sm:pb-[4.5rem]", card && "bg-gradient-to-t from-card via-card/90 to-transparent")}>
+    <div className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-16 pt-8 sm:pb-[4.5rem]", answer && "bg-gradient-to-t from-card via-card/90 to-transparent")}>
       <div className="pointer-events-auto mx-auto max-w-xl">
-        <AnimatePresence>
-          {card && (
-            <motion.div key={card.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="glow-card group mb-2 rounded-lg border bg-background p-4">
-              <p className="text-[12px] font-medium text-muted-foreground"><span className="glow-text">Your event suggests</span></p>
-              <p className="mt-0.5 font-semibold leading-snug">{card.title}</p>
-              {editing ? (
-                <textarea autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Edit the draft" className="mt-2 w-full resize-none rounded-sm border bg-background p-3 leading-relaxed outline-none focus:border-foreground/30" />
-              ) : (
-                <blockquote className="mt-2 border-l-2 pl-3 leading-relaxed text-foreground/80">“{draft}”</blockquote>
-              )}
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => { const c = card; setCard(null); onDone(c.done, () => setCard(c)); }} className={cn(BTN.ink, BTN.sm)}>Approve</button>
-                <button onClick={() => setEditing((e) => !e)} className={cn(BTN.line, BTN.sm)}>{editing ? "Done editing" : "Edit"}</button>
-                <button onClick={() => setCard(null)} className={cn(BTN.ghost, BTN.sm)}>Dismiss</button>
-              </div>
+        <AnimatePresence mode="wait">
+          {answer && (
+            <motion.div key={key} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="glow-card group mb-2 rounded-lg border bg-background p-4">
+              {answer.kind === "show" && shown ? (
+                <>
+                  <p className="truncate text-[12px] font-medium text-muted-foreground"><span className="glow-text">“{answer.asked}”</span></p>
+                  <p className="mb-3 mt-0.5 font-semibold leading-snug">{shown.title}</p>
+                  {shown.body}
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {shown.open && <button onClick={() => { close(); shown.open?.run(); }} className={BTN.ink}>{shown.open.label}</button>}
+                    {shown.second && <button onClick={() => { close(); shown.second?.run(); }} className={BTN.line}>{shown.second.label}</button>}
+                    <button onClick={close} className={BTN.ghost}>Dismiss</button>
+                  </div>
+                </>
+              ) : answer.kind === "draft" ? (
+                <>
+                  <p className="text-[12px] font-medium text-muted-foreground"><span className="glow-text">Your event suggests</span></p>
+                  <p className="mt-0.5 font-semibold leading-snug">{answer.reply.title}</p>
+                  {editing ? (
+                    <textarea autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Edit the draft" className="mt-2 w-full resize-none rounded-sm border bg-background p-3 leading-relaxed outline-none focus:border-foreground/30" />
+                  ) : (
+                    <blockquote className="mt-2 border-l-2 pl-3 leading-relaxed text-foreground/80">“{draft}”</blockquote>
+                  )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button onClick={() => { const a = answer; close(); onDone(a.reply.done, () => setAnswer(a)); }} className={BTN.ink}>{answer.reply.action}</button>
+                    <button onClick={() => setEditing((e) => !e)} className={BTN.line}>{editing ? "Done editing" : "Edit"}</button>
+                    <button onClick={close} className={BTN.ghost}>Dismiss</button>
+                  </div>
+                </>
+              ) : null}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
     </div>
-    <NotchToolbar {...notch} suggestion={card ? null : chip} onAsk={ask} />
+    <NotchToolbar {...notch} suggestions={answer ? [] : suggestions} onAsk={ask} />
     </>
   );
 }

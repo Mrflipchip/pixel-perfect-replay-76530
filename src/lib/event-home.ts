@@ -94,7 +94,41 @@ export function talkReply(text: string, e: Event, seq: number): TalkReply {
   return { id, title: "Added to your list", body: `"${text.trim()}" is on your list. I'll bring it back when it's time.`, action: "Keep it", done: "Kept on your list" };
 }
 
-export const TALK_SUGGESTIONS = ["Remind people who haven't replied", "Find 2 more door helpers", "How are ticket sales?"];
+/** What a card answer shows. "draft" keeps the old behaviour: a message to check and send. */
+export type TalkShow = "overview" | "countdown" | "listings" | "next" | "venue" | "people" | "tickets" | "sponsors" | "money" | "timeline" | "crew";
+export type TalkAnswer = { kind: "draft"; reply: TalkReply } | { kind: "show"; id: string; show: TalkShow; asked: string };
+
+/** Asks that want something written or sent come first, so "remind sponsors" drafts rather than shows. */
+const DRAFT = /\b(remind|nudge|chase|follow up|follow-up|enquir|email|message|text|call out|send|hold)\b|\bfind\b.*\b(helpers?|volunteers?|crew|photographer)\b/;
+const SHOW: [TalkShow, RegExp][] = [
+  ["overview", /what'?s (happening|going on)|overview|catch me up|how('?s| is) (it|everything|my event|the event) going|where are we/],
+  ["listings", /\b(luma|eventbrite|partiful|listings?|listed|ticket page|event page)\b/],
+  ["countdown", /\bdays?\b|how long|countdown|how much time|\btill\b|\buntil\b|when is/],
+  ["next", /\bnext\b|should i|to ?do|steps?|priorit|what now|on my plate/],
+  ["timeline", /timeline|calendar|schedule|deadlines?|milestones?/],
+  ["sponsors", /sponsor|partners?|northwind/],
+  ["money", /money|budget|profit|costs?|owe|owed|paid|spend|revenue|break even/],
+  ["tickets", /tickets?|sales|how many|going|numbers|sign ?ups?|rsvp/],
+  ["crew", /\bcrew\b|volunteers?|helpers?|shifts?/],
+  ["venue", /venues?|\broom\b|space|location/],
+  ["people", /\bcrm\b|people|guests?|attendees?|contacts?|who'?s coming|faces|profiles?/],
+  ["overview", /status|summary|update/],
+];
+
+/** Which card to show for what the organiser typed, or null when it is something to draft or keep. */
+export function talkShow(text: string): TalkShow | null {
+  const q = text.toLowerCase().trim();
+  if (!q || DRAFT.test(q)) return null;
+  return SHOW.find(([, re]) => re.test(q))?.[0] ?? null;
+}
+
+/** The talk bar's answer: a card for questions, a draft for asks that send something. */
+export function talkAnswer(text: string, e: Event, seq: number): TalkAnswer {
+  const show = talkShow(text);
+  return show ? { kind: "show", id: `s${seq}`, show, asked: text.trim() } : { kind: "draft", reply: talkReply(text, e, seq) };
+}
+
+export const TALK_SUGGESTIONS = ["What's happening?", "How many days left?", "Remind people who haven't replied", "Bring up my Luma", "What should I do next?", "Find 2 more door helpers"];
 
 /* ---------- Where the event is listed ---------- */
 

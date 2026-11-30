@@ -18,7 +18,7 @@ export function SummaryCard({ facts, onModify }: { facts: Facts; onModify: () =>
       {where.length > 0 && <p className="mt-1 text-sm text-muted-foreground">{where.join(" · ")}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <Link to="/dashboard" className="inline-flex items-center gap-1.5 rounded-lg bg-accent-glow px-4 py-2 text-sm font-medium text-primary">
-          Open your dashboard <ArrowRight className="h-4 w-4" />
+          Open your event <ArrowRight className="h-4 w-4" />
         </Link>
         <button type="button" onClick={onModify} className="rounded-lg border border-muted-foreground/40 px-4 py-2 text-sm">
           Modify something

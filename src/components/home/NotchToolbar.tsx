@@ -12,9 +12,9 @@ const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isConte
  * A notch rising from the bottom edge of the event home. It is the talk bar and the search in one:
  * open it, type, and either ask your event (Enter) or jump to a section, person or action from the list.
  */
-export function NotchToolbar({ items, suggestion, phaseLabel, onAsk, onPrev, onNext, onCopy }: {
+export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, onNext, onCopy }: {
   items: NotchItem[];
-  suggestion: string | null;
+  suggestions: string[];
   phaseLabel: string;
   onAsk: (q: string) => void;
   onPrev: () => void;
@@ -30,7 +30,7 @@ export function NotchToolbar({ items, suggestion, phaseLabel, onAsk, onPrev, onN
   const lower = q.toLowerCase();
   const matches = items.filter((i) => i.name.toLowerCase().includes(lower) || i.kind.toLowerCase().includes(lower));
   const ask = (text: string): NotchItem => ({ name: text, kind: "Ask your event", run: () => onAsk(text) });
-  const shown: NotchItem[] = q ? [ask(q), ...matches] : [...(suggestion ? [{ ...ask(suggestion), kind: "Suggestion" }] : []), ...matches];
+  const shown: NotchItem[] = q ? [ask(q), ...matches] : [...suggestions.slice(0, 3).map((t) => ({ ...ask(t), kind: "Suggestion" })), ...matches];
 
   const start = () => { setQuery(""); setActive(0); setOpen(true); };
   const pick = (i: NotchItem | undefined) => { if (!i) return; setOpen(false); setQuery(""); i.run(); };
