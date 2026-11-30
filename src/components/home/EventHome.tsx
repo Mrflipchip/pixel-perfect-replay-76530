@@ -4,8 +4,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
-import { PeopleSheet } from "@/components/home/GuestSheet";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
+import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
@@ -38,10 +38,11 @@ export function EventHome({ event: base }: { event: Event }) {
   const [dark, setDark] = useState(false);
   const [guests, setGuests] = useState<Guest[]>(SAMPLE_GUESTS);
   const [sheet, setSheet] = useState(false);
-  const [view, setView] = useState<PeopleView>("guests");
+  const [view, setView] = useState<PeopleView>("everyone");
+  const [layout, setLayout] = useState<PeopleLayout>("table");
   const [focus, setFocus] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(event.venue.selected);
-  const openPeople = (v: PeopleView, id: string | null = null) => { setView(v); setFocus(id); setSheet(true); };
+  const openPeople = (v: PeopleView, id: string | null = null, l?: PeopleLayout) => { setView(v); setFocus(id); if (l) setLayout(l); setSheet(true); };
   const done = useMemo<MilestoneId[]>(() => {
     const sp = sponsorSummary(guests);
     return [
@@ -78,14 +79,14 @@ export function EventHome({ event: base }: { event: Event }) {
           </motion.div>
         </AnimatePresence>
       </div>
-      <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} />
+      <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} layout={layout} setLayout={setLayout} />
       {toast.node}
     </div>
   );
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -472,9 +473,12 @@ function People({ event, s }: { event: Event; s: Shared }) {
   const goal = goalTargets(event, { attendees: PULSE.going, intros: 0, sponsors: 0 }).find((t) => t.label.includes("attend"));
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold">People</h2>
-        <span className="text-[13px] text-muted-foreground">Guests and sponsors, +{PULSE.newThisWeek} this week</span>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold">People</h2>
+          <p className="text-[13px] text-muted-foreground">Guests and sponsors, +{PULSE.newThisWeek} this week</p>
+        </div>
+        <button onClick={() => s.openPeople("everyone", null, "table")} className="inline-flex shrink-0 items-center gap-1 rounded-md border bg-background px-2.5 py-1 text-[13px] font-medium hover:bg-muted"><Users className="size-3.5" />All people <span className="text-muted-foreground tabular-nums">{s.people.length}</span></button>
       </div>
       <div className="surface grid divide-y rounded-lg sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <Tile label="Going" sub={goal ? `goal ${goal.target}, ${PULSE.capacity} spots` : `of ${PULSE.capacity} spots`}><AnimatedNumber value={PULSE.going} /><Bar value={goal ? goal.share : going} className="mt-3" /></Tile>
@@ -483,10 +487,14 @@ function People({ event, s }: { event: Event; s: Shared }) {
       </div>
       <div className="mt-2.5"><SponsorStrip people={s.people} onOpen={() => s.openPeople("sponsors")} /></div>
       <div className="mt-2.5"><PeoplePreview people={s.people} setPeople={s.setPeople} onOpen={(id) => s.openPeople("everyone", id)} onDone={s.onDone} /></div>
-      <button onClick={() => s.openPeople("guests")} className="surface surface-hover mt-2.5 flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left">
-        <AvatarGroup names={RECENT} extra={PULSE.newThisWeek - RECENT.length} />
-        <span className="flex-1 text-[13px] text-muted-foreground">joined since Monday</span>
-        <span className="text-[13px] text-muted-foreground">See all people</span>
+      <button onClick={() => s.openPeople("everyone", null, "faces")} className="surface surface-hover mt-2.5 flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left">
+        <span className="flex items-center">
+          {s.people.slice(0, 7).map((p) => <span key={p.id} className="-ml-2 rounded-full ring-2 ring-background first:ml-0"><Initials name={p.name} person={p} /></span>)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-medium">See everyone's faces</span>
+          <span className="block truncate text-[12px] text-muted-foreground">From LinkedIn or your guest CSV</span>
+        </span>
       </button>
     </section>
   );

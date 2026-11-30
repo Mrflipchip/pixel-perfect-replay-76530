@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowUp, Globe, Handshake, LayoutList, Linkedin, MessageSquareText, Search, Star, Table2, X } from "lucide-react";
-import { GUEST_ASK_SUGGESTIONS, GUEST_CHIPS, PEOPLE_VIEWS, SPONSOR_ASK_SUGGESTIONS, SPONSOR_CHIPS, SPONSOR_STAGE_LABEL, askGuests, chipCount, chipMatch, detailLine, gbp, inView, sponsorChipMatch, sponsorSummary, type Guest, type GuestChip, type PeopleView, type SponsorChip, type SponsorStage } from "@/lib/event-home";
+import { ArrowLeft, ArrowUp, Globe, Handshake, LayoutGrid, LayoutList, Linkedin, MessageSquareText, Search, Star, Table2, X } from "lucide-react";
+import { GUEST_ASK_SUGGESTIONS, GUEST_CHIPS, PEOPLE_VIEWS, SPONSOR_ASK_SUGGESTIONS, SPONSOR_CHIPS, SPONSOR_STAGE_LABEL, askGuests, faceCue, faceHue, chipCount, chipMatch, detailLine, gbp, inView, sponsorChipMatch, sponsorSummary, type Guest, type GuestChip, type PeopleView, type PeopleLayout, type SponsorChip, type SponsorStage } from "@/lib/event-home";
 import { PeopleTable, StatusDot } from "@/components/home/PeopleTable";
 import { EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
@@ -9,11 +9,42 @@ import { cn } from "@/lib/utils";
 type Notify = (t: string, undo?: () => void) => void;
 
 export const STATUS_LABEL = { going: "Going", invited: "Not replied", checked: "Checked in", contact: "Not invited" } as const;
-export function Initials({ name, size = "md" }: { name: string; i?: number; size?: "sm" | "md" | "lg" }) {
+const CUE_RING = { vip: "ring-2 ring-[oklch(0.76_0.14_75)]", sponsor: "ring-2 ring-[oklch(0.66_0.13_160)]", missing: "", none: "" } as const;
+const STATUS_TONE = { going: "bg-[oklch(0.66_0.15_150)]", invited: "bg-[oklch(0.78_0.14_75)]", checked: "bg-[oklch(0.6_0.15_250)]", contact: "bg-muted-foreground/50" } as const;
+
+/**
+ * A person's face. Photos come from LinkedIn enrichment or a photo column in the CSV; the preview uses a steady colour as a stand-in.
+ * Ring: amber for VIP, green for sponsor. Dashed and grey when details are still missing. The dot shows going, not replied or checked in.
+ */
+export function Initials({ name, person, size = "md", dot = false }: { name: string; person?: Guest; i?: number; size?: "sm" | "md" | "lg" | "xl"; dot?: boolean }) {
+  const cue = person ? faceCue(person) : "none";
+  const has = person ? !!person.photo : false;
+  const h = faceHue(name);
+  const box = size === "xl" ? "size-16 text-lg" : size === "lg" ? "size-11 text-sm" : size === "sm" ? "size-6 text-[10px]" : "size-8 text-[11px]";
   return (
-    <span className={cn("flex shrink-0 items-center justify-center rounded-full border bg-muted font-medium text-muted-foreground", size === "lg" ? "size-11 text-sm" : size === "sm" ? "size-6 text-[10px]" : "size-8 text-[11px]")}>
-      {name.split(" ").map((p) => p[0]).join("")}
+    <span className="relative shrink-0">
+      <span
+        className={cn("flex items-center justify-center rounded-full font-medium ring-offset-2 ring-offset-background", box, CUE_RING[cue], has ? "text-white" : "border border-dashed border-muted-foreground/40 bg-muted text-muted-foreground")}
+        style={has ? { backgroundImage: `radial-gradient(circle at 30% 25%, oklch(0.78 0.09 ${h}), oklch(0.5 0.11 ${(h + 40) % 360}))` } : undefined}
+      >
+        {name.split(" ").map((p) => p[0]).join("")}
+      </span>
+      {dot && person && <span aria-hidden className={cn("absolute bottom-0 right-0 rounded-full ring-2 ring-background", size === "xl" ? "size-3.5" : "size-2.5", STATUS_TONE[person.status])} />}
     </span>
+  );
+}
+
+/** What the rings and dots mean, shown above the faces. */
+export function FaceKey() {
+  const item = (el: ReactNode, label: string) => <span className="inline-flex items-center gap-1.5">{el}{label}</span>;
+  return (
+    <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+      {item(<span className="size-2.5 rounded-full ring-2 ring-[oklch(0.76_0.14_75)]" />, "VIP")}
+      {item(<span className="size-2.5 rounded-full ring-2 ring-[oklch(0.66_0.13_160)]" />, "Sponsor")}
+      {item(<span className="size-2.5 rounded-full border border-dashed border-muted-foreground/60" />, "Details missing")}
+      {item(<span className={cn("size-2 rounded-full", STATUS_TONE.going)} />, "Going")}
+      {item(<span className={cn("size-2 rounded-full", STATUS_TONE.invited)} />, "Not replied")}
+    </div>
   );
 }
 
@@ -24,11 +55,10 @@ const NEXT_STAGE: Record<SponsorStage, SponsorStage | null> = { "not-contacted":
  * Everyone around the event in one place: guests, sponsor contacts, or both.
  * Ask it things in plain words, tap a chip, and switch between a list and a table that fills in details.
  */
-export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, people, setPeople, onDone }: { open: boolean; onClose: () => void; view: PeopleView; setView: (v: PeopleView) => void; focus: string | null; setFocus: (id: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; onDone: Notify }) {
+export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, people, setPeople, onDone, layout, setLayout }: { layout: PeopleLayout; setLayout: (l: PeopleLayout) => void; open: boolean; onClose: () => void; view: PeopleView; setView: (v: PeopleView) => void; focus: string | null; setFocus: (id: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; onDone: Notify }) {
   const [chip, setChip] = useState<GuestChip>("all");
   const [sChip, setSChip] = useState<SponsorChip>("all");
-  const [layout, setLayout] = useState<"table" | "list">("table");
-  const [text, setText] = useState("");
+    const [text, setText] = useState("");
   const [question, setQuestion] = useState("");
 
   useEffect(() => {
@@ -76,7 +106,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                 <motion.div key="person" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="overflow-y-auto overscroll-contain bg-background p-5">
                   <button onClick={() => setFocus(null)} className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-medium text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" />All people</button>
                   <div className="flex items-center gap-3">
-                    <Initials name={person.name} i={people.indexOf(person)} size="lg" />
+                    <Initials name={person.name} person={person} size="lg" dot />
                     <div className="min-w-0">
                       <p className="flex items-center gap-1.5 text-base font-medium">{person.name}{person.vip && <Star className="size-3.5 fill-muted-foreground/60 text-muted-foreground/60" />}</p>
                       <p className="text-sm text-muted-foreground">{detailLine(person)}</p>
@@ -87,6 +117,9 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <span className="rounded border px-2 py-0.5 text-muted-foreground">{person.industry}</span>
                     <span className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-muted-foreground">
                       {person.enriched ? <><Linkedin className="size-3" />Details filled in</> : <><Globe className="size-3" />Details missing</>}
+                    </span>
+                    <span className="rounded border px-2 py-0.5 text-muted-foreground">
+                      {person.photo === "linkedin" ? "Photo from LinkedIn" : person.photo === "csv" ? "Photo from your CSV" : "No photo yet"}
                     </span>
                   </div>
                   {person.sponsor && (
@@ -121,8 +154,9 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                         <p className="text-sm text-muted-foreground">{summary}, sample list</p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className="hidden rounded-md border p-0.5 sm:flex" role="group" aria-label="Layout">
-                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("flex size-7 items-center justify-center rounded-[3px]", layout === "table" ? "bg-muted" : "text-muted-foreground")}><Table2 className="size-4" /></button>
+                        <div className="flex rounded-md border p-0.5" role="group" aria-label="Layout">
+                          <button onClick={() => setLayout("faces")} aria-pressed={layout === "faces"} aria-label="Faces" className={cn("flex size-7 items-center justify-center rounded-[3px]", layout === "faces" ? "bg-muted" : "text-muted-foreground")}><LayoutGrid className="size-4" /></button>
+                          <button onClick={() => setLayout("table")} aria-pressed={layout === "table"} aria-label="Table" className={cn("hidden size-7 items-center justify-center rounded-[3px] sm:flex", layout === "table" ? "bg-muted" : "text-muted-foreground")}><Table2 className="size-4" /></button>
                           <button onClick={() => setLayout("list")} aria-pressed={layout === "list"} aria-label="List" className={cn("flex size-7 items-center justify-center rounded-[3px]", layout === "list" ? "bg-muted" : "text-muted-foreground")}><LayoutList className="size-4" /></button>
                         </div>
                         <button onClick={onClose} aria-label="Close" className="flex size-8 items-center justify-center rounded-md hover:bg-muted"><X className="size-4" /></button>
@@ -165,11 +199,30 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                       {shown.length ? <PeopleTable people={shown} setPeople={setPeople} onOpen={setFocus} onDone={onDone} title={PEOPLE_VIEWS.find((v) => v.id === view)?.label ?? "People"} /> : <Empty view={view} chip={chip} />}
                     </div>
                   ) : null}
-                  <ul className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-2", layout === "table" && "sm:hidden")}>
+                  {layout === "faces" && (
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-4">
+                      <FaceKey />
+                      {shown.length ? (
+                        <ul className="mt-4 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-5">
+                          {shown.map((g) => (
+                            <motion.li key={g.id} layout transition={{ duration: 0.2, ease: EASE_OUT }}>
+                              <button onClick={() => setFocus(g.id)} className="flex w-full flex-col items-center gap-1.5 rounded-md p-1.5 text-center hover:bg-muted">
+                                <Initials name={g.name} person={g} size="xl" dot />
+                                <span className="w-full truncate text-[13px] font-medium">{g.name}</span>
+                                <span className="-mt-1 w-full truncate text-[11px] text-muted-foreground">{g.company}</span>
+                              </button>
+                            </motion.li>
+                          ))}
+                        </ul>
+                      ) : <Empty view={view} chip={chip} />}
+                      <p className="mt-5 text-center text-[11px] text-muted-foreground">Sample faces. Real photos come from LinkedIn when details are filled in, or a photo column in your guest CSV.</p>
+                    </div>
+                  )}
+                  <ul className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-2", layout === "table" && "sm:hidden", layout === "faces" && "hidden")}>
                     {shown.map((g) => (
                       <motion.li key={g.id} layout transition={{ duration: 0.2, ease: EASE_OUT }}>
                         <button onClick={() => setFocus(g.id)} className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left hover:bg-muted">
-                          <Initials name={g.name} i={people.indexOf(g)} />
+                          <Initials name={g.name} person={g} dot />
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1 truncate font-medium">{g.name}{g.vip && <Star className="size-3 shrink-0 fill-muted-foreground/60 text-muted-foreground/60" />}</span>
                             <span className="block truncate text-[13px] text-muted-foreground">{g.role ? `${g.role}, ${g.company}` : g.company}</span>

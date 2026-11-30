@@ -219,7 +219,9 @@ export type SponsorLink = { tier: string; stage: SponsorStage; amount: number };
  * One person in the People list. Guests and sponsor contacts live together: a sponsor contact can be
  * a guest too. "contact" means not invited as a guest. Enriched means company and role came from LinkedIn.
  */
-export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string; enriched: boolean; sponsor?: SponsorLink };
+export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string; enriched: boolean; sponsor?: SponsorLink; photo?: PhotoSource };
+/** Where a face comes from: a LinkedIn profile found by enrichment, or a photo column in the imported CSV. */
+export type PhotoSource = "linkedin" | "csv";
 export type GuestChip = "all" | "going" | "invited" | "checked" | "vip";
 export const GUEST_CHIPS: { id: GuestChip; label: string }[] = [
   { id: "all", label: "All" },
@@ -230,20 +232,20 @@ export const GUEST_CHIPS: { id: GuestChip; label: string }[] = [
 ];
 
 export const SAMPLE_GUESTS: Guest[] = [
-  { id: "g1", name: "Amara Okafor", role: "Partnerships lead", company: "Northwind Bank", industry: "Fintech", status: "going", vip: true, wants: "Founders raising a seed round", enriched: true, sponsor: { tier: "Headline", stage: "talking", amount: 1500 } },
-  { id: "g2", name: "Tunde Bello", role: "Founder", company: "Lagos Ventures", industry: "Investing", status: "going", vip: true, wants: "Early fintech and logistics teams", enriched: true },
-  { id: "g3", name: "Sara Mensah", role: "Lawyer", company: "Brightline Legal", industry: "Legal", status: "going", vip: false, wants: "Startups needing legal help", enriched: true, sponsor: { tier: "Friend", stage: "confirmed", amount: 150 } },
-  { id: "g4", name: "Kofi Asante", role: "Founder", company: "Paystack Pal", industry: "Fintech", status: "going", vip: false, wants: "Angel investors", enriched: true },
+  { id: "g1", name: "Amara Okafor", role: "Partnerships lead", company: "Northwind Bank", industry: "Fintech", status: "going", vip: true, wants: "Founders raising a seed round", enriched: true, photo: "linkedin", sponsor: { tier: "Headline", stage: "talking", amount: 1500 } },
+  { id: "g2", name: "Tunde Bello", role: "Founder", company: "Lagos Ventures", industry: "Investing", status: "going", vip: true, wants: "Early fintech and logistics teams", enriched: true, photo: "linkedin" },
+  { id: "g3", name: "Sara Mensah", role: "Lawyer", company: "Brightline Legal", industry: "Legal", status: "going", vip: false, wants: "Startups needing legal help", enriched: true, photo: "csv", sponsor: { tier: "Friend", stage: "confirmed", amount: 150 } },
+  { id: "g4", name: "Kofi Asante", role: "Founder", company: "Paystack Pal", industry: "Fintech", status: "going", vip: false, wants: "Angel investors", enriched: true, photo: "linkedin" },
   { id: "g5", name: "Nia Adeyemi", role: "Product manager", company: "Kora", industry: "Fintech", status: "invited", vip: false, wants: "Other product people", enriched: false },
-  { id: "g6", name: "Yaw Boateng", role: "Founder", company: "FarmLink", industry: "Agritech", status: "going", vip: false, wants: "Distribution partners", enriched: true },
-  { id: "g7", name: "Zainab Musa", role: "Investor", company: "Savanna Capital", industry: "Investing", status: "invited", vip: true, wants: "Climate and agritech founders", enriched: true },
-  { id: "g8", name: "Daniel Osei", role: "Engineer", company: "Flutter Labs", industry: "Software", status: "going", vip: false, wants: "A cofounder", enriched: true },
+  { id: "g6", name: "Yaw Boateng", role: "Founder", company: "FarmLink", industry: "Agritech", status: "going", vip: false, wants: "Distribution partners", enriched: true, photo: "linkedin" },
+  { id: "g7", name: "Zainab Musa", role: "Investor", company: "Savanna Capital", industry: "Investing", status: "invited", vip: true, wants: "Climate and agritech founders", enriched: true, photo: "linkedin" },
+  { id: "g8", name: "Daniel Osei", role: "Engineer", company: "Flutter Labs", industry: "Software", status: "going", vip: false, wants: "A cofounder", enriched: true, photo: "csv" },
   { id: "g9", name: "Ife Johnson", role: "Founder", company: "MedHub", industry: "Health", status: "invited", vip: false, wants: "Hospital partners", enriched: false },
-  { id: "g10", name: "Chidi Eze", role: "Designer", company: "Studio Eze", industry: "Design", status: "going", vip: false, wants: "Startups needing a brand", enriched: true },
-  { id: "g11", name: "Efua Owusu", role: "Founder", company: "SolarBox", industry: "Climate", status: "going", vip: false, wants: "Impact investors", enriched: true },
+  { id: "g10", name: "Chidi Eze", role: "Designer", company: "Studio Eze", industry: "Design", status: "going", vip: false, wants: "Startups needing a brand", enriched: true, photo: "csv" },
+  { id: "g11", name: "Efua Owusu", role: "Founder", company: "SolarBox", industry: "Climate", status: "going", vip: false, wants: "Impact investors", enriched: true, photo: "linkedin" },
   { id: "g12", name: "Musa Bako", role: "Analyst", company: "Lagos Ventures", industry: "Investing", status: "invited", vip: false, wants: "Deal flow", enriched: false },
-  { id: "s1", name: "Grace Danso", role: "Head of brand", company: "Sahel Telecom", industry: "Telecoms", status: "contact", vip: false, wants: "Brand reach with young founders", enriched: true, sponsor: { tier: "Partner", stage: "talking", amount: 500 } },
-  { id: "s2", name: "Ade Lawal", role: "Marketing director", company: "Lagos Ventures", industry: "Investing", status: "contact", vip: false, wants: "Deal flow from the room", enriched: true, sponsor: { tier: "Partner", stage: "not-contacted", amount: 500 } },
+  { id: "s1", name: "Grace Danso", role: "Head of brand", company: "Sahel Telecom", industry: "Telecoms", status: "contact", vip: false, wants: "Brand reach with young founders", enriched: true, photo: "linkedin", sponsor: { tier: "Partner", stage: "talking", amount: 500 } },
+  { id: "s2", name: "Ade Lawal", role: "Marketing director", company: "Lagos Ventures", industry: "Investing", status: "contact", vip: false, wants: "Deal flow from the room", enriched: true, photo: "linkedin", sponsor: { tier: "Partner", stage: "not-contacted", amount: 500 } },
   { id: "s3", name: "Femi Adesina", role: "", company: "Copper Coffee", industry: "Food and drink", status: "contact", vip: false, wants: "Free coffee in return for the logo on the wall", enriched: false, sponsor: { tier: "Friend", stage: "not-contacted", amount: 150 } },
 ];
 
@@ -251,9 +253,9 @@ export const SAMPLE_GUESTS: Guest[] = [
 
 export type PeopleView = "guests" | "sponsors" | "everyone";
 export const PEOPLE_VIEWS: { id: PeopleView; label: string }[] = [
+  { id: "everyone", label: "All people" },
   { id: "guests", label: "Guests" },
   { id: "sponsors", label: "Sponsors" },
-  { id: "everyone", label: "Everyone" },
 ];
 export const inView = (p: Guest, v: PeopleView) => (v === "guests" ? p.status !== "contact" : v === "sponsors" ? !!p.sponsor : true);
 
@@ -423,3 +425,12 @@ export const detailLine = (p: Pick<Guest, "role" | "company">) => (p.role ? `${p
 
 /** Order to fill a column in: only people missing details, two at a time. */
 export const fillQueue = (people: Guest[]) => people.filter((p) => !p.enriched).map((p) => p.id);
+
+/* ---------- Faces: who someone is, at a glance ---------- */
+
+export type PeopleLayout = "faces" | "table" | "list";
+export type FaceCue = "vip" | "sponsor" | "missing" | "none";
+/** The one cue a face carries on its ring: VIP first, then sponsor, then missing details. */
+export const faceCue = (p: Guest): FaceCue => (p.vip ? "vip" : p.sponsor ? "sponsor" : !p.enriched ? "missing" : "none");
+/** A steady colour per name, so a stand-in face looks the same every time. */
+export const faceHue = (name: string) => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);

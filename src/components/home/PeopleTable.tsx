@@ -111,7 +111,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
                 <tr key={p.id} className="group border-b last:border-0 hover:bg-muted/40">
                   <td className="px-3 py-2">
                     <button onClick={() => onOpen(p.id)} className="flex items-center gap-2.5 text-left">
-                      <Initials name={p.name} i={i} size="sm" />
+                      <Initials name={p.name} person={p} size="sm" />
                       <span className="min-w-0">
                         <span className="flex items-center gap-1 font-medium">{p.name}{p.vip && <Star className="size-3 fill-muted-foreground/60 text-muted-foreground/60" />}</span>
                         {p.sponsor && <span className="block text-xs text-muted-foreground">Sponsor contact</span>}
