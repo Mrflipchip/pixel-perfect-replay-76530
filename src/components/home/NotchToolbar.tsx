@@ -30,7 +30,9 @@ export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, on
   const lower = q.toLowerCase();
   const matches = items.filter((i) => i.name.toLowerCase().includes(lower) || i.kind.toLowerCase().includes(lower));
   const ask = (text: string): NotchItem => ({ name: text, kind: "Ask your event", run: () => onAsk(text) });
-  const shown: NotchItem[] = q ? [ask(q), ...matches] : [...suggestions.slice(0, 3).map((t) => ({ ...ask(t), kind: "Suggestion" })), ...matches];
+  // A short query that starts a section or page name ("sett", "people") jumps there first; anything else asks your event first.
+  const direct = q.length >= 3 ? matches.filter((i) => i.name.toLowerCase().startsWith(lower)) : [];
+  const shown: NotchItem[] = q ? [...direct, ask(q), ...matches.filter((i) => !direct.includes(i))] : [...suggestions.slice(0, 3).map((t) => ({ ...ask(t), kind: "Suggestion" })), ...matches];
 
   const start = () => { setQuery(""); setActive(0); setOpen(true); };
   const pick = (i: NotchItem | undefined) => { if (!i) return; setOpen(false); setQuery(""); i.run(); };

@@ -468,3 +468,56 @@ export type FaceCue = "vip" | "sponsor" | "missing" | "none";
 export const faceCue = (p: Guest): FaceCue => (p.vip ? "vip" : p.sponsor ? "sponsor" : !p.enriched ? "missing" : "none");
 /** A steady colour per name, so a stand-in face looks the same every time. */
 export const faceHue = (name: string) => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+
+/* ---------- The organiser's profile and settings ---------- */
+
+export const EVENT_KINDS = ["Networking", "Conference", "Community", "Party", "Workshop", "Dinner"] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+export const EVENT_SIZES = [
+  { id: "s", label: "Under 50" },
+  { id: "m", label: "50 to 100" },
+  { id: "l", label: "100 to 200" },
+  { id: "xl", label: "200 plus" },
+] as const;
+export type EventSize = (typeof EVENT_SIZES)[number]["id"];
+export type Organiser = { name: string; org: string; role: string; city: string; kinds: EventKind[]; size: EventSize };
+
+export const SAMPLE_ORGANISER: Organiser = { name: "Kemi Adeyemi", org: "Founders Collective", role: "Community lead", city: "London", kinds: ["Networking", "Community"], size: "xl" };
+
+/** Which parts of the event home lead for this organiser, from what they run. The profile is what tailors the app. */
+export function homeLeads(o: Pick<Organiser, "kinds" | "size">): string[] {
+  const lead: string[] = [];
+  const add = (...s: string[]) => s.forEach((x) => !lead.includes(x) && lead.push(x));
+  for (const k of o.kinds) {
+    if (k === "Networking") add("People", "Listings");
+    if (k === "Conference") add("Programme", "Sponsors");
+    if (k === "Community") add("Crew", "People");
+    if (k === "Party") add("Listings", "Crew");
+    if (k === "Workshop") add("Programme", "Listings");
+    if (k === "Dinner") add("Venue", "People");
+  }
+  if (o.size === "l" || o.size === "xl") add("Sponsors", "Money");
+  return (lead.length ? lead : ["Listings", "People", "Venue"]).slice(0, 4);
+}
+
+export const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
+
+export type ConnectionState = "on" | "off";
+export type Connection = { id: string; name: string; state: ConnectionState; on: string; off: string };
+
+/** Sample connections for the settings page. Luma and Eventbrite match what the home shows as listed. */
+export const SAMPLE_CONNECTIONS: Connection[] = [
+  { id: "luma", name: "Luma", state: "on", on: "Guests come in from your Luma link", off: "Bring in guests from your Luma link" },
+  { id: "eventbrite", name: "Eventbrite", state: "on", on: "Ticket buyers come in from your export", off: "Bring in ticket buyers from Eventbrite" },
+  { id: "gmail", name: "Gmail", state: "off", on: "Invites and reminders go from your own email", off: "Send invites and reminders from your own email" },
+  { id: "outlook", name: "Outlook", state: "off", on: "Invites and reminders go from your own email", off: "Send invites and reminders from your own email" },
+  { id: "whatsapp", name: "WhatsApp", state: "off", on: "Text your event and your guests", off: "Text your event and your guests" },
+];
+
+export const NOTIFY_OPTIONS = [
+  { id: "morning", label: "Morning summary", detail: "One message with what needs you today" },
+  { id: "signup", label: "New sign ups", detail: "When someone gets a ticket" },
+  { id: "sponsor", label: "Sponsor replies", detail: "When a sponsor answers you" },
+  { id: "crew", label: "Crew changes", detail: "When someone drops a shift" },
+] as const;
+export type NotifyId = (typeof NOTIFY_OPTIONS)[number]["id"];

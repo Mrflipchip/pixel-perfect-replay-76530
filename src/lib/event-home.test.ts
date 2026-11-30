@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
 import { SAMPLE_EVENT as SE } from "@/lib/event";
-import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
+import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
 
@@ -89,6 +89,15 @@ describe("event home", () => {
     expect(talkAnswer("Bring up my Luma", SAMPLE_EVENT, 7)).toEqual({ kind: "show", id: "s7", show: "listings", asked: "Bring up my Luma" });
     const d = talkAnswer("Remind people who haven't replied", SAMPLE_EVENT, 8);
     expect(d.kind === "draft" && d.reply.action).toBe("Send reminder");
+  });
+
+  it("tailors what the home leads with from the organiser's profile", () => {
+    expect(homeLeads(SAMPLE_ORGANISER)).toEqual(["People", "Listings", "Crew", "Sponsors"]);
+    expect(homeLeads({ kinds: ["Conference"], size: "s" })).toEqual(["Programme", "Sponsors"]);
+    expect(homeLeads({ kinds: [], size: "m" })).toEqual(["Listings", "People", "Venue"]);
+    expect(homeLeads({ kinds: ["Dinner", "Party", "Workshop"], size: "xl" })).toHaveLength(4);
+    expect(initialsOf("Kemi Adeyemi")).toBe("KA");
+    expect(initialsOf("  ade  ")).toBe("A");
   });
 
   it("keeps shares between 0 and 100", () => {

@@ -4,13 +4,14 @@ import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type Listing, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
 import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
 import { NotchToolbar, type NotchItem } from "./NotchToolbar";
 import { cardFor, type TalkCtx } from "./TalkCards";
+import { AccountMenu, AccountSheet, type AccountPage } from "./AccountSheet";
 import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
 
@@ -22,7 +23,8 @@ const IN_HAND = [
   { icon: Clock, text: "Guest reminder goes out Tue 8 Dec at 9:00" },
 ];
 
-export function EventHome({ event: base }: { event: Event }) {
+/** `preview` is the private mockup page, where links to other pages of the app have nowhere to go. */
+export function EventHome({ event: base, preview = false }: { event: Event; preview?: boolean }) {
   const [now, setNow] = useState<Date | null>(null);
   const [phase, setPhase] = useState<Phase>("before");
   const [date, setDate] = useState(base.date);
@@ -44,6 +46,8 @@ export function EventHome({ event: base }: { event: Event }) {
   const [layout, setLayout] = useState<PeopleLayout>("table");
   const [focus, setFocus] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(event.venue.selected);
+  const [me, setMe] = useState<Organiser>(SAMPLE_ORGANISER);
+  const [account, setAccount] = useState<AccountPage | null>(null);
   const openPeople = (v: PeopleView, id: string | null = null, l?: PeopleLayout) => { setView(v); setFocus(id); if (l) setLayout(l); setSheet(true); };
   const done = useMemo<MilestoneId[]>(() => {
     const sp = sponsorSummary(guests);
@@ -78,6 +82,8 @@ export function EventHome({ event: base }: { event: Event }) {
     { name: "Sponsors", kind: "Action", run: () => openPeople("sponsors", null, "table") },
     { name: dark ? "Switch to light mode" : "Switch to dark mode", kind: "Action", run: () => setDark((d) => !d) },
     { name: "Copy event link", kind: "Action", run: copyLink },
+    { name: "Your profile", kind: "Account", run: () => setAccount("profile") },
+    { name: "Settings", kind: "Account", run: () => setAccount("settings") },
     ...PHASES.map((p) => ({ name: p.label, kind: "Phase", run: () => setPhase(p.id) })),
     ...guests.map((g) => ({ name: g.name, kind: "Person", run: () => openPeople("everyone", g.id) })),
   ];
@@ -90,11 +96,12 @@ export function EventHome({ event: base }: { event: Event }) {
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-base font-semibold tracking-tight">{event.name}</h1>
-            <p className="text-[13px] text-muted-foreground">Sample event</p>
+            <p className="text-[13px] text-muted-foreground">Sample event, run by {me.name}</p>
           </div>
           <div className="flex items-center gap-2">
             <Segmented value={phase} options={PHASES} onChange={setPhase} />
             <button onClick={() => setDark((d) => !d)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} className="flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>
+            <AccountMenu name={me.name} dark={dark} eventsHref={preview ? null : "/events"} onOpen={setAccount} onDone={toast.show} />
           </div>
         </header>
 
@@ -107,6 +114,7 @@ export function EventHome({ event: base }: { event: Event }) {
         </AnimatePresence>
       </div>
       <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} layout={layout} setLayout={setLayout} />
+      <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} onDone={toast.show} />
       <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
       {toast.node}
     </div>
