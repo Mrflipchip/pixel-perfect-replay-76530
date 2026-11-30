@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
 import { PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
+import { MeshGradient } from "@paper-design/shaders-react";
 
 const PULSE: Pulse = { going: 182, capacity: 250, replied: 196, invited: 237, profiles: 118, newThisWeek: 23 };
 const RECENT = ["Amara Okafor", "Tunde Bello", "Sara Mensah", "Kofi Asante"];
@@ -87,9 +88,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
     <section className="surface overflow-hidden rounded-lg">
       <div className="glow relative overflow-hidden">
         <div aria-hidden className="animate-pan absolute inset-0 -z-10 transition-[background-image] duration-500" style={{ backgroundImage: `linear-gradient(120deg, oklch(0.5 0.16 ${h}), oklch(0.4 0.17 ${h + 24}), oklch(0.56 0.15 ${h - 18}), oklch(0.5 0.16 ${h}))` }} />
-        <span aria-hidden className="glow-bubble animate-drift-a -right-16 -top-20 size-64 opacity-60" style={{ backgroundColor: `oklch(0.68 0.19 ${h - 17})` }} />
-        <span aria-hidden className="glow-bubble animate-drift-b -bottom-24 -left-10 size-56 opacity-50" style={{ backgroundColor: `oklch(0.6 0.22 ${h + 28})` }} />
-        <span aria-hidden className="glow-bubble animate-drift-c left-1/3 top-1/4 size-36 opacity-35" style={{ backgroundColor: `oklch(0.86 0.1 ${h - 30})` }} />
+        <MeshGradient aria-hidden className="absolute inset-0 -z-10" colors={meshColours(s.hue)} distortion={0.8} swirl={0.35} grainOverlay={0.06} speed={0.35} />
       <div className="flex items-start gap-4 p-4 sm:p-5">
         <div className="flex w-12 shrink-0 flex-col items-center overflow-hidden rounded-md border bg-white/10 backdrop-blur-sm" aria-label="Event banner">
           <span className="h-1 w-full bg-white/70" />

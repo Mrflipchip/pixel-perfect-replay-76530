@@ -123,14 +123,20 @@ export const listedCount = (ls: Listing[]) => ls.filter((l) => l.status === "liv
 /* ---------- Event look: banner and colour ---------- */
 
 export const EVENT_HUES = [
-  { id: "blue", label: "Blue", hue: 255 },
-  { id: "indigo", label: "Indigo", hue: 275 },
-  { id: "violet", label: "Violet", hue: 300 },
-  { id: "teal", label: "Teal", hue: 190 },
-  { id: "amber", label: "Amber", hue: 55 },
+  { id: "blue", label: "Blue", hue: 255, hsl: 215 },
+  { id: "indigo", label: "Indigo", hue: 275, hsl: 235 },
+  { id: "violet", label: "Violet", hue: 300, hsl: 265 },
+  { id: "teal", label: "Teal", hue: 190, hsl: 180 },
+  { id: "amber", label: "Amber", hue: 55, hsl: 32 },
 ] as const;
 export type EventHue = (typeof EVENT_HUES)[number]["id"];
 export const hueOf = (id: EventHue) => EVENT_HUES.find((h) => h.id === id)?.hue ?? 275;
+/** Colour spots for the moving mesh gradient behind the countdown, built from the event colour. */
+export const meshColours = (id: EventHue) => {
+  const h = EVENT_HUES.find((x) => x.id === id)?.hsl ?? 215;
+  const w = (n: number) => (n + 360) % 360;
+  return [`hsl(${w(h)}, 72%, 30%)`, `hsl(${w(h)}, 85%, 52%)`, `hsl(${w(h + 24)}, 70%, 42%)`, `hsl(${w(h - 18)}, 90%, 68%)`];
+};
 
 /* ---------- Goals as targets ---------- */
 
