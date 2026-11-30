@@ -65,7 +65,7 @@ export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
           })}
         </ul>
         {!c.full && (
-          <button onClick={() => onDone(`Call out for ${c.open} more crew drafted for you to check`)} className="mt-3.5 flex h-8 w-full items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted">
+          <button onClick={() => onDone(`Call out for ${c.open} more crew drafted for you to check`)} className="mt-3.5 flex h-8 w-full items-center justify-center gap-2 rounded-md rim-pale text-[13px] font-medium">
             <UsersRound className="size-3.5" />Find {c.open} more
           </button>
         )}

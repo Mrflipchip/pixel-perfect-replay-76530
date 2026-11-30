@@ -344,3 +344,34 @@
 /* On a phone the bar keeps the menu and the prompt; phase and copy stay in the menu's list. */
 @media (max-width: 600px) { .quiet .notch-row > :nth-child(n + 3) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .quiet .notch, .quiet .notch-row, .quiet .notch-field, .quiet .notch-results { transition: none; animation: none; } }
+
+/* Rim buttons: a strip of brushed metal round a fill that stops short of the edge.
+   Main buttons are black in light mode and pale in dark mode; secondary buttons are the other way round. */
+.quiet .rim, .quiet .rim-pale {
+  --rim-metal: linear-gradient(in oklab 160deg, #fff 0%, #b7b9c1 26%, #f7f7f9 48%, #9a9ca5 72%, #e3e4e8 100%);
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 150ms cubic-bezier(0.23, 1, 0.32, 1), opacity 150ms;
+}
+.quiet .rim, .quiet.dim .rim-pale {
+  --rim-fill: #1b1b1e;
+  background: linear-gradient(in oklab, color-mix(in oklab, var(--rim-fill), #fff 18%), color-mix(in oklab, var(--rim-fill), #000 24%)) padding-box, var(--rim-metal) border-box;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.25), 0 1px 2px rgb(0 0 0 / 0.14), 0 0.7em 1.5em -0.7em rgb(0 0 0 / 0.55);
+  color: #fff;
+}
+.quiet .rim-pale, .quiet.dim .rim {
+  background: linear-gradient(#fff, #f6f6f7) padding-box, var(--rim-metal) border-box;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.12), 0 0.7em 1.5em -0.7em rgb(4 12 48 / 0.45);
+  color: #151515;
+}
+.quiet.dim .rim { box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.4), 0 0.7em 1.5em -0.7em rgb(0 0 0 / 0.8); }
+.quiet button.rim:not(:disabled):active, .quiet button.rim-pale:not(:disabled):active { transform: scale(0.96); transition-duration: 80ms; }
+.quiet .rim:focus-visible, .quiet .rim-pale:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 3px; }
+.quiet .rim:disabled, .quiet .rim-pale:disabled { opacity: 0.4; cursor: default; }
+@media (hover: hover) {
+  .quiet .rim:not(:disabled):hover, .quiet.dim .rim-pale:not(:disabled):hover { filter: brightness(1.18); }
+  .quiet .rim-pale:not(:disabled):hover, .quiet.dim .rim:not(:disabled):hover { filter: brightness(0.97); }
+}
+@media (prefers-reduced-motion: reduce) { .quiet .rim, .quiet .rim-pale { transition: none; } }

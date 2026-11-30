@@ -166,8 +166,8 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
 }
 
 const BTN = {
-  ink: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/85",
-  line: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border bg-background px-3 text-[13px] font-medium hover:bg-muted",
+  ink: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md rim px-3 text-[13px] font-medium",
+  line: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md rim-pale px-3 text-[13px] font-medium",
   ghost: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
   sm: "",
 };
@@ -385,13 +385,13 @@ function Listings({ event, s }: { event: Event; s: Shared }) {
                 <p className="truncate text-[11px] text-muted-foreground">{when}, {event.city}</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full bg-[oklch(0.65_0.15_150)]" />{l.detail}</span>
-                  <span className="rounded-md bg-foreground px-2 py-1 text-[11px] font-medium text-background">{EMBED[l.platform].cta}</span>
+                  <span className="rounded-md rim px-2 py-1 text-[11px] font-medium">{EMBED[l.platform].cta}</span>
                 </div>
               </div>
             ) : (
               <div className="flex h-[9.5rem] flex-col items-center justify-center gap-2 p-3 text-center">
                 <p className="text-[13px] text-muted-foreground">Not on {l.platform} yet</p>
-                <button onClick={() => setAdding((a) => !a)} className="inline-flex items-center gap-1 rounded-md border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted"><Plus className="size-3" />Add link</button>
+                <button onClick={() => setAdding((a) => !a)} className="inline-flex items-center gap-1 rounded-md rim-pale px-2.5 py-1 text-xs font-medium"><Plus className="size-3" />Add link</button>
               </div>
             )}
           </figure>
@@ -403,7 +403,7 @@ function Listings({ event, s }: { event: Event; s: Shared }) {
             <div className="mt-2 flex items-center gap-2 rounded-lg border bg-background p-1 pl-3 focus-within:border-foreground/30">
               <Link2 className="size-4 shrink-0 text-muted-foreground" />
               <input autoFocus value={link} onChange={(e) => { setLink(e.target.value); setErr(false); }} placeholder="Paste your Partiful event link" aria-label="Partiful event link" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
-              <button type="submit" disabled={!link.trim()} className="rounded-[3px] bg-foreground px-3 py-1.5 text-[13px] font-medium text-background hover:bg-foreground/85 disabled:opacity-30">Add</button>
+              <button type="submit" disabled={!link.trim()} className="rounded-md rim px-3 py-1.5 text-[13px] font-medium disabled:opacity-30">Add</button>
             </div>
             {err && <p className="mt-1.5 text-xs text-primary">That doesn't look like a Partiful link. It should start with https://partiful.com</p>}
           </motion.form>
@@ -484,7 +484,7 @@ function UpNextList({ event, onDone, onPick }: { event: Event; onDone: Notify; o
 function Actions({ primary, onPrimary, onLater }: { primary: string; onPrimary: () => void; onLater: () => void }) {
   return (
     <div className="mt-3 flex gap-2">
-      <button onClick={onPrimary} className="h-8 rounded-md bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/85">{primary}</button>
+      <button onClick={onPrimary} className="h-8 rounded-md rim px-3 text-[13px] font-medium">{primary}</button>
       <button onClick={onLater} className="h-8 rounded-md px-3 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Later</button>
     </div>
   );
@@ -500,7 +500,7 @@ function People({ event, s }: { event: Event; s: Shared }) {
           <h2 className="text-sm font-semibold">People</h2>
           <p className="text-[13px] text-muted-foreground">Guests and sponsors, +{PULSE.newThisWeek} this week</p>
         </div>
-        <button onClick={() => s.openPeople("everyone", null, "table")} className="inline-flex shrink-0 items-center gap-1 rounded-md border bg-background px-2.5 py-1 text-[13px] font-medium hover:bg-muted"><Users className="size-3.5" />All people <span className="text-muted-foreground tabular-nums">{s.people.length}</span></button>
+        <button onClick={() => s.openPeople("everyone", null, "table")} className="inline-flex shrink-0 items-center gap-1 rounded-md rim-pale px-2.5 py-1 text-[13px] font-medium"><Users className="size-3.5" />All people <span className="text-muted-foreground tabular-nums">{s.people.length}</span></button>
       </div>
       <div className="surface grid divide-y rounded-lg sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <Tile label="Going" sub={goal ? `goal ${goal.target}, ${PULSE.capacity} spots` : `of ${PULSE.capacity} spots`}><AnimatedNumber value={PULSE.going} /><Bar value={goal ? goal.share : going} className="mt-3" /></Tile>
@@ -567,7 +567,7 @@ function MoneyCard({ event, onDone }: { event: Event; onDone: Notify }) {
                       <li key={o.who} className="flex items-center gap-3">
                         <span className="min-w-0 flex-1"><span className="block font-medium">{o.who}</span><span className="block text-muted-foreground">{o.what}</span></span>
                         <span className="font-medium tabular-nums">{gbp(o.amount)}</span>
-                        <button onClick={() => onDone(`Nudge to ${o.who} drafted for you to check`)} className="rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted">Nudge</button>
+                        <button onClick={() => onDone(`Nudge to ${o.who} drafted for you to check`)} className="rounded-md rim-pale px-2.5 py-1 text-xs font-medium">Nudge</button>
                       </li>
                     ))}
                   </ul>
@@ -643,8 +643,8 @@ function Night({ event, now, onDone }: { event: Event; now: Date | null; onDone:
         <p className="mt-1 text-[40px] font-medium leading-none tracking-[-0.04em]"><AnimatedNumber value={inside} /><span className="text-lg text-muted-foreground"> / {PULSE.going}</span></p>
         <div className="mt-4 h-1 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-primary" style={{ width: `${pulseShare(inside, PULSE.going)}%` }} /></div>
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <button onClick={() => onDone("Door scanner opens here once the event is live")} className="flex h-9 items-center justify-center gap-2 rounded-md bg-foreground text-[13px] font-medium text-background hover:bg-foreground/85"><ScanLine className="size-4" />Open door scanner</button>
-          <button onClick={() => onDone("Message to everyone inside queued")} className="flex h-9 items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted"><MessageSquareText className="size-4" />Message the room</button>
+          <button onClick={() => onDone("Door scanner opens here once the event is live")} className="flex h-9 items-center justify-center gap-2 rounded-md rim text-[13px] font-medium"><ScanLine className="size-4" />Open door scanner</button>
+          <button onClick={() => onDone("Message to everyone inside queued")} className="flex h-9 items-center justify-center gap-2 rounded-md rim-pale text-[13px] font-medium"><MessageSquareText className="size-4" />Message the room</button>
         </div>
       </section>
       <section>
@@ -705,12 +705,12 @@ function After({ event, onDone }: { event: Event; onDone: (t: string, undo?: () 
         {[{ t: "Thank you note to 135 guests", d: "With photos and next date", a: "Send thank you" }, { t: "Pay your 6 crew", d: "Hours logged on the night", a: "Review hours" }, { t: "Report for Northwind Bank", d: "Turnout and who they met", a: "Open report" }].map((w) => (
           <div key={w.t} className="flex items-center gap-3 px-3.5 py-3">
             <span className="min-w-0 flex-1"><span className="block font-medium">{w.t}</span><span className="block text-[13px] text-muted-foreground">{w.d}</span></span>
-            <button onClick={() => onDone(`${w.a}: sample only`)} className="h-8 rounded-md border px-3 text-[13px] font-medium hover:bg-muted">{w.a}</button>
+            <button onClick={() => onDone(`${w.a}: sample only`)} className="h-8 rounded-md rim-pale px-3 text-[13px] font-medium">{w.a}</button>
           </div>
         ))}
         </div>
       </section>
-      <button onClick={() => onDone("New event started from this one")} className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-foreground text-[13px] font-medium text-background hover:bg-foreground/85"><Repeat className="size-4" />Run it again</button>
+      <button onClick={() => onDone("New event started from this one")} className="flex h-9 w-full items-center justify-center gap-2 rounded-md rim text-[13px] font-medium"><Repeat className="size-4" />Run it again</button>
     </>
   );
 }
