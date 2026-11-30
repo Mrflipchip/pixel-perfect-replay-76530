@@ -141,7 +141,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <p className="mt-1 text-sm">{person.wants}</p>
                   </div>
                   <div className="mt-4 grid grid-cols-2 gap-2">
-                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex h-9 items-center justify-center gap-2 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"><MessageSquareText className="size-4" />Message</button>
+                    <button onClick={() => onDone(`Message to ${person.name} drafted for you to check`)} className="flex h-9 items-center justify-center gap-2 rounded-md bg-foreground text-[13px] font-medium text-background hover:bg-foreground/85"><MessageSquareText className="size-4" />Message</button>
                     <button onClick={() => toggleVip(person)} className="flex h-9 items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted"><Star className="size-4" />{person.vip ? "Remove VIP" : "Tag VIP"}</button>
                   </div>
                 </motion.div>
@@ -173,7 +173,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-background p-1 pl-3 focus-within:border-foreground/30">
                       <Search className="size-4 shrink-0 text-muted-foreground" />
                       <input value={text} onChange={(e) => { setText(e.target.value); if (!e.target.value) setQuestion(""); }} placeholder={view === "sponsors" ? "Ask about your sponsors" : "Ask about your people"} aria-label="Ask about your people" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
-                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-[3px] bg-primary text-primary-foreground disabled:opacity-30"><ArrowUp className="size-4" /></button>
+                      <button type="submit" disabled={!text.trim()} aria-label="Ask" className="flex size-8 items-center justify-center rounded-[3px] bg-foreground text-background disabled:opacity-30"><ArrowUp className="size-4" /></button>
                     </form>
                     {!question && (
                       <div className="mt-2 flex flex-wrap gap-1.5">

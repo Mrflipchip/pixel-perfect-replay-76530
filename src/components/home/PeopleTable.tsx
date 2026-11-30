@@ -77,7 +77,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
         <button
           onClick={() => (empty.length ? run(empty) : onDone("Everyone's details are filled in"))}
           disabled={running > 0}
-          className="flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+          className="flex h-7 items-center gap-1.5 rounded-md bg-foreground px-2.5 font-medium text-background transition-colors hover:bg-foreground/85 disabled:opacity-60"
         >
           {running ? <Loader2 className="size-3.5 animate-spin" /> : <Play className="size-3 fill-current" />}
           {running ? `Filling ${running}` : empty.length ? `Fill column (${empty.length})` : "All filled"}

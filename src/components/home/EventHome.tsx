@@ -139,7 +139,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
 }
 
 const BTN = {
-  ink: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary/90",
+  ink: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/85",
   line: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md border bg-background px-3 text-[13px] font-medium hover:bg-muted",
   ghost: "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground",
   sm: "",
@@ -268,7 +268,7 @@ function TalkDock({ event, onDone }: { event: Event; onDone: Notify }) {
         )}
         <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-background p-1 pl-3.5 shadow-sm focus-within:border-foreground/30">
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Tell your event what you need" aria-label="Tell your event what you need" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
-          <button type="submit" disabled={!text.trim()} aria-label="Send" className="flex size-8 items-center justify-center rounded-[3px] bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-30"><ArrowUp className="size-4" /></button>
+          <button type="submit" disabled={!text.trim()} aria-label="Send" className="flex size-8 items-center justify-center rounded-[3px] bg-foreground text-background hover:bg-foreground/85 disabled:opacity-30"><ArrowUp className="size-4" /></button>
         </form>
       </div>
     </div>
@@ -381,7 +381,7 @@ function Listings({ event, s }: { event: Event; s: Shared }) {
             <div className="mt-2 flex items-center gap-2 rounded-lg border bg-background p-1 pl-3 focus-within:border-foreground/30">
               <Link2 className="size-4 shrink-0 text-muted-foreground" />
               <input autoFocus value={link} onChange={(e) => { setLink(e.target.value); setErr(false); }} placeholder="Paste your Partiful event link" aria-label="Partiful event link" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
-              <button type="submit" disabled={!link.trim()} className="rounded-[3px] bg-primary px-3 py-1.5 text-[13px] font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-30">Add</button>
+              <button type="submit" disabled={!link.trim()} className="rounded-[3px] bg-foreground px-3 py-1.5 text-[13px] font-medium text-background hover:bg-foreground/85 disabled:opacity-30">Add</button>
             </div>
             {err && <p className="mt-1.5 text-xs text-primary">That doesn't look like a Partiful link. It should start with https://partiful.com</p>}
           </motion.form>
@@ -462,7 +462,7 @@ function UpNextList({ event, onDone, onPick }: { event: Event; onDone: Notify; o
 function Actions({ primary, onPrimary, onLater }: { primary: string; onPrimary: () => void; onLater: () => void }) {
   return (
     <div className="mt-3 flex gap-2">
-      <button onClick={onPrimary} className="h-8 rounded-md bg-primary px-3 text-[13px] font-medium text-primary-foreground hover:bg-primary/90">{primary}</button>
+      <button onClick={onPrimary} className="h-8 rounded-md bg-foreground px-3 text-[13px] font-medium text-background hover:bg-foreground/85">{primary}</button>
       <button onClick={onLater} className="h-8 rounded-md px-3 text-[13px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Later</button>
     </div>
   );
@@ -622,7 +622,7 @@ function Night({ event, now, onDone }: { event: Event; now: Date | null; onDone:
         <p className="mt-1 text-[40px] font-medium leading-none tracking-[-0.04em]"><AnimatedNumber value={inside} /><span className="text-lg text-muted-foreground"> / {PULSE.going}</span></p>
         <div className="mt-4 h-1 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-primary" style={{ width: `${pulseShare(inside, PULSE.going)}%` }} /></div>
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <button onClick={() => onDone("Door scanner opens here once the event is live")} className="flex h-9 items-center justify-center gap-2 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"><ScanLine className="size-4" />Open door scanner</button>
+          <button onClick={() => onDone("Door scanner opens here once the event is live")} className="flex h-9 items-center justify-center gap-2 rounded-md bg-foreground text-[13px] font-medium text-background hover:bg-foreground/85"><ScanLine className="size-4" />Open door scanner</button>
           <button onClick={() => onDone("Message to everyone inside queued")} className="flex h-9 items-center justify-center gap-2 rounded-md border text-[13px] font-medium hover:bg-muted"><MessageSquareText className="size-4" />Message the room</button>
         </div>
       </section>
@@ -689,7 +689,7 @@ function After({ event, onDone }: { event: Event; onDone: (t: string, undo?: () 
         ))}
         </div>
       </section>
-      <button onClick={() => onDone("New event started from this one")} className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-primary text-[13px] font-medium text-primary-foreground hover:bg-primary/90"><Repeat className="size-4" />Run it again</button>
+      <button onClick={() => onDone("New event started from this one")} className="flex h-9 w-full items-center justify-center gap-2 rounded-md bg-foreground text-[13px] font-medium text-background hover:bg-foreground/85"><Repeat className="size-4" />Run it again</button>
     </>
   );
 }

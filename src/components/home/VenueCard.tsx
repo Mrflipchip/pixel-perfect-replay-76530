@@ -59,7 +59,7 @@ export function VenueCard({ venues, picked, onPick, onDone }: { venues: VenueDet
                 onPick(next);
                 onDone(next ? `${v.name} picked as your venue` : "Venue unpicked", () => onPick(before));
               }}
-              className={cn("mt-2.5 h-8 w-full rounded-md text-[13px] font-medium transition-colors", picked === v.name ? "border bg-background text-foreground hover:bg-muted" : "bg-primary text-primary-foreground hover:bg-primary/90")}
+              className={cn("mt-2.5 h-8 w-full rounded-md text-[13px] font-medium transition-colors", picked === v.name ? "border bg-background text-foreground hover:bg-muted" : "bg-foreground text-background hover:bg-foreground/85")}
             >
               {picked === v.name ? "Picked, tap to undo" : "Pick this venue"}
             </button>
