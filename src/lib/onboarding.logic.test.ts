@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
+import { chipsFor, detectEventLink, countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
 
 describe("onboarding rules", () => {
   it("fallback follows the fixed order and skips known facts", () => {
@@ -13,7 +13,8 @@ describe("onboarding rules", () => {
   it("done only when every step is known or Open", () => {
     const most = { source: "Neither", kind: "Networking", goals: "Open", name: "X", date: "2026-12-01", venue: "Open", people: "250", budget: "£2000" };
     expect(isDone(most, 3)).toBe(false);
-    expect(isDone({ ...most, help: "Open" }, 3)).toBe(true);
+    expect(isDone({ ...most, help: "Open" }, 3)).toBe(false);
+    expect(isDone({ ...most, help: "Open", files: "Open" }, 3)).toBe(true);
   });
 
   it("people is stored as a plain number", () => {
@@ -58,8 +59,8 @@ describe("chat upgrade", () => {
     expect(splitName("When is X?", "X")).toEqual([{ text: "When is ", em: false }, { text: "X", em: true }, { text: "?", em: false }]);
   });
   it("countdown runs down to Last one and All set", () => {
-    expect(countdownLabel({}, false)).toBe("10 more");
-    expect(countdownLabel({ source: "Neither", stage: "Planning", kind: "a", goals: "a", name: "a", date: "a", venue: "a", people: "1", pricing: "Free" }, false)).toBe("Last one");
+    expect(countdownLabel({}, false)).toBe("11 more");
+    expect(countdownLabel({ source: "Neither", stage: "Planning", kind: "a", goals: "a", name: "a", date: "a", venue: "a", people: "1", pricing: "Free", help: "Open" }, false)).toBe("Last one");
     expect(countdownLabel({}, true)).toBe("All set");
   });
   it("headcount keeps a number for the dashboard and the range for display", () => {
@@ -73,5 +74,26 @@ describe("planned steps", () => {
     const { stepKnown } = await import("./onboarding.logic");
     expect(stepKnown("money", { pricing: "Paid" })).toBe(true);
     expect(stepKnown("help", {})).toBe(false);
+  });
+});
+
+describe("tailored onboarding", () => {
+  it("reads which site a pasted event link is on", () => {
+    expect(detectEventLink("https://lu.ma/founders-night")).toBe("Luma");
+    expect(detectEventLink("luma.com/event/evt-123")).toBe("Luma");
+    expect(detectEventLink("https://www.eventbrite.co.uk/e/founders-night-tickets-123")).toBe("Eventbrite");
+    expect(detectEventLink("eventbrite.com/e/abc")).toBe("Eventbrite");
+    expect(detectEventLink("https://partiful.com/e/abc")).toBeNull();
+    expect(detectEventLink("lu.ma.example.com/x")).toBeNull();
+    expect(detectEventLink("Luma")).toBeNull();
+    expect(detectEventLink("my event on lu.ma")).toBeNull();
+  });
+  it("asks for files last, and the upload fills the files answer", () => {
+    const rest = { stage: "Planning", source: "Neither", kind: "Party", goals: "Open", name: "X", date: "2026-12-01", venue: "Open", people: "80", pricing: "Free", help: "Volunteers" };
+    const q = fallbackQuestion(rest);
+    expect(q?.id).toBe("files");
+    expect(q && chipsFor(q).key).toBe("files");
+    expect(fallbackQuestion({ ...rest, files: "2 files" })).toBeNull();
+    expect(pillValue("files", { files: "2 files" })).toBe("2 files");
   });
 });

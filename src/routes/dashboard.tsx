@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { EventHome } from "@/components/home/EventHome";
 import { SAMPLE_EVENT, applyFacts, type Event } from "@/lib/event";
-import { loadFacts } from "@/lib/event-store";
+import { loadFacts, loadOnboardingFiles, onboardingFileUrl } from "@/lib/event-store";
+import { filesFromOnboarding, type EventFile } from "@/lib/event-home";
+import type { Facts } from "@/lib/onboarding.logic";
 
 /** The organiser's event home: countdown, what's next, people and what's in hand, with the talk bar at the bottom. */
 export const Route = createFileRoute("/dashboard")({
@@ -21,6 +23,12 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardPage() {
   const [event, setEvent] = useState<Event>(SAMPLE_EVENT);
-  useEffect(() => setEvent((e) => applyFacts(e, loadFacts())), []);
-  return <EventHome event={event} />;
+  const [tailor, setTailor] = useState<{ facts: Facts; files: EventFile[] } | undefined>(undefined);
+  useEffect(() => {
+    const facts = loadFacts();
+    setEvent((e) => applyFacts(e, facts));
+    // Onboarding answers decide which cards lead; files added there land in the Files card.
+    setTailor({ facts, files: filesFromOnboarding(loadOnboardingFiles(), onboardingFileUrl) });
+  }, []);
+  return <EventHome event={event} tailor={tailor} />;
 }

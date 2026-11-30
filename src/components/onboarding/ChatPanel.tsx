@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp, Check, Mic, Square, Upload } from "lucide-react";
+import { ArrowUp, Check, FileUp, Mic, Square, Upload } from "lucide-react";
+import { saveOnboardingFiles } from "@/lib/event-store";
 import {
   chipsFor,
+  detectEventLink,
   eventName,
   splitName,
   type AnswerPayload,
@@ -84,6 +86,7 @@ type Props = {
 
 export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit, sessionId, onImported, importNote }: Props) {
   const [platform, setPlatform] = useState<"Luma" | "Eventbrite" | null>(null);
+  const [pasted, setPasted] = useState("");
   const reduced = useReducedMotion();
   const [typedDone, setTypedDone] = useState(false);
   const [skipTyping, setSkipTyping] = useState(false);
@@ -92,6 +95,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
   const [modify, setModify] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const docs = useRef<HTMLInputElement>(null);
   const speech = useSpeech((t) => send(t));
   const name = eventName(facts);
   const qKey = question ? `${question.id}:${question.text}` : "done";
@@ -101,6 +105,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
     setSkipTyping(false);
     setPicked([]);
     setPlatform(null);
+    setPasted("");
     if (question) setModify(false);
   }, [qKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -115,6 +120,9 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
     if (!v || loading || !question) return;
     setText("");
     if (question.id === "source") {
+      // A pasted link goes straight into that site's import, already filled in.
+      const site = detectEventLink(v);
+      if (site) { setPasted(v); setPlatform(site); return; }
       if (/^luma$/i.test(v)) { setPlatform("Luma"); return; }
       if (/^eventbrite$/i.test(v)) { setPlatform("Eventbrite"); return; }
       if (/^neither$/i.test(v)) { onAnswer({ text: "Neither", fields: { source: "Neither" } }); return; }
@@ -146,6 +154,13 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
       text: `Uploaded ${f.name}: ${rows} rows. Columns: ${lines[0] ?? ""}. Sample: ${lines.slice(1, 4).join(" | ")}`.slice(0, 3500),
       fields: { guests: `${rows} rows` },
     });
+  };
+
+  const onDocs = (list: FileList) => {
+    const kept = saveOnboardingFiles(Array.from(list));
+    if (!kept.length) return;
+    const n = kept.length;
+    onAnswer({ text: `Added ${n} ${n === 1 ? "file" : "files"}: ${kept.map((f) => f.name).join(", ")}`.slice(0, 600), fields: { files: `${n} ${n === 1 ? "file" : "files"}` } });
   };
 
   const outline = "border-primary-foreground/60 text-primary-foreground hover:border-primary-foreground";
@@ -216,11 +231,16 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
             </div>
           )}
 
-          {ready && platform && question?.id === "source" && <SourceImport key={platform} source={platform} sessionId={sessionId} onSaved={onImported} onDone={(fields) => { setPlatform(null); onAnswer({ text: fields.name ? `Use ${fields.source}: ${fields.name}` : fields.source ?? "Neither", fields }); }} />}
+          {ready && platform && question?.id === "source" && <SourceImport key={platform} source={platform} initialLink={pasted} sessionId={sessionId} onSaved={onImported} onDone={(fields) => { setPlatform(null); onAnswer({ text: fields.name ? `Use ${fields.source}: ${fields.name}` : fields.source ?? "Neither", fields }); }} />}
 
           {ready && !platform && !isWhen && !isPeople && (
             <div className="flex flex-wrap items-center gap-2">
-              {question?.type === "upload" && (
+              {question?.type === "upload" && question.id === "files" && (
+                <motion.button type="button" {...pop(0)} whileTap={{ scale: 1.05 }} className={cn(chipBase, outline)} onClick={() => docs.current?.click()}>
+                  <FileUp className="h-3.5 w-3.5" /> Add files
+                </motion.button>
+              )}
+              {question?.type === "upload" && question.id !== "files" && (
                 <motion.button type="button" {...pop(0)} whileTap={{ scale: 1.05 }} className={cn(chipBase, outline)} onClick={() => file.current?.click()}>
                   <Upload className="h-3.5 w-3.5" /> Upload CSV
                 </motion.button>
@@ -276,6 +296,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
       </div>
 
       <input ref={file} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])} />
+      <input ref={docs} type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.key,.pages,.txt,.md,.png,.jpg,.jpeg" aria-label="Add files" className="hidden" onChange={(e) => { if (e.target.files?.length) onDocs(e.target.files); e.target.value = ""; }} />
 
       <form
         onSubmit={(e) => {
@@ -288,7 +309,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
           ref={input}
           value={speech.listening ? speech.interim : text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={speech.listening ? "Listening" : question ? "Type an answer" : "All done"}
+          placeholder={speech.listening ? "Listening" : question?.id === "source" ? "Paste a Luma or Eventbrite link" : question ? "Type an answer" : "All done"}
           disabled={!question || !!platform}
           aria-label="Your answer"
           className="min-w-0 flex-1 bg-transparent py-2 text-base text-primary-foreground outline-none placeholder:text-muted-foreground"

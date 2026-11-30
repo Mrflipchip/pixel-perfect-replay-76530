@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
 import { SAMPLE_EVENT as SE } from "@/lib/event";
 import { mapboxToken, mapboxLight, MAPBOX_STYLE, pinCaption, venueBounds, SAMPLE_VENUES as VENUES_FOR_MAP } from "@/lib/event-home";
-import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, sponsorGoal, sponsorTiers, fileAsked, fileGroupFor, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
+import { filesFromOnboarding, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, sponsorGoal, sponsorTiers, fileAsked, fileGroupFor, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
 
@@ -264,5 +264,34 @@ describe("Mapbox venue map", () => {
       expect(v.lat).toBeLessThan(n);
     }
     expect(venueBounds([])).toBeNull();
+  });
+});
+
+describe("Home tailored by onboarding", () => {
+  it("builds the organiser profile from the answers", () => {
+    const o = organiserFromFacts({ kind: "Meetup", people: "120", help: "Finding sponsors, Volunteers" }, SAMPLE_ORGANISER);
+    expect(o.kinds).toEqual(["Community"]);
+    expect(o.size).toBe("l");
+    expect(o.help).toEqual(["Finding sponsors", "Volunteers"]);
+    expect(organiserFromFacts({ kind: "Open", people: "Open" }, SAMPLE_ORGANISER)).toMatchObject({ kinds: SAMPLE_ORGANISER.kinds, size: SAMPLE_ORGANISER.size, help: [] });
+    expect(organiserFromFacts({ people: "30" }, SAMPLE_ORGANISER).size).toBe("s");
+  });
+  it("leads with what they asked for help with", () => {
+    const leads = homeLeads(organiserFromFacts({ kind: "Party", help: "Finding a venue, Budget" }, SAMPLE_ORGANISER));
+    expect(leads.slice(0, 2)).toEqual(["Venue", "Money"]);
+    expect(sectionOrder(leads).slice(0, 3)).toEqual(["Venue", "Money", "Crew"]);
+    expect(sectionOrder([])).toEqual([...MOVABLE_SECTIONS]);
+    expect(sectionOrder(["Sponsors", "People"]).filter((s) => s === "People")).toHaveLength(1);
+  });
+  it("only tailors when onboarding said something", () => {
+    expect(tailorsHome({})).toBe(false);
+    expect(tailorsHome({ kind: "Open" })).toBe(false);
+    expect(tailorsHome({ help: "Programme" })).toBe(true);
+  });
+  it("sorts onboarding files into the Files card", () => {
+    const fs = filesFromOnboarding([{ id: "a", name: "Run of show.pdf", bytes: 2048 }, { id: "b", name: "Sponsor deck.pptx", bytes: 3_000_000 }], (id) => (id === "a" ? "blob:x" : undefined));
+    expect(fs.map((f) => f.group)).toEqual(["Agenda", "Sponsor decks"]);
+    expect(fs[0]?.url).toBe("blob:x");
+    expect(fs[1] && "url" in fs[1]).toBe(false);
   });
 });

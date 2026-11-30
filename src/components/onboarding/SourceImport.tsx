@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { MAX_BYTES, MAX_ROWS, parseCsv, mapLumaRows, venueLine, validateLumaUrl 
 import { parseEventbriteCsv, mapEventbriteRows, validateEventbriteLink, type EventbriteResult } from "@/lib/eventbrite-import";
 import { importedEventFacts, type Facts, type ImportedEvent } from "@/lib/onboarding.logic";
 
-type Props = { source: "Luma" | "Eventbrite"; sessionId: string | null; onSaved: (id: string, facts: Facts) => void; onDone: (facts: Facts) => void };
+type Props = { source: "Luma" | "Eventbrite"; initialLink?: string; sessionId: string | null; onSaved: (id: string, facts: Facts) => void; onDone: (facts: Facts) => void };
 const inputStyle = "mt-1 h-10 w-full min-w-0 rounded-lg border border-primary-foreground/30 bg-primary px-3 text-sm text-primary-foreground outline-none focus:border-accent-glow";
 const primary = "bg-accent-glow text-primary hover:bg-accent-glow/90";
 const outline = "border border-primary-foreground/50 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground";
@@ -22,14 +22,14 @@ function localDate(iso: string | null): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-export function SourceImport({ source, sessionId, onSaved, onDone }: Props) {
+export function SourceImport({ source, initialLink = "", sessionId, onSaved, onDone }: Props) {
   const fetchLuma = useServerFn(lumaFetchEvent);
   const saveLuma = useServerFn(lumaSaveEvent);
   const importLuma = useServerFn(lumaImportGuests);
   const saveEventbrite = useServerFn(eventbriteSaveEvent);
   const importEventbrite = useServerFn(eventbriteImportGuests);
   const linkEvent = useServerFn(linkOnboardingEvent);
-  const [form, setForm] = useState<ImportedEvent>({ name: "", date: "", venue: "", city: "", capacity: "", link: "" });
+  const [form, setForm] = useState<ImportedEvent>({ name: "", date: "", venue: "", city: "", capacity: "", link: initialLink.trim() });
   const [showDetails, setShowDetails] = useState(source === "Eventbrite");
   const [lumaId, setLumaId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -41,6 +41,14 @@ export function SourceImport({ source, sessionId, onSaved, onDone }: Props) {
   const [preview, setPreview] = useState<EventbriteResult | null>(null);
   const [result, setResult] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+
+  // A pasted Luma link is read straight away, so the organiser only checks the details.
+  const autoRead = useRef(false);
+  useEffect(() => {
+    if (source !== "Luma" || !initialLink.trim() || autoRead.current) return;
+    autoRead.current = true;
+    void read();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function read() {
     setBusy(true); setError(null);

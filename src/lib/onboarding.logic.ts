@@ -29,6 +29,7 @@ export const FACT_KEYS = [
   "sponsors",
   "volunteers",
   "programme",
+  "files",
 ] as const;
 export type FactKey = (typeof FACT_KEYS)[number];
 export type Facts = Partial<Record<FactKey, string>>;
@@ -94,11 +95,12 @@ export const GROUPS: Record<string, FactKey[]> = {
   people: ["people"],
   money: ["pricing", "budget"],
   help: ["help"],
+  files: ["files"],
 };
 
 const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = [
   { id: "source", isKnown: (f) => ["Luma", "Eventbrite", "Neither"].includes(f.source ?? ""),
-    q: { id: "source", type: "choice", text: "Is your event already on Luma or Eventbrite?", choices: ["Luma", "Eventbrite"], escape: "Neither" } },
+    q: { id: "source", type: "choice", text: "Paste your event link, or tell us where it is listed", helper: "A Luma or Eventbrite link fills in most of this for you.", choices: ["Luma", "Eventbrite"], escape: "Neither" } },
   {
     id: "guests",
     isKnown: (f) => f.stage !== "Running" || !!f.guests,
@@ -174,6 +176,17 @@ const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = 
       escape: "Not sure",
     },
   },
+  {
+    id: "files",
+    isKnown: (f) => !!f.files,
+    q: {
+      id: "files",
+      type: "upload",
+      text: "Any files for the event?",
+      helper: "An agenda, newsletter, booklet or sponsor deck. They get sorted for you.",
+      escape: "Not now",
+    },
+  },
 ];
 
 export function fallbackQuestion(facts: Facts): Question | null {
@@ -234,10 +247,10 @@ export function countdownLabel(f: Facts, done: boolean): string {
   return n <= 1 ? "Last one" : `${n} more`;
 }
 
-export const STEP_ORDER = ["stage", "source", "guests", "kind", "goals", "name", "when", "where", "people", "money", "help"] as const;
+export const STEP_ORDER = ["stage", "source", "guests", "kind", "goals", "name", "when", "where", "people", "money", "help", "files"] as const;
 export const STEP_LABEL: Record<string, string> = {
   stage: "Stage", source: "Source", guests: "Guests", kind: "Type", goals: "Goals", name: "Name",
-  when: "When", where: "Where", people: "People", money: "Price", help: "Help",
+  when: "When", where: "Where", people: "People", money: "Price", help: "Help", files: "Files",
 };
 
 /** Short display for an ISO date, e.g. Sat 28 Nov. */
@@ -367,7 +380,7 @@ export function freeTextFields(questionId: string, text: string): Facts {
 export function chipsFor(q: Question): { chips: string[]; multi: boolean; key: FactKey | null } {
   if (q.id === "stage") return { chips: q.choices ?? [], multi: false, key: "stage" };
   if (q.type === "money") return { chips: ["Free", "Paid"], multi: false, key: "pricing" };
-  if (q.type === "upload") return { chips: [], multi: false, key: "guests" };
+  if (q.type === "upload") return { chips: [], multi: false, key: q.id === "files" ? "files" : "guests" };
   const g = GROUPS[q.id];
   const key: FactKey | null = FREE_TEXT_KEY[q.id] ?? (g && g.length === 1 ? (g[0] ?? null) : null);
   if (q.type === "choice" || q.type === "multi" || q.type === "number")
@@ -423,4 +436,15 @@ export function importCookieKey(cookie: string | undefined, eventId: string): st
 export function importedLine(f: Facts): string {
   const details = [f.name, f.date ? shortDate(f.date) : null, f.people ? `${f.people} people` : null].filter(Boolean).join(", ");
   return `Got it from ${f.source}: ${details}.`;
+}
+
+/** Which listing site a pasted event link belongs to, so the import can start straight from it. */
+export function detectEventLink(text: string): "Luma" | "Eventbrite" | null {
+  const t = text.trim();
+  if (!t || /\s/.test(t)) return null;
+  let host: string;
+  try { host = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`).hostname.toLowerCase(); } catch { return null; }
+  if (host === "lu.ma" || host === "luma.com" || host.endsWith(".luma.com") || host.endsWith(".lu.ma")) return "Luma";
+  if (/(^|\.)eventbrite\.[a-z.]+$/.test(host)) return "Eventbrite";
+  return null;
 }

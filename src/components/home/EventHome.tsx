@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_FILES, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type EventFile, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
+import type { Facts } from "@/lib/onboarding.logic";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_FILES, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewSummary, homeLeads, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, type MovableSection, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type EventFile, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
 import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
@@ -26,7 +27,8 @@ const IN_HAND = [
 ];
 
 /** `preview` is the private mockup page, where links to other pages of the app have nowhere to go. */
-export function EventHome({ event: base, preview = false }: { event: Event; preview?: boolean }) {
+/** `tailor` carries the onboarding answers and files, so the home leads with what this organiser needs. */
+export function EventHome({ event: base, preview = false, tailor }: { event: Event; preview?: boolean; tailor?: { facts: Facts; files: EventFile[] } | undefined }) {
   const [now, setNow] = useState<Date | null>(null);
   const [phase, setPhase] = useState<Phase>("before");
   const [date, setDate] = useState(base.date);
@@ -48,9 +50,18 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
   const [layout, setLayout] = useState<PeopleLayout>("table");
   const [focus, setFocus] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(event.venue.selected);
-  const [me, setMe] = useState<Organiser>(SAMPLE_ORGANISER);
+  const [me, setMeRaw] = useState<Organiser>(SAMPLE_ORGANISER);
+  // The sample home keeps its order until onboarding answers or a profile edit say what leads.
+  const [tailored, setTailored] = useState(false);
+  const setMe = (o: Organiser) => { setMeRaw(o); setTailored(true); };
   const [account, setAccount] = useState<AccountPage | null>(null);
   const [files, setFiles] = useState<EventFile[]>(SAMPLE_FILES);
+  useEffect(() => {
+    if (!tailor) return;
+    if (tailorsHome(tailor.facts)) { setMeRaw(organiserFromFacts(tailor.facts, SAMPLE_ORGANISER)); setTailored(true); }
+    if (tailor.files.length) setFiles(tailor.files);
+  }, [tailor]);
+  const order = useMemo<readonly MovableSection[]>(() => (tailored ? sectionOrder(homeLeads(me)) : MOVABLE_SECTIONS), [tailored, me]);
   const [sponsorsOpen, setSponsorsOpen] = useState(false);
   const openSponsors = () => setSponsorsOpen(true);
   const openFile = (f: EventFile) => { if (f.url) window.open(f.url, "_blank", "noopener"); else toast.show(`${f.name} is a sample file. Add your own to open it`); };
@@ -65,7 +76,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
     ];
   }, [guests, picked, event]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { dark, root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors };
+  const shared: Shared = { order, dark, root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors };
 
   const jump = (heading: string | null) => {
     const go = () => {
@@ -133,7 +144,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { dark: boolean; openSponsors: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { order: readonly MovableSection[]; dark: boolean; openSponsors: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -654,6 +665,18 @@ function InHand() {
   );
 }
 
+function movable(id: MovableSection, event: Event, now: Date | null, s: Shared) {
+  switch (id) {
+    case "Timeline": return <TimelineCard event={event} items={s.milestones} now={now} />;
+    case "People": return <People event={event} s={s} />;
+    case "Crew": return <CrewCard event={event} onDone={s.onDone} />;
+    case "Targets": return <Targets event={event} />;
+    case "Venue": return <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} dark={s.dark} />;
+    case "Money": return <MoneyCard event={event} onDone={s.onDone} />;
+    case "Files": return <FilesCard files={s.files} setFiles={s.setFiles} openFile={s.openFile} onDone={s.onDone} />;
+  }
+}
+
 function Before({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   return (
     <>
@@ -661,13 +684,7 @@ function Before({ event, now, day, s }: { event: Event; now: Date | null; day: s
       <Listings event={event} s={s} />
       <UpNextList event={event} onDone={s.onDone} onPick={s.setPicked} />
       <ToSend event={event} onDone={s.onDone} />
-      <TimelineCard event={event} items={s.milestones} now={now} />
-      <People event={event} s={s} />
-      <CrewCard event={event} onDone={s.onDone} />
-      <Targets event={event} />
-      <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} dark={s.dark} />
-      <MoneyCard event={event} onDone={s.onDone} />
-      <FilesCard files={s.files} setFiles={s.setFiles} openFile={s.openFile} onDone={s.onDone} />
+      {s.order.map((id) => <Fragment key={id}>{movable(id, event, now, s)}</Fragment>)}
       <InHand />
     </>
   );

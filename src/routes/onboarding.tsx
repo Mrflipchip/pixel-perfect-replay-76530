@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/onboarding/ChatPanel";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookmarkCheck } from "lucide-react";
-import { loadImportedEventId, saveFacts, saveImportedEventId, savePendingSave } from "@/lib/event-store";
+import { clearOnboardingFiles, loadImportedEventId, saveFacts, saveImportedEventId, savePendingSave } from "@/lib/event-store";
 import { useOrganiser } from "@/hooks/use-organiser";
 import { onboarding_answer } from "@/lib/onboarding.functions";
 import {
@@ -56,7 +56,7 @@ function Onboarding() {
   const [newest, setNewest] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   useEffect(() => saveFacts(facts), [facts]);
-  useEffect(() => saveImportedEventId(null), []);
+  useEffect(() => { saveImportedEventId(null); clearOnboardingFiles(); }, []);
   // Answers the user picked directly; a later free text answer never overrides them.
   const locked = useRef<Facts>({});
   const factsRef = useRef(facts);

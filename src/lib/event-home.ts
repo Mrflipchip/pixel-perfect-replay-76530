@@ -510,14 +510,16 @@ export const EVENT_SIZES = [
   { id: "xl", label: "200 plus" },
 ] as const;
 export type EventSize = (typeof EVENT_SIZES)[number]["id"];
-export type Organiser = { name: string; org: string; role: string; city: string; kinds: EventKind[]; size: EventSize };
+export type Organiser = { name: string; org: string; role: string; city: string; kinds: EventKind[]; size: EventSize; help?: string[] };
 
 export const SAMPLE_ORGANISER: Organiser = { name: "Kemi Adeyemi", org: "Founders Collective", role: "Community lead", city: "London", kinds: ["Networking", "Community"], size: "xl" };
 
 /** Which parts of the event home lead for this organiser, from what they run. The profile is what tailors the app. */
-export function homeLeads(o: Pick<Organiser, "kinds" | "size">): string[] {
+export function homeLeads(o: Pick<Organiser, "kinds" | "size" | "help">): string[] {
   const lead: string[] = [];
   const add = (...s: string[]) => s.forEach((x) => !lead.includes(x) && lead.push(x));
+  // What they asked for help with comes first: that's the work they want off their hands.
+  for (const h of o.help ?? []) add(HELP_LEAD[h] ?? h);
   for (const k of o.kinds) {
     if (k === "Networking") add("People", "Listings");
     if (k === "Conference") add("Programme", "Sponsors");
@@ -528,6 +530,47 @@ export function homeLeads(o: Pick<Organiser, "kinds" | "size">): string[] {
   }
   if (o.size === "l" || o.size === "xl") add("Sponsors", "Money");
   return (lead.length ? lead : ["Listings", "People", "Venue"]).slice(0, 4);
+}
+
+/** The onboarding help choices, as the part of the home that does that work. */
+export const HELP_LEAD: Record<string, string> = {
+  "Finding a venue": "Venue",
+  "Finding sponsors": "Sponsors",
+  "Setting a ticket price": "Money",
+  Volunteers: "Crew",
+  Programme: "Programme",
+  Budget: "Money",
+};
+const KIND_FROM_ANSWER: Record<string, EventKind> = { meetup: "Community", class: "Workshop", community: "Community", dinner: "Dinner", supper: "Dinner" };
+const real = (v?: string) => (v && v.trim() && v !== "Open" ? v.trim() : null);
+
+/** The organiser profile from onboarding answers: what they run, how big, and what they want help with. */
+export function organiserFromFacts(f: Partial<Record<"kind" | "people" | "help" | "organiser" | "address", string>>, base: Organiser): Organiser {
+  const kindText = real(f.kind)?.toLowerCase() ?? "";
+  const kind = EVENT_KINDS.find((k) => kindText.includes(k.toLowerCase())) ?? Object.entries(KIND_FROM_ANSWER).find(([w]) => kindText.includes(w))?.[1];
+  const n = Number(real(f.people)?.replace(/[^\d]/g, "") ?? NaN);
+  const size: EventSize | null = Number.isFinite(n) && n > 0 ? (n < 50 ? "s" : n < 100 ? "m" : n < 200 ? "l" : "xl") : null;
+  const help = (real(f.help) ?? "").split(",").map((h) => h.trim()).filter((h) => h in HELP_LEAD);
+  return {
+    ...base,
+    ...(real(f.organiser) ? { name: real(f.organiser)! } : {}),
+    ...(real(f.address) ? { city: real(f.address)! } : {}),
+    kinds: kind ? [kind] : base.kinds,
+    size: size ?? base.size,
+    help,
+  };
+}
+/** True when onboarding said enough to tailor the home. */
+export const tailorsHome = (f: Partial<Record<"kind" | "people" | "help", string>>) => !!(real(f.kind) || real(f.help) || real(f.people));
+
+/** The cards below the fold that can move up; the ones that lead go first, the rest keep their order. */
+export const MOVABLE_SECTIONS = ["Timeline", "People", "Crew", "Targets", "Venue", "Money", "Files"] as const;
+export type MovableSection = (typeof MOVABLE_SECTIONS)[number];
+const LEAD_SECTION: Record<string, MovableSection> = { People: "People", Sponsors: "People", Crew: "Crew", Venue: "Venue", Money: "Money", Programme: "Timeline" };
+export function sectionOrder(leads: string[]): MovableSection[] {
+  const first: MovableSection[] = [];
+  for (const l of leads) { const s = LEAD_SECTION[l]; if (s && !first.includes(s)) first.push(s); }
+  return [...first, ...MOVABLE_SECTIONS.filter((s) => !first.includes(s))];
 }
 
 export const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
@@ -585,6 +628,10 @@ export function fileGroupFor(name: string): FileGroup {
 }
 
 export const whereFor = (g: FileGroup) => WHERE[g];
+/** Files added during onboarding, sorted into the Files card's groups. */
+export function filesFromOnboarding(fs: { id: string; name: string; bytes: number }[], urlFor: (id: string) => string | undefined = () => undefined): EventFile[] {
+  return fs.map((f) => { const group = fileGroupFor(f.name); const url = urlFor(f.id); return { id: f.id, name: f.name, group, size: fileSize(f.bytes), where: whereFor(group), ...(url ? { url } : {}) }; });
+}
 
 export function fileSize(bytes: number): string {
   if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;

@@ -36,3 +36,30 @@ export function loadPendingSave(now = Date.now()): PendingSave | null {
 export function clearPendingSave() {
   try { localStorage.removeItem(PENDING_KEY); } catch { /* best effort */ }
 }
+
+/**
+ * Files added during onboarding. The names and sizes are kept for the session; the files themselves
+ * stay in this tab only, so the home can open them without uploading anything yet.
+ */
+export type OnboardingFile = { id: string; name: string; bytes: number };
+const FILES_KEY = "ripple.files";
+const fileUrls = new Map<string, string>();
+export function saveOnboardingFiles(files: File[]): OnboardingFile[] {
+  const kept = files.slice(0, 12).map((f, i) => {
+    const id = `of-${Date.now().toString(36)}-${i}`;
+    try { fileUrls.set(id, URL.createObjectURL(f)); } catch { /* opening is best effort */ }
+    return { id, name: f.name.slice(0, 120), bytes: f.size };
+  });
+  try { sessionStorage.setItem(FILES_KEY, JSON.stringify([...loadOnboardingFiles(), ...kept].slice(-12))); } catch { /* best effort */ }
+  return kept;
+}
+export function loadOnboardingFiles(): OnboardingFile[] {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(FILES_KEY) ?? "[]") as unknown;
+    return Array.isArray(v) ? v.filter((f): f is OnboardingFile => !!f && typeof f.id === "string" && typeof f.name === "string" && typeof f.bytes === "number") : [];
+  } catch { return []; }
+}
+export const onboardingFileUrl = (id: string) => fileUrls.get(id);
+export function clearOnboardingFiles() {
+  try { sessionStorage.removeItem(FILES_KEY); } catch { /* best effort */ }
+}
