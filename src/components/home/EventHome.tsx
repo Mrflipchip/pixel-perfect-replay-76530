@@ -2,9 +2,10 @@ import { Fragment, useEffect, useMemo, useRef, useState, type CSSProperties, typ
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users, UsersRound } from "lucide-react";
+import { ArrowUp, Check, CheckCircle2, ChevronDown, ChevronRight, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users, UsersRound } from "lucide-react";
 import { type Event } from "@/lib/event";
 import type { Facts } from "@/lib/onboarding.logic";
+import type { EventPage, EventPagesState } from "@/lib/event-pages";
 import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_FILES, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewShifts, SAMPLE_CREW, type CrewMember, SAMPLE_PROGRAMME, type ProgrammeSlot, homeLeads, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, type MovableSection, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type EventFile, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
 import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
@@ -30,7 +31,9 @@ const IN_HAND = [
 
 /** `preview` is the private mockup page, where links to other pages of the app have nowhere to go. */
 /** `tailor` carries the onboarding answers and files, so the home leads with what this organiser needs. */
-export function EventHome({ event: base, preview = false, tailor }: { event: Event; preview?: boolean; tailor?: { facts: Facts; files: EventFile[] } | undefined }) {
+const PAGE_NAMES: Record<EventPage, string> = { venues: "Find a venue", emails: "the email centre", door: "the door scanner" };
+
+export function EventHome({ event: base, preview = false, tailor, pages }: { event: Event; preview?: boolean; tailor?: { facts: Facts; files: EventFile[] } | undefined; pages?: EventPagesState }) {
   const [now, setNow] = useState<Date | null>(null);
   const [phase, setPhase] = useState<Phase>("before");
   const [date, setDate] = useState(base.date);
@@ -72,6 +75,17 @@ export function EventHome({ event: base, preview = false, tailor }: { event: Eve
   const [programme, setProgramme] = useState<ProgrammeSlot[]>(SAMPLE_PROGRAMME);
   const [programmeOpen, setProgrammeOpen] = useState(false);
   const openProgramme = () => setProgrammeOpen(true);
+  // Full pages open from a card button or toolbar search. With no saved event yet, My events walks them through sign in and saving.
+  const goTo = (page: EventPage) => {
+    const name = PAGE_NAMES[page];
+    if (preview || !pages) { toast.show(`Opens ${name} for your event`); return; }
+    if (pages.state === "loading") { toast.show("Still loading your event. Try again in a moment"); return; }
+    if (pages.state === "none") { window.location.assign("/events"); return; }
+    const href = pages.pages[page];
+    if (!href) { toast.show("Check in runs on your ticket page for this event, so there's no door scanner here"); return; }
+    window.location.assign(href);
+  };
+  const crewSignup = pages?.state === "ready" ? pages.pages.crewSignup : null;
   const openFile = (f: EventFile) => { if (f.url) window.open(f.url, "_blank", "noopener"); else toast.show(`${f.name} is a sample file. Add your own to open it`); };
   const openPeople = (v: PeopleView, id: string | null = null, l?: PeopleLayout) => { setView(v); setFocus(id); if (l) setLayout(l); setSheet(true); };
   const done = useMemo<MilestoneId[]>(() => {
@@ -84,7 +98,7 @@ export function EventHome({ event: base, preview = false, tailor }: { event: Eve
     ];
   }, [guests, picked, event, crew]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { order, dark, root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors, crew, openCrew, programme, openProgramme };
+  const shared: Shared = { order, dark, root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors, crew, openCrew, programme, openProgramme, goTo };
 
   const jump = (heading: string | null) => {
     const go = () => {
@@ -107,6 +121,9 @@ export function EventHome({ event: base, preview = false, tailor }: { event: Eve
     { name: "Sponsors", kind: "Page", run: openSponsors },
     { name: "Crew", kind: "Page", run: openCrew },
     { name: "Programme", kind: "Page", run: openProgramme },
+    { name: "Find a venue", kind: "Page", run: () => goTo("venues") },
+    { name: "Email centre", kind: "Page", run: () => goTo("emails") },
+    { name: "Door scanner", kind: "Page", run: () => goTo("door") },
     { name: dark ? "Switch to light mode" : "Switch to dark mode", kind: "Action", run: () => setDark((d) => !d) },
     { name: "Copy event link", kind: "Action", run: copyLink },
     { name: "Your profile", kind: "Account", run: () => setAccount("profile") },
@@ -138,14 +155,14 @@ export function EventHome({ event: base, preview = false, tailor }: { event: Eve
         <AnimatePresence mode="wait">
           <motion.div key={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="flex flex-col gap-8">
             {phase === "before" && <Before event={event} now={now} day={day} s={shared} />}
-            {phase === "night" && <Night event={event} now={now} onDone={toast.show} programme={programme} crew={crew} agenda={files.find((f) => f.group === "Agenda") ?? null} openFile={openFile} />}
+            {phase === "night" && <Night event={event} now={now} onDone={toast.show} programme={programme} crew={crew} agenda={files.find((f) => f.group === "Agenda") ?? null} openFile={openFile} onDoor={() => goTo("door")} />}
             {phase === "after" && <After event={event} onDone={toast.show} />}
           </motion.div>
         </AnimatePresence>
       </div>
       <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} layout={layout} setLayout={setLayout} />
       <ProgrammeSheet open={programmeOpen} onClose={() => setProgrammeOpen(false)} slots={programme} setSlots={setProgramme} crew={crew} agenda={files.find((f) => f.group === "Agenda") ?? null} openFile={openFile} openCrew={() => { setProgrammeOpen(false); openCrew(); }} onDone={toast.show} />
-      <CrewSheet open={crewOpen} onClose={() => setCrewOpen(false)} event={event} crew={crew} setCrew={setCrew} onDone={toast.show} />
+      <CrewSheet open={crewOpen} onClose={() => setCrewOpen(false)} event={event} crew={crew} setCrew={setCrew} onDone={toast.show} signupLink={crewSignup} />
       <SponsorsSheet open={sponsorsOpen} onClose={() => setSponsorsOpen(false)} event={event} people={guests} setPeople={setGuests} deck={files.find((f) => f.group === "Sponsor decks") ?? null} openFile={openFile} openPerson={(id) => { setSponsorsOpen(false); openPeople("sponsors", id); }} onDone={toast.show} />
       <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} onDone={toast.show} />
       <div className="fixed bottom-3 left-3 z-[46] hidden lg:block">{accountMenu("", "top")}</div>
@@ -156,7 +173,7 @@ export function EventHome({ event: base, preview = false, tailor }: { event: Eve
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { order: readonly MovableSection[]; dark: boolean; openSponsors: () => void; crew: CrewMember[]; openCrew: () => void; programme: ProgrammeSlot[]; openProgramme: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { goTo: (page: EventPage) => void; order: readonly MovableSection[]; dark: boolean; openSponsors: () => void; crew: CrewMember[]; openCrew: () => void; programme: ProgrammeSlot[]; openProgramme: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -223,7 +240,7 @@ const REASON: Record<string, string> = {
 };
 
 /** Drafts waiting for a yes, one row each, inbox style. Nothing goes out until you approve it. */
-function ToSend({ event, onDone }: { event: Event; onDone: Notify }) {
+function ToSend({ event, onDone, onEmails }: { event: Event; onDone: Notify; onEmails: () => void }) {
   const [drafts, setDrafts] = useState<Draft[]>(() => [
     ...event.actions.filter((a) => a.kind === "email" && a.status === "draft").map<Draft>((a) => ({ id: a.id, kind: "Email", title: a.title, reason: REASON[a.panel] ?? (a.to ? `To ${a.to}` : "Ready to check"), body: a.body, state: "todo" })),
     { id: "ann1", kind: "Announce", title: "Doors and dress code reminder", reason: `Goes to your ${PULSE.going} guests on the morning`, body: `See you tonight at ${event.name}. Doors open at ${event.programme[0]?.time ?? "18:00"}, smart casual, bring your ticket QR.`, state: "todo" },
@@ -291,6 +308,7 @@ function ToSend({ event, onDone }: { event: Event; onDone: Notify }) {
           {tab === "todo" ? "Nothing to send. New drafts show up here for your yes." : "Nothing sent yet. Approved drafts move here."}
         </p>
       )}
+      <button onClick={onEmails} className="mt-2 inline-flex items-center gap-1 text-[13px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Open email centre<ChevronRight className="size-3.5" /></button>
     </section>
   );
 }
@@ -684,7 +702,7 @@ function movable(id: MovableSection, event: Event, now: Date | null, s: Shared) 
     case "People": return <People event={event} s={s} />;
     case "Crew": return <CrewCard event={event} crew={s.crew} onOpen={s.openCrew} onDone={s.onDone} />;
     case "Targets": return <Targets event={event} />;
-    case "Venue": return <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} dark={s.dark} />;
+    case "Venue": return <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} dark={s.dark} onFind={() => s.goTo("venues")} />;
     case "Money": return <MoneyCard event={event} onDone={s.onDone} />;
     case "Files": return <FilesCard files={s.files} setFiles={s.setFiles} openFile={s.openFile} onDone={s.onDone} />;
   }
@@ -696,14 +714,14 @@ function Before({ event, now, day, s }: { event: Event; now: Date | null; day: s
       <Hero event={event} now={now} day={day} s={s} />
       <Listings event={event} s={s} />
       <UpNextList event={event} onDone={s.onDone} onPick={s.setPicked} />
-      <ToSend event={event} onDone={s.onDone} />
+      <ToSend event={event} onDone={s.onDone} onEmails={() => s.goTo("emails")} />
       {s.order.map((id) => <Fragment key={id}>{movable(id, event, now, s)}</Fragment>)}
       <InHand />
     </>
   );
 }
 
-function Night({ now, onDone, agenda, openFile, programme, crew }: { event: Event; now: Date | null; programme: ProgrammeSlot[]; crew: CrewMember[]; onDone: (t: string, undo?: () => void) => void; agenda: EventFile | null; openFile: (f: EventFile) => void }) {
+function Night({ now, onDone, agenda, openFile, programme, crew, onDoor }: { event: Event; now: Date | null; programme: ProgrammeSlot[]; crew: CrewMember[]; onDone: (t: string, undo?: () => void) => void; agenda: EventFile | null; openFile: (f: EventFile) => void; onDoor: () => void }) {
   const [inside] = useState(97);
     const clock = now ? now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "--:--";
   const nowIndex = 2;
@@ -714,7 +732,7 @@ function Night({ now, onDone, agenda, openFile, programme, crew }: { event: Even
         <p className="mt-1 text-[40px] font-medium leading-none tracking-[-0.04em]"><AnimatedNumber value={inside} /><span className="text-lg text-muted-foreground"> / {PULSE.going}</span></p>
         <div className="mt-4 h-1 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-primary" style={{ width: `${pulseShare(inside, PULSE.going)}%` }} /></div>
         <div className="mt-5 grid grid-cols-2 gap-2">
-          <button onClick={() => onDone("Door scanner opens here once the event is live")} className="flex h-9 items-center justify-center gap-2 rounded-md rim text-[13px] font-medium"><ScanLine className="size-4" />Open door scanner</button>
+          <button onClick={onDoor} className="flex h-9 items-center justify-center gap-2 rounded-md rim text-[13px] font-medium"><ScanLine className="size-4" />Open door scanner</button>
           <button onClick={() => onDone("Message to everyone inside queued")} className="flex h-9 items-center justify-center gap-2 rounded-md rim-pale text-[13px] font-medium"><MessageSquareText className="size-4" />Message the room</button>
         </div>
       </section>

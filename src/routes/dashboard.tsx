@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { EventHome } from "@/components/home/EventHome";
+import { useEventPages } from "@/hooks/use-event-pages";
 import { SAMPLE_EVENT, applyFacts, type Event } from "@/lib/event";
 import { loadFacts, loadOnboardingFiles, onboardingFileUrl } from "@/lib/event-store";
 import { filesFromOnboarding, type EventFile } from "@/lib/event-home";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardPage() {
   const [event, setEvent] = useState<Event>(SAMPLE_EVENT);
+  const pages = useEventPages();
   const [tailor, setTailor] = useState<{ facts: Facts; files: EventFile[] } | undefined>(undefined);
   useEffect(() => {
     const facts = loadFacts();
@@ -30,5 +32,5 @@ function DashboardPage() {
     // Onboarding answers decide which cards lead; files added there land in the Files card.
     setTailor({ facts, files: filesFromOnboarding(loadOnboardingFiles(), onboardingFileUrl) });
   }, []);
-  return <EventHome event={event} tailor={tailor} />;
+  return <EventHome event={event} tailor={tailor} pages={pages} />;
 }

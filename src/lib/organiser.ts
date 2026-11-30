@@ -13,6 +13,8 @@ export type MyEvent = {
   doorKey: string;
   guests: number;
   usesRippleDoor: boolean;
+  /** The code in the crew sign up link, when the event has one. */
+  crewCode?: string | null;
 };
 
 export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());

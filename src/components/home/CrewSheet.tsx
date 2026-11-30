@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { BellRing, Camera, Check, ChevronDown, DoorOpen, UsersRound, X } from "lucide-react";
+import { BellRing, Camera, Check, ChevronDown, DoorOpen, Link2, UsersRound, X } from "lucide-react";
 import { type Event } from "@/lib/event";
 import { crewByRole, crewOpen, crewReminder, crewShifts, crewTodoLine, crewTodoSummary, toggleCrewItem, type CrewMember } from "@/lib/event-home";
 import { Initials } from "./GuestSheet";
@@ -65,8 +65,10 @@ function Person({ c, open, onToggle, onTick, onRemind }: { c: CrewMember; open: 
 }
 
 /** Crew on its own panel: who is helping, what each person is doing, and a short checklist of what they still need to fill in. */
-export function CrewSheet({ open, onClose, event, crew, setCrew, onDone }: {
+export function CrewSheet({ open, onClose, event, crew, setCrew, onDone, signupLink = null }: {
   open: boolean; onClose: () => void; event: Event; crew: CrewMember[]; setCrew: (fn: (c: CrewMember[]) => CrewMember[]) => void; onDone: Notify;
+  /** The crew sign up page for this event, shared with volunteers. Null until the event is saved. */
+  signupLink?: string | null;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   useEffect(() => {
@@ -85,6 +87,10 @@ export function CrewSheet({ open, onClose, event, crew, setCrew, onDone }: {
     const item = c.checklist.find((x) => x.id === itemId);
     setCrew((all) => toggleCrewItem(all, c.id, itemId));
     if (item && !item.done) onDone(`${c.name.split(" ")[0]}: ${item.label.charAt(0).toLowerCase()}${item.label.slice(1)} ticked off`, () => setCrew(() => before));
+  };
+  const copySignup = () => {
+    if (!signupLink) { onDone("Your crew sign up link copies here once your event is saved"); return; }
+    navigator.clipboard?.writeText(signupLink).then(() => onDone("Crew sign up link copied"), () => onDone("Couldn't copy the link"));
   };
   const remind = (c: CrewMember) => {
     const line = crewReminder(c);
@@ -105,6 +111,13 @@ export function CrewSheet({ open, onClose, event, crew, setCrew, onDone }: {
               <p className="text-[30px] font-medium leading-none tracking-[-0.03em] tabular-nums">{shifts.filled}<span className="text-base text-muted-foreground"> of {shifts.needed} shifts filled</span></p>
               <p className="mt-1.5 text-[13px] text-muted-foreground">{crewTodoLine(crew)}.{invited ? ` ${invited} ${invited === 1 ? "person hasn't" : "people haven't"} confirmed yet.` : ""}</p>
               <Bar value={shifts.needed ? Math.round((shifts.filled / shifts.needed) * 100) : 0} className="mt-3" />
+              <div className="mt-4 flex items-center gap-3 rounded-lg border px-3 py-2.5">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] font-medium">Crew sign up link</span>
+                  <span className="block truncate text-xs text-muted-foreground">Share it and volunteers pick a role themselves</span>
+                </span>
+                <button onClick={copySignup} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md rim-pale px-3 text-[13px] font-medium"><Link2 className="size-3.5" />Copy link</button>
+              </div>
 
               {roles.map((r) => {
                 const Icon = ROLE_ICON[r.role] ?? UsersRound;

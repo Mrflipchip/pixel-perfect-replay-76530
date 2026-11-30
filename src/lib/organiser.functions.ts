@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { FACT_KEYS, importCookieKey, type Facts } from "./onboarding.logic";
 import { eventRowFromFacts, gapsOnly, type MyEvent } from "./organiser";
 
-const FIELDS = "id,name,event_date,city,venue,capacity,source,organiser_key,door_key,luma_url,luma_event_id,eventbrite_event_id";
+const FIELDS = "id,name,event_date,city,venue,capacity,source,organiser_key,door_key,luma_url,luma_event_id,eventbrite_event_id,volunteer_code";
 
 /** Every event this organiser owns, with guest counts. Read with the server key after the sign in is checked. */
 export const getMyEvents = createServerFn({ method: "POST" })
@@ -18,7 +18,7 @@ export const getMyEvents = createServerFn({ method: "POST" })
       const { count } = await db.from("guests").select("id", { count: "exact", head: true }).eq("event_id", e.id);
       return {
         id: e.id, name: e.name, date: e.event_date, city: e.city, venue: e.venue, capacity: e.capacity, source: e.source,
-        organiserKey: e.organiser_key, doorKey: e.door_key, guests: count ?? 0,
+        organiserKey: e.organiser_key, doorKey: e.door_key, guests: count ?? 0, crewCode: e.volunteer_code ?? null,
         usesRippleDoor: e.source === "manual" && !e.luma_url && !e.luma_event_id && !e.eventbrite_event_id,
       };
     }));

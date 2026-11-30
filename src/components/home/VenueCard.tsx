@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE_OUT } from "@/components/home/parts";
-import { Clock, Globe, Mail, MapPin, Navigation, Users } from "lucide-react";
+import { Clock, Globe, Mail, MapPin, Navigation, Search, Users } from "lucide-react";
 import { type VenueDetail, gbp, mapboxToken } from "@/lib/event-home";
 import { MapboxMap } from "./MapboxMap";
 import { PhotoPin } from "./PhotoPin";
@@ -13,7 +13,7 @@ type Notify = (t: string, undo?: () => void) => void;
 const MAPBOX_TOKEN = mapboxToken(import.meta.env["VITE_MAPBOX_TOKEN"] as string | undefined);
 
 /** Venue screen, location first: a map with pins beside a place card in the style of a maps listing. */
-export function VenueCard({ venues, picked, onPick, onDone, dark = false }: { venues: VenueDetail[]; picked: string | null; onPick: (name: string | null) => void; onDone: Notify; dark?: boolean }) {
+export function VenueCard({ venues, picked, onPick, onDone, dark = false, onFind }: { venues: VenueDetail[]; picked: string | null; onPick: (name: string | null) => void; onDone: Notify; dark?: boolean; onFind?: () => void }) {
   const [active, setActive] = useState(picked ?? venues[0]?.name ?? "");
   const [mapFailed, setMapFailed] = useState(false);
   const live = !!MAPBOX_TOKEN && !mapFailed;
@@ -23,7 +23,10 @@ export function VenueCard({ venues, picked, onPick, onDone, dark = false }: { ve
     <section>
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="text-sm font-semibold">Venue</h2>
-        <span className="text-[13px] text-muted-foreground">{picked ? `Picked: ${picked}` : `${venues.length} on your shortlist`}</span>
+        <span className="flex items-center gap-3 text-[13px] text-muted-foreground">
+          <span>{picked ? `Picked: ${picked}` : `${venues.length} on your shortlist`}</span>
+          {onFind && <button onClick={onFind} className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline"><Search className="size-3.5" />Find more venues</button>}
+        </span>
       </div>
 
       <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
