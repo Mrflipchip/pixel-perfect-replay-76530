@@ -41,10 +41,10 @@ export function CrewCard({ event, crew, onOpen, onDone }: { event: Event; crew: 
   const todo = crewTodoSummary(crew);
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-sm font-semibold">Crew</h2>
+      <button onClick={onOpen} className="group mb-3 flex w-full items-baseline justify-between text-left">
+        <h2 className="flex items-center gap-0.5 text-sm font-semibold group-hover:underline group-hover:underline-offset-4">Crew<ChevronRight className="size-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5" /></h2>
         <span className="text-[13px] text-muted-foreground">{c.filled} of {c.needed} shifts filled</span>
-      </div>
+      </button>
       <div className="surface rounded-lg p-3.5">
         <button onClick={onOpen} aria-label="Open crew" className="-m-1.5 block w-[calc(100%+0.75rem)] rounded-md p-1.5 text-left transition-colors hover:bg-muted/50">
           <ul className="flex flex-col gap-3">
