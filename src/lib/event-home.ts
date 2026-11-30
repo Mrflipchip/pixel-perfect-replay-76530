@@ -135,7 +135,7 @@ export const hueOf = (id: EventHue) => EVENT_HUES.find((h) => h.id === id)?.hue 
 export const meshColours = (id: EventHue) => {
   const h = EVENT_HUES.find((x) => x.id === id)?.hsl ?? 215;
   const w = (n: number) => (n + 360) % 360;
-  return [`hsl(${w(h)}, 72%, 30%)`, `hsl(${w(h)}, 85%, 52%)`, `hsl(${w(h + 24)}, 70%, 42%)`, `hsl(${w(h - 18)}, 90%, 68%)`];
+  return [`hsl(${w(h)}, 95%, 20%)`, `hsl(${w(h)}, 100%, 50%)`, `hsl(${w(h + 32)}, 95%, 42%)`, `hsl(${w(h - 26)}, 100%, 64%)`, `hsl(${w(h + 12)}, 100%, 30%)`];
 };
 
 /* ---------- Goals as targets ---------- */

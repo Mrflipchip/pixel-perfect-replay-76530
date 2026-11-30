@@ -97,8 +97,8 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
   return (
     <section className="surface overflow-hidden rounded-lg">
       <div className="glow relative overflow-hidden">
-        <div aria-hidden className="animate-pan absolute inset-0 -z-10 transition-[background-image] duration-500" style={{ backgroundImage: `linear-gradient(120deg, oklch(0.5 0.16 ${h}), oklch(0.4 0.17 ${h + 24}), oklch(0.56 0.15 ${h - 18}), oklch(0.5 0.16 ${h}))` }} />
-        <MeshGradient aria-hidden className="absolute inset-0 -z-10" colors={meshColours(s.hue)} distortion={0.8} swirl={0.35} grainOverlay={0.06} speed={0.35} />
+        <div aria-hidden className="animate-pan absolute inset-0 -z-10 transition-[background-image] duration-500" style={{ backgroundImage: `linear-gradient(120deg, oklch(0.5 0.22 ${h}), oklch(0.36 0.2 ${h + 28}), oklch(0.62 0.2 ${h - 22}), oklch(0.5 0.22 ${h}))` }} />
+        <MeshGradient aria-hidden className="absolute inset-0 -z-10" colors={meshColours(s.hue)} distortion={1} swirl={0.6} grainOverlay={0.05} speed={0.5} />
       <div className="flex items-start gap-4 p-4 sm:p-5">
         <DatePicker event={event} dd={dd} mon={mon} s={s} />
         <div className="min-w-0 flex-1">
