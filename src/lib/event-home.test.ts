@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
 import { SAMPLE_EVENT as SE } from "@/lib/event";
+import { mapboxToken, mapboxStyle, venueBounds, SAMPLE_VENUES as VENUES_FOR_MAP } from "@/lib/event-home";
 import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, sponsorGoal, sponsorTiers, fileAsked, fileGroupFor, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
@@ -235,5 +236,31 @@ describe("event home", () => {
 
   it("counts crew shifts apart from people", () => {
     expect(crewSummary(SE)).toEqual({ needed: 8, filled: 5, open: 3, full: false });
+  });
+});
+
+describe("Mapbox venue map", () => {
+  it("only takes a public key", () => {
+    expect(mapboxToken("pk.abc")).toBe("pk.abc");
+    expect(mapboxToken("  pk.abc \n")).toBe("pk.abc");
+    expect(mapboxToken("sk.secret")).toBeNull();
+    expect(mapboxToken("")).toBeNull();
+    expect(mapboxToken(undefined)).toBeNull();
+  });
+  it("matches the home screen's light and dark modes", () => {
+    expect(mapboxStyle(false)).toBe("mapbox://styles/mapbox/light-v11");
+    expect(mapboxStyle(true)).toBe("mapbox://styles/mapbox/dark-v11");
+  });
+  it("fits every venue with room around them", () => {
+    const b = venueBounds(VENUES_FOR_MAP);
+    expect(b).not.toBeNull();
+    const [[w, s], [e, n]] = b!;
+    for (const v of VENUES_FOR_MAP) {
+      expect(v.lng).toBeGreaterThan(w);
+      expect(v.lng).toBeLessThan(e);
+      expect(v.lat).toBeGreaterThan(s);
+      expect(v.lat).toBeLessThan(n);
+    }
+    expect(venueBounds([])).toBeNull();
   });
 });

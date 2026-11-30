@@ -65,7 +65,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
     ];
   }, [guests, picked, event]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors };
+  const shared: Shared = { dark, root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors };
 
   const jump = (heading: string | null) => {
     const go = () => {
@@ -133,7 +133,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { openSponsors: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { dark: boolean; openSponsors: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -665,7 +665,7 @@ function Before({ event, now, day, s }: { event: Event; now: Date | null; day: s
       <People event={event} s={s} />
       <CrewCard event={event} onDone={s.onDone} />
       <Targets event={event} />
-      <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} />
+      <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} dark={s.dark} />
       <MoneyCard event={event} onDone={s.onDone} />
       <FilesCard files={s.files} setFiles={s.setFiles} openFile={s.openFile} onDone={s.onDone} />
       <InHand />

@@ -2,14 +2,20 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE_OUT } from "@/components/home/parts";
 import { Clock, Globe, Mail, MapPin, Navigation, Users } from "lucide-react";
-import { type VenueDetail, gbp } from "@/lib/event-home";
+import { type VenueDetail, gbp, mapboxToken } from "@/lib/event-home";
+import { MapboxMap } from "./MapboxMap";
 import { cn } from "@/lib/utils";
 
 type Notify = (t: string, undo?: () => void) => void;
 
+/** The Mapbox public key from the app's settings. Without one, the drawn map shows instead. */
+const MAPBOX_TOKEN = mapboxToken(import.meta.env["VITE_MAPBOX_TOKEN"] as string | undefined);
+
 /** Venue screen, location first: a map with pins beside a place card in the style of a maps listing. */
-export function VenueCard({ venues, picked, onPick, onDone }: { venues: VenueDetail[]; picked: string | null; onPick: (name: string | null) => void; onDone: Notify }) {
+export function VenueCard({ venues, picked, onPick, onDone, dark = false }: { venues: VenueDetail[]; picked: string | null; onPick: (name: string | null) => void; onDone: Notify; dark?: boolean }) {
   const [active, setActive] = useState(picked ?? venues[0]?.name ?? "");
+  const [mapFailed, setMapFailed] = useState(false);
+  const live = !!MAPBOX_TOKEN && !mapFailed;
   const v = venues.find((x) => x.name === active) ?? venues[0];
   if (!v) return null;
   return (
@@ -29,7 +35,9 @@ export function VenueCard({ venues, picked, onPick, onDone }: { venues: VenueDet
       </div>
 
       <div className="surface overflow-hidden rounded-lg sm:grid sm:grid-cols-[1.05fr_1fr]">
-        <SampleMap venues={venues} active={v.name} picked={picked} onSelect={setActive} />
+        {live && MAPBOX_TOKEN
+          ? <MapboxMap token={MAPBOX_TOKEN} venues={venues} active={v.name} picked={picked} dark={dark} onSelect={setActive} onFail={() => setMapFailed(true)} />
+          : <SampleMap venues={venues} active={v.name} picked={picked} onSelect={setActive} />}
         <AnimatePresence mode="wait">
           <motion.div key={v.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="min-w-0 p-4">
             <div className="-mx-4 -mt-4 mb-3 flex snap-x gap-1.5 overflow-x-auto px-4 pt-4">
@@ -66,7 +74,7 @@ export function VenueCard({ venues, picked, onPick, onDone }: { venues: VenueDet
           </motion.div>
         </AnimatePresence>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Sample map and photos. Real ones come from Google once venue search is set up.</p>
+      <p className="mt-2 text-xs text-muted-foreground">{live ? "Sample venues and photos on a live map." : "Sample map and photos. The live map turns on once a Mapbox key is added."}</p>
     </section>
   );
 }

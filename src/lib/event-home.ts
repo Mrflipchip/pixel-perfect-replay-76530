@@ -227,15 +227,37 @@ export type VenueDetail = {
   /** Position on the sample map, in percent from the top left. */
   x: number;
   y: number;
+  /** Where it is on a real map. */
+  lat: number;
+  lng: number;
   photos: { label: string; hue: number }[];
 };
 
 /** Sample London venues for the mockup. Real ones come from Google Places once keys are set up. */
 export const SAMPLE_VENUES: VenueDetail[] = [
-  { name: "The Yard", area: "Shoreditch", address: "Shoreditch, London E2", capacity: 300, price: 900, hours: "Open till 1am", x: 72, y: 30, photos: [{ label: "Main room", hue: 275 }, { label: "Bar", hue: 40 }, { label: "Courtyard", hue: 150 }] },
-  { name: "Brixton Hall", area: "Brixton", address: "Brixton, London SW9", capacity: 220, price: 700, hours: "Open till midnight", x: 40, y: 78, photos: [{ label: "Hall", hue: 20 }, { label: "Stage", hue: 300 }, { label: "Foyer", hue: 200 }] },
-  { name: "Kings Cross Loft", area: "Kings Cross", address: "Kings Cross, London N1", capacity: 260, price: 1100, hours: "Open till 11pm", x: 48, y: 18, photos: [{ label: "Loft", hue: 230 }, { label: "Terrace", hue: 120 }, { label: "Kitchen", hue: 60 }] },
+  { name: "The Yard", area: "Shoreditch", address: "Shoreditch, London E2", capacity: 300, price: 900, hours: "Open till 1am", x: 72, y: 30, lat: 51.5246, lng: -0.0786, photos: [{ label: "Main room", hue: 275 }, { label: "Bar", hue: 40 }, { label: "Courtyard", hue: 150 }] },
+  { name: "Brixton Hall", area: "Brixton", address: "Brixton, London SW9", capacity: 220, price: 700, hours: "Open till midnight", x: 40, y: 78, lat: 51.4613, lng: -0.1156, photos: [{ label: "Hall", hue: 20 }, { label: "Stage", hue: 300 }, { label: "Foyer", hue: 200 }] },
+  { name: "Kings Cross Loft", area: "Kings Cross", address: "Kings Cross, London N1", capacity: 260, price: 1100, hours: "Open till 11pm", x: 48, y: 18, lat: 51.5308, lng: -0.1238, photos: [{ label: "Loft", hue: 230 }, { label: "Terrace", hue: 120 }, { label: "Kitchen", hue: 60 }] },
 ];
+
+/** A Mapbox public key, or null when none is set or it is not a public one. Secret keys never belong in the browser. */
+export function mapboxToken(raw: string | undefined | null): string | null {
+  const t = raw?.trim();
+  return t && t.startsWith("pk.") ? t : null;
+}
+
+/** Mapbox's plain grey map styles, matched to the home screen's light and dark modes. */
+export function mapboxStyle(dark: boolean): string {
+  return `mapbox://styles/mapbox/${dark ? "dark-v11" : "light-v11"}`;
+}
+
+/** The corners that fit every venue on the map, with a little room around them. */
+export function venueBounds(venues: Pick<VenueDetail, "lat" | "lng">[], pad = 0.01): [[number, number], [number, number]] | null {
+  if (!venues.length) return null;
+  const lats = venues.map((v) => v.lat);
+  const lngs = venues.map((v) => v.lng);
+  return [[Math.min(...lngs) - pad, Math.min(...lats) - pad], [Math.max(...lngs) + pad, Math.max(...lats) + pad]];
+}
 
 /** Shortlist entries with their map details, in shortlist order. Unknown names are left out. */
 export function venuesFor(e: Event, details: VenueDetail[] = SAMPLE_VENUES): VenueDetail[] {
