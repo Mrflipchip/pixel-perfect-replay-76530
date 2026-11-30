@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { type Event } from "@/lib/event";
 import {
-  SAMPLE_LISTINGS, SAMPLE_OWED, countdown, crewSummary, dueLabel, eventStart, gbp, moneySummary, pulseShare, sponsorSummary, stageFor, upNext, upcomingMilestones, venuesFor,
-  type Guest, type Milestone, type PeopleLayout, type PeopleView, type Pulse, type TalkShow,
+  SAMPLE_LISTINGS, SAMPLE_OWED, countdown, fileAsked, crewSummary, dueLabel, eventStart, gbp, moneySummary, pulseShare, sponsorSummary, stageFor, upNext, upcomingMilestones, venuesFor,
+  type EventFile, type Guest, type Milestone, type PeopleLayout, type PeopleView, type Pulse, type TalkShow,
 } from "@/lib/event-home";
 import { Bar } from "./parts";
 import { Initials } from "./GuestSheet";
@@ -16,6 +16,8 @@ export type TalkCtx = {
   people: Guest[];
   picked: string | null;
   milestones: Milestone[];
+  files: EventFile[];
+  openFile: (f: EventFile) => void;
   jump: (heading: string | null) => void;
   openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void;
 };
@@ -56,7 +58,7 @@ const dot = (tone: "good" | "warn" | "empty") => (
 );
 
 /** Builds the card for one kind of question. Sample numbers stand in until the event's own data is wired in. */
-export function cardFor(show: TalkShow, c: TalkCtx): CardAnswer {
+export function cardFor(show: TalkShow, c: TalkCtx, asked = ""): CardAnswer {
   const { event, now, pulse } = c;
   const left = Math.max(0, pulse.capacity - pulse.going);
   const time = now ? countdown(eventStart(event), now) : null;
@@ -78,6 +80,24 @@ export function cardFor(show: TalkShow, c: TalkCtx): CardAnswer {
           </div>
         ),
       };
+    case "files": {
+      const group = fileAsked(asked);
+      const match = group ? c.files.filter((f) => f.group === group) : [];
+      const list = match.length ? match : c.files.slice(0, 4);
+      const one = match.length === 1 ? match[0] : undefined;
+      return {
+        title: one ? one.name : group && !match.length ? `No ${group.toLowerCase()} added yet` : "Your files",
+        body: (
+          <ul>
+            {list.map((f) => (
+              <Row key={f.id} lead={<span className="w-9 shrink-0 rounded border px-1 text-center text-[10px] font-medium uppercase text-muted-foreground">{f.name.split(".").pop()?.slice(0, 4)}</span>} title={one ? f.where : f.name} meta={one ? f.size : f.group} />
+            ))}
+          </ul>
+        ),
+        ...(one ? { open: { label: "Open file", run: () => c.openFile(one) } } : {}),
+        second: { label: "All files", run: () => c.jump("Files") },
+      };
+    }
     case "countdown":
       return {
         title: time?.past ? "Your event has started" : "Time until doors",

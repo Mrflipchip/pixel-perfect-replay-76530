@@ -4,7 +4,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
+import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_FILES, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type EventFile, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
 import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
@@ -12,6 +12,7 @@ import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segm
 import { NotchToolbar, type NotchItem } from "./NotchToolbar";
 import { cardFor, type TalkCtx } from "./TalkCards";
 import { AccountMenu, AccountSheet, type AccountPage } from "./AccountSheet";
+import { FilesCard } from "./FilesCard";
 import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
 
@@ -48,6 +49,8 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
   const [picked, setPicked] = useState<string | null>(event.venue.selected);
   const [me, setMe] = useState<Organiser>(SAMPLE_ORGANISER);
   const [account, setAccount] = useState<AccountPage | null>(null);
+  const [files, setFiles] = useState<EventFile[]>(SAMPLE_FILES);
+  const openFile = (f: EventFile) => { if (f.url) window.open(f.url, "_blank", "noopener"); else toast.show(`${f.name} is a sample file. Add your own to open it`); };
   const openPeople = (v: PeopleView, id: string | null = null, l?: PeopleLayout) => { setView(v); setFocus(id); if (l) setLayout(l); setSheet(true); };
   const done = useMemo<MilestoneId[]>(() => {
     const sp = sponsorSummary(guests);
@@ -59,7 +62,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
     ];
   }, [guests, picked, event]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show };
+  const shared: Shared = { root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile };
 
   const jump = (heading: string | null) => {
     const go = () => {
@@ -76,7 +79,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
     navigator.clipboard?.writeText(url).then(() => toast.show("Event link copied"), () => toast.show("Couldn't copy the link"));
   };
   const notchItems: NotchItem[] = [
-    ...([["Countdown", null], ["Where it's listed", "Where it's listed"], ["Up next", "Up next"], ["To send", "To send"], ["Timeline", "Timeline"], ["People", "People"], ["Crew", "Crew"], ["Venue", "Venue"], ["Money", "Money"], ["In hand", "In hand"]] as const).map(([name, h]) => ({ name, kind: "Section", run: () => jump(h) })),
+    ...([["Countdown", null], ["Where it's listed", "Where it's listed"], ["Up next", "Up next"], ["To send", "To send"], ["Timeline", "Timeline"], ["People", "People"], ["Crew", "Crew"], ["Venue", "Venue"], ["Money", "Money"], ["Files", "Files"], ["In hand", "In hand"]] as const).map(([name, h]) => ({ name, kind: "Section", run: () => jump(h) })),
     { name: "All people", kind: "Action", run: () => openPeople("everyone", null, "table") },
     { name: "Everyone's faces", kind: "Action", run: () => openPeople("everyone", null, "faces") },
     { name: "Sponsors", kind: "Action", run: () => openPeople("sponsors", null, "table") },
@@ -108,21 +111,21 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
         <AnimatePresence mode="wait">
           <motion.div key={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="flex flex-col gap-8">
             {phase === "before" && <Before event={event} now={now} day={day} s={shared} />}
-            {phase === "night" && <Night event={event} now={now} onDone={toast.show} />}
+            {phase === "night" && <Night event={event} now={now} onDone={toast.show} agenda={files.find((f) => f.group === "Agenda") ?? null} openFile={openFile} />}
             {phase === "after" && <After event={event} onDone={toast.show} />}
           </motion.div>
         </AnimatePresence>
       </div>
       <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} layout={layout} setLayout={setLayout} />
       <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} onDone={toast.show} />
-      <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
+      <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, files, openFile, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
       {toast.node}
     </div>
   );
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -280,7 +283,7 @@ function TalkDock({ event, onDone, notch, ctx }: { event: Event; onDone: Notify;
   const close = () => setAnswer(null);
   const first = (seq - 1) % TALK_SUGGESTIONS.length;
   const suggestions = [...TALK_SUGGESTIONS.slice(first), ...TALK_SUGGESTIONS.slice(0, first)];
-  const shown = answer?.kind === "show" ? cardFor(answer.show, ctx) : null;
+  const shown = answer?.kind === "show" ? cardFor(answer.show, ctx, answer.asked) : null;
   const key = answer ? (answer.kind === "show" ? answer.id : answer.reply.id) : "none";
   return (
     <>
@@ -656,12 +659,13 @@ function Before({ event, now, day, s }: { event: Event; now: Date | null; day: s
       <Targets event={event} />
       <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} />
       <MoneyCard event={event} onDone={s.onDone} />
+      <FilesCard files={s.files} setFiles={s.setFiles} openFile={s.openFile} onDone={s.onDone} />
       <InHand />
     </>
   );
 }
 
-function Night({ event, now, onDone }: { event: Event; now: Date | null; onDone: (t: string, undo?: () => void) => void }) {
+function Night({ event, now, onDone, agenda, openFile }: { event: Event; now: Date | null; onDone: (t: string, undo?: () => void) => void; agenda: EventFile | null; openFile: (f: EventFile) => void }) {
   const [inside] = useState(97);
     const clock = now ? now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "--:--";
   const nowIndex = 2;
@@ -679,7 +683,10 @@ function Night({ event, now, onDone }: { event: Event; now: Date | null; onDone:
       <section>
         <div className="mb-3 flex items-baseline justify-between">
           <h2 className="text-sm font-semibold">Tonight</h2>
-          <span className="text-[13px] tabular-nums text-muted-foreground">{clock}</span>
+          <span className="flex items-center gap-3 text-[13px] tabular-nums text-muted-foreground">
+            {agenda && <button onClick={() => openFile(agenda)} className="font-medium text-foreground underline-offset-4 hover:underline">Open agenda</button>}
+            {clock}
+          </span>
         </div>
         <ol className="surface relative flex flex-col gap-1 rounded-lg p-3.5">
           {event.programme.map((b, i) => (

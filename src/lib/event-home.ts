@@ -95,7 +95,7 @@ export function talkReply(text: string, e: Event, seq: number): TalkReply {
 }
 
 /** What a card answer shows. "draft" keeps the old behaviour: a message to check and send. */
-export type TalkShow = "overview" | "countdown" | "listings" | "next" | "venue" | "people" | "tickets" | "sponsors" | "money" | "timeline" | "crew";
+export type TalkShow = "overview" | "countdown" | "listings" | "files" | "next" | "venue" | "people" | "tickets" | "sponsors" | "money" | "timeline" | "crew";
 export type TalkAnswer = { kind: "draft"; reply: TalkReply } | { kind: "show"; id: string; show: TalkShow; asked: string };
 
 /** Asks that want something written or sent come first, so "remind sponsors" drafts rather than shows. */
@@ -103,6 +103,7 @@ const DRAFT = /\b(remind|nudge|chase|follow up|follow-up|enquir|email|message|te
 const SHOW: [TalkShow, RegExp][] = [
   ["overview", /what'?s (happening|going on)|overview|catch me up|how('?s| is) (it|everything|my event|the event) going|where are we/],
   ["listings", /\b(luma|eventbrite|partiful|listings?|listed|ticket page|event page)\b/],
+  ["files", /\b(agenda|newsletters?|booklets?|brochures?|decks?|files?|documents?|docs)\b|run of show/],
   ["countdown", /\bdays?\b|how long|countdown|how much time|\btill\b|\buntil\b|when is/],
   ["next", /\bnext\b|should i|to ?do|steps?|priorit|what now|on my plate/],
   ["timeline", /timeline|calendar|schedule|deadlines?|milestones?/],
@@ -128,7 +129,7 @@ export function talkAnswer(text: string, e: Event, seq: number): TalkAnswer {
   return show ? { kind: "show", id: `s${seq}`, show, asked: text.trim() } : { kind: "draft", reply: talkReply(text, e, seq) };
 }
 
-export const TALK_SUGGESTIONS = ["What's happening?", "How many days left?", "Remind people who haven't replied", "Bring up my Luma", "What should I do next?", "Find 2 more door helpers"];
+export const TALK_SUGGESTIONS = ["What's happening?", "How many days left?", "Remind people who haven't replied", "Bring up my Luma", "What should I do next?", "Bring up my agenda", "Find 2 more door helpers"];
 
 /* ---------- Where the event is listed ---------- */
 
@@ -521,3 +522,52 @@ export const NOTIFY_OPTIONS = [
   { id: "crew", label: "Crew changes", detail: "When someone drops a shift" },
 ] as const;
 export type NotifyId = (typeof NOTIFY_OPTIONS)[number]["id"];
+
+/* ---------- Files: agenda, newsletters, booklets, decks ---------- */
+
+export const FILE_GROUPS = ["Agenda", "Newsletters", "Booklets", "Sponsor decks", "Other"] as const;
+export type FileGroup = (typeof FILE_GROUPS)[number];
+/** Each file says where it turns up, so it reaches the organiser at the moment it is needed. */
+export type EventFile = { id: string; name: string; group: FileGroup; size: string; where: string; url?: string };
+
+export const SAMPLE_FILES: EventFile[] = [
+  { id: "f1", name: "Founders Night agenda.pdf", group: "Agenda", size: "180 KB", where: "Shows on the night screen" },
+  { id: "f2", name: "December newsletter.docx", group: "Newsletters", size: "64 KB", where: "Goes into To send on Tue 8 Dec" },
+  { id: "f3", name: "Event booklet.pdf", group: "Booklets", size: "2.4 MB", where: "Goes out with the wrap up" },
+  { id: "f4", name: "Sponsor deck.pdf", group: "Sponsor decks", size: "3.1 MB", where: "Attached to sponsor follow ups" },
+];
+
+const WHERE: Record<FileGroup, string> = {
+  Agenda: "Shows on the night screen",
+  Newsletters: "Goes into To send when it's due",
+  Booklets: "Goes out with the wrap up",
+  "Sponsor decks": "Attached to sponsor follow ups",
+  Other: "Kept with your event",
+};
+
+/** Sorts a new file by its name, so the organiser doesn't have to file it. */
+export function fileGroupFor(name: string): FileGroup {
+  const n = name.toLowerCase();
+  if (/agenda|programme|program|schedule|run of show|running order/.test(n)) return "Agenda";
+  if (/newsletter|update|bulletin/.test(n)) return "Newsletters";
+  if (/booklet|brochure|guide|handbook|zine/.test(n)) return "Booklets";
+  if (/deck|sponsor|partnership|pitch/.test(n)) return "Sponsor decks";
+  return "Other";
+}
+
+export const whereFor = (g: FileGroup) => WHERE[g];
+
+export function fileSize(bytes: number): string {
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1000))} KB`;
+}
+
+/** The file group a talk bar question is about, if it names one. */
+export function fileAsked(text: string): FileGroup | null {
+  const q = text.toLowerCase();
+  if (/agenda|programme|schedule|run of show/.test(q)) return "Agenda";
+  if (/newsletter/.test(q)) return "Newsletters";
+  if (/booklet|brochure/.test(q)) return "Booklets";
+  if (/deck/.test(q)) return "Sponsor decks";
+  return null;
+}

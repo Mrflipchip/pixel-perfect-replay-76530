@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
 import { SAMPLE_EVENT as SE } from "@/lib/event";
-import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
+import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, fileAsked, fileGroupFor, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
 
@@ -80,6 +80,9 @@ describe("event home", () => {
       ["give me a status update", "overview"],
       ["how's my crew", "crew"],
       ["I need a venue", "venue"],
+      ["Bring up my agenda", "files"],
+      ["where is the sponsor deck", "files"],
+      ["show my files", "files"],
       ["Remind people who haven't replied", null],
       ["Find 2 more door helpers", null],
       ["follow up with sponsors", null],
@@ -98,6 +101,20 @@ describe("event home", () => {
     expect(homeLeads({ kinds: ["Dinner", "Party", "Workshop"], size: "xl" })).toHaveLength(4);
     expect(initialsOf("Kemi Adeyemi")).toBe("KA");
     expect(initialsOf("  ade  ")).toBe("A");
+  });
+
+  it("sorts new files by name and finds the one a question asks for", () => {
+    expect(fileGroupFor("Founders Night Agenda v3.pdf")).toBe("Agenda");
+    expect(fileGroupFor("run of show.docx")).toBe("Agenda");
+    expect(fileGroupFor("Dec newsletter.docx")).toBe("Newsletters");
+    expect(fileGroupFor("welcome booklet.pdf")).toBe("Booklets");
+    expect(fileGroupFor("Partnership deck.key")).toBe("Sponsor decks");
+    expect(fileGroupFor("venue photo.jpg")).toBe("Other");
+    expect(fileAsked("Bring up my agenda")).toBe("Agenda");
+    expect(fileAsked("show my files")).toBeNull();
+    expect(fileSize(2_400_000)).toBe("2.4 MB");
+    expect(fileSize(180_000)).toBe("180 KB");
+    expect(fileSize(10)).toBe("1 KB");
   });
 
   it("keeps shares between 0 and 100", () => {
