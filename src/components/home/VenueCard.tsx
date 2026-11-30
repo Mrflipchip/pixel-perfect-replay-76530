@@ -93,14 +93,14 @@ function SampleMap({ venues, active, picked, onSelect }: { venues: VenueDetail[]
   return (
     <div className="relative aspect-[4/3] min-h-56 overflow-hidden bg-muted sm:aspect-auto">
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <rect x="8" y="40" width="18" height="14" rx="2" fill="oklch(0.93 0 0)" />
-        <rect x="62" y="64" width="22" height="12" rx="2" fill="oklch(0.93 0 0)" />
-        <path d="M-5 62 C 20 52, 35 70, 55 60 S 85 50, 105 58" stroke="oklch(0.9 0 0)" strokeWidth="7" fill="none" />
+        <rect x="8" y="40" width="18" height="14" rx="2" style={{ fill: "var(--track)" }} />
+        <rect x="62" y="64" width="22" height="12" rx="2" style={{ fill: "var(--track)" }} />
+        <path d="M-5 62 C 20 52, 35 70, 55 60 S 85 50, 105 58" style={{ stroke: "var(--border)" }} strokeWidth="7" fill="none" />
         {[["0 22", "100 26"], ["0 85", "100 80"], ["30 0", "36 100"], ["64 0", "58 100"], ["0 45", "100 38"], ["85 0", "90 100"]].map(([a, b]) => (
-          <path key={a} d={`M${a} L${b}`} stroke="white" strokeWidth="1.6" fill="none" />
+          <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--background)" }} strokeWidth="1.6" fill="none" />
         ))}
         {[["10 0", "18 100"], ["0 10", "100 14"], ["46 0", "50 100"], ["0 70", "100 72"]].map(([a, b]) => (
-          <path key={a} d={`M${a} L${b}`} stroke="white" strokeWidth="0.7" fill="none" opacity="0.9" />
+          <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--background)" }} strokeWidth="0.7" fill="none" opacity="0.9" />
         ))}
       </svg>
       {venues.map((v) => {

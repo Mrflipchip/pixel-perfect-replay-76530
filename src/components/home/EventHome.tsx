@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from "react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
+import { ArrowUp, Check, CheckCircle2, ChevronDown, Clock, CreditCard, DoorOpen, Link2, Mail, MapPin, Megaphone, Moon, Sun, MessageSquareText, Inbox, Plus, Repeat, ScanLine, Target as TargetIcon, Users } from "lucide-react";
 import { type Event } from "@/lib/event";
 import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkReply, upNext, venuesFor, crewSummary, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type Listing, type Phase, type Pulse, type TalkReply, type UpNext } from "@/lib/event-home";
 import { PeopleSheet } from "@/components/home/GuestSheet";
@@ -18,18 +20,22 @@ const IN_HAND = [
   { icon: Clock, text: "Guest reminder goes out Tue 8 Dec at 9:00" },
 ];
 
-export function EventHome({ event }: { event: Event }) {
+export function EventHome({ event: base }: { event: Event }) {
   const [now, setNow] = useState<Date | null>(null);
   const [phase, setPhase] = useState<Phase>("before");
+  const [date, setDate] = useState(base.date);
+  const event = useMemo(() => ({ ...base, date }), [base, date]);
+  const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const first = new Date();
     setNow(first);
-    setPhase(phaseFor(event, first));
+    setPhase(phaseFor(base, first));
     const t = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(t);
-  }, [event]);
+  }, [base]);
   const toast = useToast();
   const [hue, setHue] = useState<EventHue>("blue");
+  const [dark, setDark] = useState(false);
   const [guests, setGuests] = useState<Guest[]>(SAMPLE_GUESTS);
   const [sheet, setSheet] = useState(false);
   const [view, setView] = useState<PeopleView>("guests");
@@ -46,19 +52,22 @@ export function EventHome({ event }: { event: Event }) {
     ];
   }, [guests, picked, event]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show };
+  const shared: Shared = { root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show };
 
   const day = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
   return (
-    <div className="quiet min-h-screen bg-card text-foreground">
+    <div ref={rootRef} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim")}>
       <div className="mx-auto max-w-2xl px-4 pb-56 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-base font-semibold tracking-tight">{event.name}</h1>
             <p className="text-[13px] text-muted-foreground">Sample event</p>
           </div>
-          <Segmented value={phase} options={PHASES} onChange={setPhase} />
+          <div className="flex items-center gap-2">
+            <Segmented value={phase} options={PHASES} onChange={setPhase} />
+            <button onClick={() => setDark((d) => !d)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} className="flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>
+          </div>
         </header>
 
         <AnimatePresence mode="wait">
@@ -76,7 +85,7 @@ export function EventHome({ event }: { event: Event }) {
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -90,11 +99,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
         <div aria-hidden className="animate-pan absolute inset-0 -z-10 transition-[background-image] duration-500" style={{ backgroundImage: `linear-gradient(120deg, oklch(0.5 0.16 ${h}), oklch(0.4 0.17 ${h + 24}), oklch(0.56 0.15 ${h - 18}), oklch(0.5 0.16 ${h}))` }} />
         <MeshGradient aria-hidden className="absolute inset-0 -z-10" colors={meshColours(s.hue)} distortion={0.8} swirl={0.35} grainOverlay={0.06} speed={0.35} />
       <div className="flex items-start gap-4 p-4 sm:p-5">
-        <div className="flex w-12 shrink-0 flex-col items-center overflow-hidden rounded-md border bg-white/10 backdrop-blur-sm" aria-label="Event banner">
-          <span className="h-1 w-full bg-white/70" />
-          <span className="pt-1.5 text-[11px] text-muted-foreground">{mon}</span>
-          <span className="pb-1.5 text-lg font-semibold leading-tight tabular-nums">{dd}</span>
-        </div>
+        <DatePicker event={event} dd={dd} mon={mon} s={s} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
             <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{venue ? `${venue.area}, ${venue.name}` : `${event.city}, venue to pick`}</span>
@@ -271,11 +276,61 @@ function TalkDock({ event, onDone }: { event: Event; onDone: Notify }) {
 
 
 
-function Listings({ onDone }: { onDone: Notify }) {
+
+const isoOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** The date tile on the countdown. Hover or tap opens a calendar, and picking a day moves the event. */
+function DatePicker({ event, dd, mon, s }: { event: Event; dd: string | undefined; mon: string | undefined; s: Shared }) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hold = () => { if (timer.current) clearTimeout(timer.current); setOpen(true); };
+  const leave = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(false), 180); };
+  const selected = new Date(`${event.date}T00:00:00`);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const pick = (d: Date | undefined) => {
+    if (!d) return;
+    const before = event.date;
+    const next = isoOf(d);
+    if (next === before) { setOpen(false); return; }
+    s.setDate(next);
+    setOpen(false);
+    s.onDone(`Event moved to ${d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`, () => s.setDate(before));
+  };
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Trigger asChild>
+        <button onMouseEnter={hold} onMouseLeave={leave} aria-label={`Event date, ${dd} ${mon}. Change date`} className="group flex w-12 shrink-0 flex-col items-center overflow-hidden rounded-md border bg-white/10 backdrop-blur-sm hover:bg-white/20 data-[state=open]:bg-white/20">
+          <span className="h-1 w-full bg-white/70" />
+          <span className="pt-1.5 text-[11px] text-muted-foreground">{mon}</span>
+          <span className="pb-1.5 text-lg font-semibold leading-tight tabular-nums">{dd}</span>
+        </button>
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal container={s.root.current ?? undefined}>
+        <PopoverPrimitive.Content onMouseEnter={hold} onMouseLeave={leave} align="start" sideOffset={8} className="surface z-50 rounded-lg text-foreground outline-none data-[state=open]:animate-rise">
+          <p className="px-3 pt-3 text-[13px] font-medium">Move the event</p>
+          <Calendar mode="single" selected={selected} defaultMonth={selected} onSelect={pick} disabled={{ before: today }} weekStartsOn={1} className="rounded-lg" />
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
+  );
+}
+
+const EMBED: Record<Listing["platform"], { cta: string; path: string }> = {
+  Luma: { cta: "Register", path: "lu.ma/" },
+  Eventbrite: { cta: "Get tickets", path: "eventbrite.co.uk/e/" },
+  Partiful: { cta: "RSVP", path: "partiful.com/e/" },
+};
+
+/** Each listing shown as it sits on that platform: a small embedded view of the event page. */
+function Listings({ event, s }: { event: Event; s: Shared }) {
+  const onDone = s.onDone;
+  const h = hueOf(s.hue);
   const [list, setList] = useState<Listing[]>(SAMPLE_LISTINGS);
   const [adding, setAdding] = useState(false);
   const [link, setLink] = useState("");
   const [err, setErr] = useState(false);
+  const slug = event.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const when = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   const add = (e: FormEvent) => {
     e.preventDefault();
     if (!isPartifulLink(link)) { setErr(true); return; }
@@ -290,19 +345,33 @@ function Listings({ onDone }: { onDone: Notify }) {
         <h2 className="text-sm font-semibold">Where it's listed</h2>
         <span className="text-[13px] text-muted-foreground">{listedCount(list)} of {list.length} live</span>
       </div>
-      <div className="surface grid grid-cols-3 divide-x rounded-lg">
+      <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
         {list.map((l) => (
-          <div key={l.platform} className="min-w-0 p-3">
-            <span className="flex items-center gap-1.5 font-medium">{l.platform}</span>
+          <figure key={l.platform} className="surface w-60 shrink-0 snap-start overflow-hidden rounded-lg sm:w-auto">
+            <figcaption className="flex items-center gap-2 border-b bg-muted/60 px-2.5 py-1.5">
+              <span className="flex gap-1" aria-hidden><span className="size-1.5 rounded-full bg-foreground/15" /><span className="size-1.5 rounded-full bg-foreground/15" /><span className="size-1.5 rounded-full bg-foreground/15" /></span>
+              <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">{l.status === "live" ? `${EMBED[l.platform].path}${slug}` : l.platform}</span>
+              <span className="text-[11px] font-medium">{l.platform}</span>
+            </figcaption>
             {l.status === "live" ? (
-              <>
-                <span className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="size-1.5 rounded-full bg-foreground/40" />Live</span>
-                <span className="block truncate text-xs text-muted-foreground">{l.detail}</span>
-              </>
+              <div className="p-2.5">
+                <div className="relative h-16 overflow-hidden rounded-md transition-[background-image] duration-500" style={{ backgroundImage: `linear-gradient(135deg, oklch(0.62 0.15 ${h - 15}), oklch(0.42 0.17 ${h + 25}))` }}>
+                  <span aria-hidden className="absolute -right-4 -top-6 size-16 rounded-full bg-white/25 blur-xl" />
+                </div>
+                <p className="mt-2 truncate text-[13px] font-semibold">{event.name}</p>
+                <p className="truncate text-[11px] text-muted-foreground">{when}, {event.city}</p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full bg-[oklch(0.65_0.15_150)]" />{l.detail}</span>
+                  <span className="rounded-md bg-foreground px-2 py-1 text-[11px] font-medium text-background">{EMBED[l.platform].cta}</span>
+                </div>
+              </div>
             ) : (
-              <button onClick={() => setAdding((a) => !a)} className="mt-1.5 inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium hover:bg-muted"><Plus className="size-3" />Add link</button>
+              <div className="flex h-[9.5rem] flex-col items-center justify-center gap-2 p-3 text-center">
+                <p className="text-[13px] text-muted-foreground">Not on {l.platform} yet</p>
+                <button onClick={() => setAdding((a) => !a)} className="inline-flex items-center gap-1 rounded-md border bg-background px-2.5 py-1 text-xs font-medium hover:bg-muted"><Plus className="size-3" />Add link</button>
+              </div>
             )}
-          </div>
+          </figure>
         ))}
       </div>
       <AnimatePresence initial={false}>
@@ -519,7 +588,7 @@ function Before({ event, now, day, s }: { event: Event; now: Date | null; day: s
   return (
     <>
       <Hero event={event} now={now} day={day} s={s} />
-      <Listings onDone={s.onDone} />
+      <Listings event={event} s={s} />
       <UpNextList event={event} onDone={s.onDone} onPick={s.setPicked} />
       <ToSend event={event} onDone={s.onDone} />
       <TalkDock event={event} onDone={s.onDone} />
