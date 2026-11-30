@@ -97,7 +97,7 @@ function Small({ icon, label, onClick }: { icon: React.ReactNode; label: string;
 }
 
 /** A drawn map of the area so the preview needs no map service. Pins sit at each venue. */
-function SampleMap({ venues, active, picked, onSelect }: { venues: VenueDetail[]; active: string; picked: string | null; onSelect: (n: string) => void }) {
+export function SampleMap({ venues, active, picked, onSelect }: { venues: VenueDetail[]; active: string; picked: string | null; onSelect: (n: string) => void }) {
   return (
     <div className="eh-map relative aspect-[4/3] min-h-64 overflow-hidden sm:aspect-auto">
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
