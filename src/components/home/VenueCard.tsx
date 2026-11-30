@@ -75,7 +75,6 @@ export function VenueCard({ venues, picked, onPick, onDone, dark = false }: { ve
           </motion.div>
         </AnimatePresence>
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">{live ? "Sample venues and photos on a live map." : "Sample map and photos. The live map turns on once a Mapbox key is added."}</p>
     </section>
   );
 }
