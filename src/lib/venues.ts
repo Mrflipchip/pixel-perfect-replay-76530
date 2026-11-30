@@ -10,6 +10,25 @@ export const STATUS_LABELS: Record<VenueStatus, string> = { shortlisted: "Shortl
 export type Venue = Database["public"]["Tables"]["venues"]["Row"];
 export type EventVenue = Database["public"]["Tables"]["event_venue"]["Row"] & { venue: Venue };
 export type VenueEvent = { id: string; name: string; event_date: string | null; city: string | null; capacity: number | null };
+const sampleStamp = "2026-01-01T00:00:00.000Z";
+function fictionalSample(row: Pick<Venue, "id" | "name" | "area" | "lat" | "lng" | "kind" | "capacity_seated" | "capacity_standing" | "min_spend_usd" | "price_band">): Venue {
+  return { ...row, created_at: sampleStamp, address: null, photo_url: null, website: null, maps_url: null, google_place_id: null, source: "sample", is_sample: true, photo_attributions: [], search_query: null, fetched_at: null };
+}
+/** Labelled stand-ins from the venue migration, used when venue storage is not connected. */
+export const FICTIONAL_SAMPLE_VENUES: Venue[] = [
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000001", name: "Mosaic Room Gallery", area: "Chelsea", lat: 40.7484, lng: -74.0031, kind: "gallery", capacity_seated: 60, capacity_standing: 100, min_spend_usd: 3000, price_band: 3 }),
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000002", name: "Lantern Works Loft", area: "Flatiron", lat: 40.7411, lng: -73.9897, kind: "coworking", capacity_seated: 80, capacity_standing: 140, min_spend_usd: null, price_band: 2 }),
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000003", name: "Juniper Back Room", area: "Lower East Side", lat: 40.7192, lng: -73.9875, kind: "bar", capacity_seated: 30, capacity_standing: 55, min_spend_usd: 1500, price_band: 2 }),
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000004", name: "Skyline Orchard Roof", area: "Williamsburg", lat: 40.7168, lng: -73.9603, kind: "rooftop", capacity_seated: 100, capacity_standing: 200, min_spend_usd: 7500, price_band: 4 }),
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000005", name: "Clover Table Room", area: "West Village", lat: 40.7337, lng: -74.0048, kind: "restaurant", capacity_seated: 40, capacity_standing: 65, min_spend_usd: 2500, price_band: 3 }),
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000006", name: "Paperlight Event Loft", area: "SoHo", lat: 40.7249, lng: -74.0018, kind: "loft", capacity_seated: 90, capacity_standing: 160, min_spend_usd: null, price_band: 3 }),
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000007", name: "Bridgehouse Studio", area: "DUMBO", lat: 40.7033, lng: -73.9894, kind: "coworking", capacity_seated: null, capacity_standing: null, min_spend_usd: null, price_band: 1 }),
+  fictionalSample({ id: "60000000-0000-4000-8000-000000000008", name: "Copper Finch Lounge", area: "Midtown East", lat: 40.7541, lng: -73.9707, kind: "bar", capacity_seated: 70, capacity_standing: 110, min_spend_usd: 4000, price_band: 3 }),
+];
+export const FICTIONAL_VENUE_EVENT: VenueEvent = { id: "00000000-0000-4000-8000-0000000000e1", name: "Sample evening", event_date: null, city: "New York", capacity: 40 };
+export function missingVenueStorage(error: unknown): boolean {
+  return error instanceof Error && error.message.startsWith("Missing Supabase environment variable");
+}
 export const dateOnlySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s => { const date = new Date(`${s}T12:00:00Z`); return Number.isFinite(+date) && date.toISOString().slice(0, 10) === s; }, "Choose a valid date.");
 export const venueBriefSchema = z.object({ area: z.string().trim().max(100).default("New York"), headcount: z.number().int().min(1).max(10000).default(40), date: z.union([dateOnlySchema, z.literal("")]).default(""), budgetUsd: z.number().int().min(0).max(10000000).nullable().default(null), vibes: z.array(z.enum(VIBES)).max(6).default([]) });
 export type VenueBrief = z.infer<typeof venueBriefSchema>;

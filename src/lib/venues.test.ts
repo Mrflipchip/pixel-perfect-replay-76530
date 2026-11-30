@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { bookedWarning, budgetFit, buildEnquiry, enquiryMailto, eventDateInput, filterAndRank, googleKind, googleQuery, marketplaceLinks, nextStatuses, pinPosition, priceBand, safeVenueUrl, venueBriefSchema, venueCapacity, venuePatchSchema, type Venue, type VenueBrief } from "./venues";
+import { bookedWarning, budgetFit, buildEnquiry, enquiryMailto, eventDateInput, FICTIONAL_SAMPLE_VENUES, filterAndRank, googleKind, googleQuery, marketplaceLinks, nextStatuses, pinPosition, priceBand, safeVenueUrl, venueBriefSchema, venueCapacity, venuePatchSchema, type Venue, type VenueBrief } from "./venues";
 
 const brief: VenueBrief = { area: "Chelsea", headcount: 40, date: "2026-12-10", budgetUsd: 3000, vibes: ["gallery"] };
 const base: Venue = { id: "v", created_at: "2026-11-28T00:00:00Z", name: "Example Room", address: null, area: "Chelsea", lat: 40.7484, lng: -74.0031, kind: "gallery", capacity_seated: 30, capacity_standing: 50, min_spend_usd: 2000, price_band: 2, photo_url: null, website: null, maps_url: null, google_place_id: null, source: "sample", is_sample: true, photo_attributions: [], fetched_at: null, search_query: null };
 describe("venue rules", () => {
+  it("labels fictional samples and gives each a map pin", () => {
+    expect(FICTIONAL_SAMPLE_VENUES.every(v => v.is_sample && v.source === "sample" && pinPosition(v.lat, v.lng))).toBe(true);
+    expect(filterAndRank(FICTIONAL_SAMPLE_VENUES, { ...brief, area: "New York", budgetUsd: null, vibes: [] })).toHaveLength(8);
+  });
   it("uses the greater seated or standing capacity", () => { expect(venueCapacity(base)).toBe(50); expect(venueCapacity({ capacity_seated: null, capacity_standing: null })).toBeNull(); });
   it("keeps capacity at the requested headcount and drops smaller venues", () => {
     expect(filterAndRank([{ ...base, id: "fits", capacity_standing: 40 }, { ...base, id: "small", capacity_standing: 39 }], brief).map(v => v.id)).toEqual(["fits"]);

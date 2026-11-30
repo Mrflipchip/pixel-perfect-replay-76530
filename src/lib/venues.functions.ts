@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
-import { filterAndRank, googleKind, googleQuery, priceBand, safeVenueUrl, venueBriefSchema, venueCapabilitySchema, venuePatchSchema, type EventVenue, type Venue } from "./venues";
+import { FICTIONAL_SAMPLE_VENUES, FICTIONAL_VENUE_EVENT, filterAndRank, googleKind, googleQuery, missingVenueStorage, priceBand, safeVenueUrl, venueBriefSchema, venueCapabilitySchema, venuePatchSchema, type EventVenue, type Venue, type VenueBrief } from "./venues";
 
 const scopeInput = z.object({ eventId: z.string().uuid(), key: z.string().max(100).default("") });
 async function dbClient() { return (await import("@/integrations/supabase/client.server")).supabaseAdmin; }
@@ -24,10 +24,15 @@ async function rowScope(id: string, key: string) {
   return { db, eventId: row.event_id };
 }
 
+function fictionalSamples(brief: VenueBrief, reason: string) {
+  return { mode: "sample" as const, reason, venues: filterAndRank(FICTIONAL_SAMPLE_VENUES, brief) };
+}
 export const getVenueEvent = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ eventId: z.string().max(100).default(""), key: z.string().max(100).default("") }).parse(d))
   .handler(async ({ data }) => {
-    const db = await dbClient();
+    let db;
+    try { db = await dbClient(); void db.from; }
+    catch (error) { if (missingVenueStorage(error)) return { found: true as const, event: FICTIONAL_VENUE_EVENT, canEdit: false as const }; throw error; }
     const validId = z.string().uuid().safeParse(data.eventId);
     if (data.eventId && !validId.success) return { found: false as const };
     let query = db.from("events").select("id,name,event_date,city,capacity");
@@ -43,7 +48,9 @@ export const getVenueEvent = createServerFn({ method: "POST" })
 export const searchVenues = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ brief: venueBriefSchema, eventId: z.string().max(100).default(""), key: z.string().max(100).default(""), live: z.boolean().default(true) }).parse(d))
   .handler(async ({ data }) => {
-    const db = await dbClient();
+    let db;
+    try { db = await dbClient(); void db.from; }
+    catch (error) { if (missingVenueStorage(error)) return fictionalSamples(data.brief, "Venue storage is not connected. Showing fictional samples."); throw error; }
     const fallback = async (reason: string | null) => {
       const { data: samples, error } = await db.from("venues").select("*").eq("is_sample", true).eq("source", "sample").order("name");
       return { mode: "sample" as const, reason: error ? "Sample venues could not be loaded. Try again." : reason, venues: filterAndRank(samples ?? [], data.brief) };
