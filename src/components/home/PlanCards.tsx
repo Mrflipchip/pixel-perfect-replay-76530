@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, Camera, Check, ChevronLeft, ChevronRight, CircleDot, DoorOpen, Handshake, UsersRound } from "lucide-react";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, CircleDot, Handshake, UsersRound } from "lucide-react";
 import { type Event } from "@/lib/event";
-import { crewSummary, dueLabel, gbp, isoDay, monthGrids, shortDay, sponsorSummary, type Guest, type Milestone } from "@/lib/event-home";
+import { crewByRole, crewShifts, crewTodoLine, crewTodoSummary, dueLabel, gbp, isoDay, monthGrids, shortDay, sponsorSummary, type CrewMember, type Guest, type Milestone } from "@/lib/event-home";
+import { ROLE_ICON } from "@/components/home/CrewSheet";
 import { PeopleTable } from "@/components/home/PeopleTable";
 import { Bar, EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
@@ -35,10 +36,9 @@ export function PeoplePreview({ people, setPeople, onOpen, onDone }: { people: G
 
 /* ---------- Crew: helpers and shifts, kept apart from People ---------- */
 
-const ROLE_ICON: Record<string, typeof DoorOpen> = { "Door and check in": DoorOpen, Photography: Camera };
-
-export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
-  const c = crewSummary(event);
+export function CrewCard({ event, crew, onOpen, onDone }: { event: Event; crew: CrewMember[]; onOpen: () => void; onDone: Notify }) {
+  const c = crewShifts(event, crew);
+  const todo = crewTodoSummary(crew);
   return (
     <section>
       <div className="mb-3 flex items-baseline justify-between">
@@ -46,24 +46,33 @@ export function CrewCard({ event, onDone }: { event: Event; onDone: Notify }) {
         <span className="text-[13px] text-muted-foreground">{c.filled} of {c.needed} shifts filled</span>
       </div>
       <div className="surface rounded-lg p-3.5">
-        <ul className="flex flex-col gap-3">
-          {event.volunteers.roles.map((r) => {
-            const Icon = ROLE_ICON[r.role] ?? UsersRound;
-            const full = r.filled >= r.needed;
-            return (
-              <li key={r.role} className="flex items-center gap-3">
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-md border text-muted-foreground"><Icon className="size-3.5" /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate font-medium">{r.role}</span>
-                    <span className={cn("shrink-0 tabular-nums", "text-[13px] text-muted-foreground")}>{full ? "Full" : `${r.filled} of ${r.needed}`}</span>
+        <button onClick={onOpen} aria-label="Open crew" className="-m-1.5 block w-[calc(100%+0.75rem)] rounded-md p-1.5 text-left transition-colors hover:bg-muted/50">
+          <ul className="flex flex-col gap-3">
+            {crewByRole(event, crew).map((r) => {
+              const Icon = ROLE_ICON[r.role] ?? UsersRound;
+              const full = r.filled >= r.needed;
+              return (
+                <li key={r.role} className="flex items-center gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md border text-muted-foreground"><Icon className="size-3.5" /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="truncate font-medium">{r.role}</span>
+                      <span className="shrink-0 tabular-nums text-[13px] text-muted-foreground">{full ? "Full" : `${r.filled} of ${r.needed}`}</span>
+                    </span>
+                    <Bar value={r.needed ? Math.round((Math.min(r.filled, r.needed) / r.needed) * 100) : 0} className="mt-1.5" />
                   </span>
-                  <Bar value={r.needed ? Math.round((Math.min(r.filled, r.needed) / r.needed) * 100) : 0} className="mt-1.5" />
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+          <span className="mt-3 flex items-center justify-between gap-2 text-[13px]">
+            <span className="flex min-w-0 items-center gap-2 text-muted-foreground">
+              {todo.items > 0 && <span className="size-1.5 shrink-0 rounded-full bg-primary" />}
+              <span className="truncate">{crewTodoLine(crew)}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-0.5 font-medium">See crew<ChevronRight className="size-3.5" /></span>
+          </span>
+        </button>
         {!c.full && (
           <button onClick={() => onDone(`Call out for ${c.open} more crew drafted for you to check`)} className="mt-3.5 flex h-8 w-full items-center justify-center gap-2 rounded-md rim-pale text-[13px] font-medium">
             <UsersRound className="size-3.5" />Find {c.open} more

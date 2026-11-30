@@ -295,3 +295,36 @@ describe("Home tailored by onboarding", () => {
     expect(fs[1] && "url" in fs[1]).toBe(false);
   });
 });
+
+import { SAMPLE_CREW, crewByRole, crewReminder, crewShifts, crewTodoLine, crewTodoSummary, toggleCrewItem } from "@/lib/event-home";
+
+describe("Crew panel", () => {
+  it("counts confirmed people as filled places, not invited ones", () => {
+    const roles = crewByRole(SE, SAMPLE_CREW);
+    expect(roles.map((r) => [r.role, r.filled, r.needed, r.open])).toEqual([
+      ["Door and check in", 2, 4, 2],
+      ["Hosts", 3, 3, 0],
+      ["Photography", 0, 1, 1],
+    ]);
+    expect(crewShifts(SE, SAMPLE_CREW)).toEqual({ needed: 8, filled: 5, open: 3, full: false });
+  });
+
+  it("sums what crew still need to fill in", () => {
+    expect(crewTodoSummary(SAMPLE_CREW)).toEqual({ people: 3, items: 6, invited: 1 });
+    expect(crewTodoLine(SAMPLE_CREW)).toBe("Leo, Daniel and Jonah have 6 things to fill in");
+  });
+
+  it("ticking Confirm shift confirms an invited person and fills the place", () => {
+    const jonah = SAMPLE_CREW.find((c) => c.name === "Jonah Feld")!;
+    const confirm = jonah.checklist.find((x) => x.label === "Confirm shift")!;
+    const after = toggleCrewItem(SAMPLE_CREW, jonah.id, confirm.id);
+    expect(after.find((c) => c.id === jonah.id)!.status).toBe("confirmed");
+    expect(crewByRole(SE, after).find((r) => r.role === "Photography")!.open).toBe(0);
+    expect(toggleCrewItem(after, jonah.id, confirm.id).find((c) => c.id === jonah.id)!.status).toBe("invited");
+  });
+
+  it("writes a reminder only for what is still open", () => {
+    expect(crewReminder(SAMPLE_CREW.find((c) => c.name === "Leo Martins")!)).toBe("Reminder to Leo to add a phone number for the night and pick a T shirt size");
+    expect(crewReminder(SAMPLE_CREW.find((c) => c.name === "Amara Osei")!)).toBeNull();
+  });
+});

@@ -677,3 +677,70 @@ export const SPONSOR_NEXT: Record<SponsorStage, { label: string; done: string } 
   talking: { label: "Mark confirmed", done: "Marked confirmed" },
   confirmed: null,
 };
+
+/* ---------- Crew: who is helping, what they're doing, and what they still need to fill in ---------- */
+
+export type CrewItem = { id: string; label: string; done: boolean };
+export type CrewMember = {
+  id: string; name: string; role: string; status: "confirmed" | "invited";
+  shift: string; doing: string; about: string; from: string; checklist: CrewItem[];
+};
+const items = (...l: [string, boolean][]): CrewItem[] => l.map(([label, done], i) => ({ id: `c${i}`, label, done }));
+export const SAMPLE_CREW: CrewMember[] = [
+  { id: "cr1", name: "Amara Osei", role: "Door and check in", status: "confirmed", shift: "17:30 to 19:30", doing: "Scanning passes at the main door", about: "Ran check in at your last two nights", from: "Your crowd, 4 events helped", checklist: items(["Confirm shift", true], ["Add a phone number for the night", true], ["Read the door brief", true]) },
+  { id: "cr2", name: "Leo Martins", role: "Door and check in", status: "confirmed", shift: "17:30 to 19:30", doing: "Handing out name badges at the welcome table", about: "First time helping, came to Founders Night in October", from: "Sign up page", checklist: items(["Confirm shift", true], ["Add a phone number for the night", false], ["Pick a T shirt size", false], ["Read the door brief", true]) },
+  { id: "cr3", name: "Priya Nair", role: "Hosts", status: "confirmed", shift: "18:00 to 21:00", doing: "Introducing newcomers in the main room", about: "Community lead at a fintech, knows half the room", from: "Your crowd, 6 events helped", checklist: items(["Confirm shift", true], ["Read the host brief", true]) },
+  { id: "cr4", name: "Daniel Okafor", role: "Hosts", status: "confirmed", shift: "18:30 to 20:00", doing: "Keeping the fireside chat on time and passing the mic", about: "Hosts a monthly founder breakfast", from: "Crew pool", checklist: items(["Confirm shift", true], ["Read the host brief", false], ["Send a short bio for the welcome", false]) },
+  { id: "cr5", name: "Sofia Rossi", role: "Hosts", status: "confirmed", shift: "17:45 to 19:00", doing: "Looking after speakers when they arrive", about: "Used to run speaker care at a conference", from: "Your crowd, 2 events helped", checklist: items(["Confirm shift", true], ["Add a phone number for the night", true]) },
+  { id: "cr6", name: "Jonah Feld", role: "Photography", status: "invited", shift: "18:00 to 20:30", doing: "Asked to photograph the room and the speakers", about: "Shoots for a London startup newsletter", from: "Invited by you on Thu", checklist: items(["Confirm shift", false], ["Sign the photo consent form", false], ["Share a portfolio link", true]) },
+];
+export const crewOpen = (c: CrewMember) => c.checklist.filter((x) => !x.done);
+/** How much crew still has to fill in, for the card and the top of the panel. */
+export function crewTodoSummary(crew: CrewMember[]) {
+  const behind = crew.filter((c) => crewOpen(c).length > 0);
+  return { people: behind.length, items: behind.reduce((n, c) => n + crewOpen(c).length, 0), invited: crew.filter((c) => c.status === "invited").length };
+}
+/** The crew for each of the event's roles. Confirmed people fill a place; someone still invited doesn't yet. */
+export function crewByRole(e: Event, crew: CrewMember[]) {
+  return e.volunteers.roles.map((r) => {
+    const people = crew.filter((c) => c.role === r.role);
+    const filled = people.filter((c) => c.status === "confirmed").length;
+    return { role: r.role, needed: r.needed, filled, people, open: Math.max(0, r.needed - filled) };
+  });
+}
+/** Shifts filled across every role, counted from the crew themselves. */
+export function crewShifts(e: Event, crew: CrewMember[]) {
+  const roles = crewByRole(e, crew);
+  const needed = roles.reduce((n, r) => n + r.needed, 0);
+  const filled = roles.reduce((n, r) => n + Math.min(r.filled, r.needed), 0);
+  return { needed, filled, open: needed - filled, full: filled >= needed };
+}
+/** Tick or untick one item. Ticking "Confirm shift" confirms an invited person. */
+export function toggleCrewItem(crew: CrewMember[], personId: string, itemId: string): CrewMember[] {
+  return crew.map((c) => {
+    if (c.id !== personId) return c;
+    const checklist = c.checklist.map((x) => (x.id === itemId ? { ...x, done: !x.done } : x));
+    const confirm = checklist.find((x) => x.label === "Confirm shift");
+    return { ...c, checklist, status: confirm ? (confirm.done ? "confirmed" : "invited") : c.status };
+  });
+}
+/** The reminder line for one person: what they still need to fill in, in plain words. */
+export function crewReminder(c: CrewMember): string | null {
+  const open = crewOpen(c).map((x) => x.label.charAt(0).toLowerCase() + x.label.slice(1));
+  if (!open.length) return null;
+  const list = open.length > 1 ? `${open.slice(0, -1).join(", ")} and ${open[open.length - 1]}` : open[0];
+  return `Reminder to ${c.name.split(" ")[0]} to ${list}`;
+}
+
+const firstNames = (list: CrewMember[]) => {
+  const n = list.map((c) => c.name.split(" ")[0]);
+  return n.length > 1 ? `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}` : n[0] ?? "";
+};
+
+/** What the crew still have to fill in, in one line, for the top of the panel and the home card. */
+export function crewTodoLine(crew: CrewMember[]): string {
+  const t = crewTodoSummary(crew);
+  if (!t.items) return "Everyone has filled in what they need";
+  const who = firstNames(crew.filter((c) => crewOpen(c).length));
+  return `${who} ${t.people === 1 ? "has" : "have"} ${t.items} ${t.items === 1 ? "thing" : "things"} to fill in`;
+}

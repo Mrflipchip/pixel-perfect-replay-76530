@@ -19,6 +19,7 @@ export type TalkCtx = {
   files: EventFile[];
   openFile: (f: EventFile) => void;
   openSponsors: () => void;
+  openCrew: () => void;
   jump: (heading: string | null) => void;
   openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void;
 };
@@ -242,7 +243,7 @@ export function cardFor(show: TalkShow, c: TalkCtx, asked = ""): CardAnswer {
             </ul>
           </>
         ),
-        open: { label: "Open crew", run: () => c.jump("Crew") },
+        open: { label: "Open crew", run: c.openCrew },
       };
     }
   }
