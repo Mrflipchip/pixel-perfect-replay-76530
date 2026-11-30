@@ -26,6 +26,7 @@ import { Route as ApiMailGoogleCallbackRouteImport } from './routes/api/mail/goo
 import { Route as ApiMailGoogleStartRouteImport } from './routes/api/mail/google/start'
 import { Route as ApiMailMicrosoftCallbackRouteImport } from './routes/api/mail/microsoft/callback'
 import { Route as ApiMailMicrosoftStartRouteImport } from './routes/api/mail/microsoft/start'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 import { Route as ApiPublicMailGoogleCallbackRouteImport } from './routes/api/public/mail/google/callback'
 import { Route as ApiPublicMailGoogleStartRouteImport } from './routes/api/public/mail/google/start'
 import { Route as ApiPublicMailMicrosoftCallbackRouteImport } from './routes/api/public/mail/microsoft/callback'
@@ -117,6 +118,12 @@ const ApiMailMicrosoftStartRoute = ApiMailMicrosoftStartRouteImport.update({
   path: '/api/mail/microsoft/start',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicMailGoogleCallbackRoute =
   ApiPublicMailGoogleCallbackRouteImport.update({
     id: '/api/public/mail/google/callback',
@@ -160,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
   '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
   '/api/mail/microsoft/start': typeof ApiMailMicrosoftStartRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/api/public/mail/google/callback': typeof ApiPublicMailGoogleCallbackRoute
   '/api/public/mail/google/start': typeof ApiPublicMailGoogleStartRoute
   '/api/public/mail/microsoft/callback': typeof ApiPublicMailMicrosoftCallbackRoute
@@ -183,6 +191,7 @@ export interface FileRoutesByTo {
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
   '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
   '/api/mail/microsoft/start': typeof ApiMailMicrosoftStartRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/api/public/mail/google/callback': typeof ApiPublicMailGoogleCallbackRoute
   '/api/public/mail/google/start': typeof ApiPublicMailGoogleStartRoute
   '/api/public/mail/microsoft/callback': typeof ApiPublicMailMicrosoftCallbackRoute
@@ -207,6 +216,7 @@ export interface FileRoutesById {
   '/api/mail/google/start': typeof ApiMailGoogleStartRoute
   '/api/mail/microsoft/callback': typeof ApiMailMicrosoftCallbackRoute
   '/api/mail/microsoft/start': typeof ApiMailMicrosoftStartRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
   '/api/public/mail/google/callback': typeof ApiPublicMailGoogleCallbackRoute
   '/api/public/mail/google/start': typeof ApiPublicMailGoogleStartRoute
   '/api/public/mail/microsoft/callback': typeof ApiPublicMailMicrosoftCallbackRoute
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/api/mail/google/start'
     | '/api/mail/microsoft/callback'
     | '/api/mail/microsoft/start'
+    | '/api/public/whatsapp/webhook'
     | '/api/public/mail/google/callback'
     | '/api/public/mail/google/start'
     | '/api/public/mail/microsoft/callback'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '/api/mail/google/start'
     | '/api/mail/microsoft/callback'
     | '/api/mail/microsoft/start'
+    | '/api/public/whatsapp/webhook'
     | '/api/public/mail/google/callback'
     | '/api/public/mail/google/start'
     | '/api/public/mail/microsoft/callback'
@@ -278,6 +290,7 @@ export interface FileRouteTypes {
     | '/api/mail/google/start'
     | '/api/mail/microsoft/callback'
     | '/api/mail/microsoft/start'
+    | '/api/public/whatsapp/webhook'
     | '/api/public/mail/google/callback'
     | '/api/public/mail/google/start'
     | '/api/public/mail/microsoft/callback'
@@ -302,6 +315,7 @@ export interface RootRouteChildren {
   ApiMailGoogleStartRoute: typeof ApiMailGoogleStartRoute
   ApiMailMicrosoftCallbackRoute: typeof ApiMailMicrosoftCallbackRoute
   ApiMailMicrosoftStartRoute: typeof ApiMailMicrosoftStartRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
   ApiPublicMailGoogleCallbackRoute: typeof ApiPublicMailGoogleCallbackRoute
   ApiPublicMailGoogleStartRoute: typeof ApiPublicMailGoogleStartRoute
   ApiPublicMailMicrosoftCallbackRoute: typeof ApiPublicMailMicrosoftCallbackRoute
@@ -429,6 +443,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMailMicrosoftStartRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mail/google/callback': {
       id: '/api/public/mail/google/callback'
       path: '/api/public/mail/google/callback'
@@ -478,6 +499,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailGoogleStartRoute: ApiMailGoogleStartRoute,
   ApiMailMicrosoftCallbackRoute: ApiMailMicrosoftCallbackRoute,
   ApiMailMicrosoftStartRoute: ApiMailMicrosoftStartRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
   ApiPublicMailGoogleCallbackRoute: ApiPublicMailGoogleCallbackRoute,
   ApiPublicMailGoogleStartRoute: ApiPublicMailGoogleStartRoute,
   ApiPublicMailMicrosoftCallbackRoute: ApiPublicMailMicrosoftCallbackRoute,

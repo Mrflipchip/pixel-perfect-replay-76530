@@ -152,6 +152,50 @@ export type Database = {
           },
         ]
       }
+      event_changes: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          event_id: string
+          from_phone: string
+          id: string
+          kind: string
+          source: string
+          status: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          event_id: string
+          from_phone: string
+          id?: string
+          kind: string
+          source?: string
+          status?: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          event_id?: string
+          from_phone?: string
+          id?: string
+          kind?: string
+          source?: string
+          status?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_changes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       events: {
         Row: {
           capacity: number | null
@@ -168,7 +212,9 @@ export type Database = {
           onboarding_session_id: string | null
           organiser_id: string | null
           organiser_key: string
+          organiser_whatsapp: string | null
           source: string
+          start_time: string | null
           status: string
           updated_at: string
           venue: string | null
@@ -192,7 +238,9 @@ export type Database = {
           onboarding_session_id?: string | null
           organiser_id?: string | null
           organiser_key?: string
+          organiser_whatsapp?: string | null
           source?: string
+          start_time?: string | null
           status?: string
           updated_at?: string
           venue?: string | null
@@ -216,7 +264,9 @@ export type Database = {
           onboarding_session_id?: string | null
           organiser_id?: string | null
           organiser_key?: string
+          organiser_whatsapp?: string | null
           source?: string
+          start_time?: string | null
           status?: string
           updated_at?: string
           venue?: string | null
@@ -972,6 +1022,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      whatsapp_inbound: {
+        Row: {
+          created_at: string
+          from_phone: string
+          wa_message_id: string
+        }
+        Insert: {
+          created_at?: string
+          from_phone: string
+          wa_message_id: string
+        }
+        Update: {
+          created_at?: string
+          from_phone?: string
+          wa_message_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {

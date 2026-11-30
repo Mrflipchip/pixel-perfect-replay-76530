@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type ReactNode, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
@@ -21,10 +21,13 @@ const IN_HAND = [
   { icon: Clock, text: "Guest reminder goes out Tue 8 Dec at 9:00" },
 ];
 
-export function EventHome({ event: base }: { event: Event }) {
+/** `top` sits at the head of the before view, and `subtitle` replaces "Sample event" when a real event feeds the home. */
+export function EventHome({ event: base, top, subtitle = "Sample event" }: { event: Event; top?: ReactNode; subtitle?: string }) {
   const [now, setNow] = useState<Date | null>(null);
   const [phase, setPhase] = useState<Phase>("before");
   const [date, setDate] = useState(base.date);
+  // A texted change to the date arrives from outside, so follow it.
+  useEffect(() => setDate(base.date), [base.date]);
   const event = useMemo(() => ({ ...base, date }), [base, date]);
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -43,6 +46,7 @@ export function EventHome({ event: base }: { event: Event }) {
   const [layout, setLayout] = useState<PeopleLayout>("table");
   const [focus, setFocus] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(event.venue.selected);
+  useEffect(() => { if (base.venue.selected) setPicked(base.venue.selected); }, [base.venue.selected]);
   const openPeople = (v: PeopleView, id: string | null = null, l?: PeopleLayout) => { setView(v); setFocus(id); if (l) setLayout(l); setSheet(true); };
   const done = useMemo<MilestoneId[]>(() => {
     const sp = sponsorSummary(guests);
@@ -89,7 +93,7 @@ export function EventHome({ event: base }: { event: Event }) {
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-base font-semibold tracking-tight">{event.name}</h1>
-            <p className="text-[13px] text-muted-foreground">Sample event</p>
+            <p className="text-[13px] text-muted-foreground">{subtitle}</p>
           </div>
           <div className="flex items-center gap-2">
             <Segmented value={phase} options={PHASES} onChange={setPhase} />
@@ -99,7 +103,7 @@ export function EventHome({ event: base }: { event: Event }) {
 
         <AnimatePresence mode="wait">
           <motion.div key={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="flex flex-col gap-8">
-            {phase === "before" && <Before event={event} now={now} day={day} s={shared} />}
+            {phase === "before" && <Before event={event} now={now} day={day} s={shared} top={top} />}
             {phase === "night" && <Night event={event} now={now} onDone={toast.show} />}
             {phase === "after" && <After event={event} onDone={toast.show} />}
           </motion.div>
@@ -130,7 +134,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
         <DatePicker event={event} dd={dd} mon={mon} s={s} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{venue ? `${venue.area}, ${venue.name}` : `${event.city}, venue to pick`}</span>
+            <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{venue ? `${venue.area}, ${venue.name}` : s.picked ? `${s.picked}` : `${event.city}, venue to pick`}</span>
             <span>{day}, doors {event.programme[0]?.time ?? "18:00"}</span>
             <span className="inline-flex items-center gap-1"><Users className="size-3.5" />{event.headcount ?? "?"} people</span>
           </div>
@@ -614,10 +618,11 @@ function InHand() {
   );
 }
 
-function Before({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
+function Before({ event, now, day, s, top }: { event: Event; now: Date | null; day: string; s: Shared; top?: ReactNode }) {
   return (
     <>
       <Hero event={event} now={now} day={day} s={s} />
+      {top}
       <Listings event={event} s={s} />
       <UpNextList event={event} onDone={s.onDone} onPick={s.setPicked} />
       <ToSend event={event} onDone={s.onDone} />
