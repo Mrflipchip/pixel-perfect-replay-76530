@@ -47,3 +47,29 @@ describe("guest profile", () => {
     expect(answersSchema.safeParse(a).success).toBe(true);
   });
 });
+
+describe("merging a guest save", () => {
+  it("keeps details Treg filled in when the guest leaves them blank", async () => {
+    const { mergeProfileRow } = await import("./guest-profile");
+    const existing = { email: "ada@x.com", role: "Head of Product", company: "Northwind", name: "Ada", field_sources: { role: "treg", company: "treg", name: "guest" } };
+    const row = toProfileRow("ada@x.com", answersSchema.parse({ ...full, role: "", co: "" }));
+    const m = mergeProfileRow(existing, row);
+    expect("role" in m).toBe(false);
+    expect("company" in m).toBe(false);
+    expect(m["field_sources"]).toMatchObject({ role: "treg", company: "treg", name: "guest", person_type: "guest" });
+  });
+  it("lets the guest overwrite Treg and clear their own answers", async () => {
+    const { mergeProfileRow } = await import("./guest-profile");
+    const existing = { email: "ada@x.com", role: "Head of Product", intro_line: "Old line", field_sources: { role: "treg", intro_line: "guest" } };
+    const m = mergeProfileRow(existing, toProfileRow("ada@x.com", answersSchema.parse({ ...full, role: "Founder", line: "" })));
+    expect(m["role"]).toBe("Founder");
+    expect(m["intro_line"]).toBeNull();
+    expect(m["field_sources"]).toMatchObject({ role: "guest" });
+    expect((m["field_sources"] as Record<string, string>)["intro_line"]).toBeUndefined();
+  });
+  it("passes a first save through unchanged", async () => {
+    const { mergeProfileRow } = await import("./guest-profile");
+    const row = toProfileRow("ada@x.com", answersSchema.parse(full));
+    expect(mergeProfileRow(null, row)).toBe(row);
+  });
+});

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp, Check, FileUp, Mic, Square, Upload } from "lucide-react";
+import { ArrowUp, Check, FileUp, Info, Mic, Square, Upload } from "lucide-react";
 import { saveOnboardingFiles } from "@/lib/event-store";
 import {
   chipsFor,
   detectEventLink,
   eventName,
+  infoFor,
   splitName,
   type AnswerPayload,
   type Facts,
@@ -66,6 +67,42 @@ function Typed({ text, name, onDone, skip }: { text: string; name: string | null
         );
       })}
     </>
+  );
+}
+
+/** A small info icon after the question. Hover, focus or tap shows a reassuring line. */
+function InfoTip({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="relative ml-1.5 inline-flex align-middle" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-label="More about this question"
+        aria-describedby={open ? "question-info" : undefined}
+        onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+        className="flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        <Info className="size-4" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.span
+            id="question-info"
+            role="tooltip"
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 4 }}
+            transition={{ duration: 0.15 }}
+            className="absolute bottom-full left-1/2 z-20 mb-2 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-md border bg-popover px-3 py-2 text-left text-[13px] font-normal leading-snug tracking-normal text-popover-foreground shadow-md"
+          >
+            {text}
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </span>
   );
 }
 
@@ -204,6 +241,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
           {question ? (
             <p onClick={() => setSkipTyping(true)} className="text-xl font-medium leading-snug tracking-tight">
               <Typed key={qKey} text={question.text} name={name} skip={skipTyping || reduced} onDone={() => setTypedDone(true)} />
+              {infoFor(question.id) && <InfoTip key={`${qKey}:info`} text={infoFor(question.id) ?? ""} />}
             </p>
           ) : modify ? (
             <p className="text-sm text-muted-foreground">Tap any answer above to change it.</p>

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { fromProfileRow, inviteCodeSchema, isComplete, saveInputSchema, toProfileRow } from "./guest-profile";
+import { fromProfileRow, inviteCodeSchema, isComplete, mergeProfileRow, saveInputSchema, toProfileRow } from "./guest-profile";
 import { usesExternalEntry } from "./checkin";
 
 async function findGuest(code: string) {
@@ -39,7 +39,9 @@ export const saveGuestProfile = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin, guest } = await findGuest(data.inviteCode);
     if (!guest) throw new Error("Invite not found");
-    const row = toProfileRow(guest.email, data.answers);
+    const email = guest.email.trim().toLowerCase();
+    const { data: existing } = await supabaseAdmin.from("profiles").select("*").eq("email", email).maybeSingle();
+    const row = mergeProfileRow(existing, toProfileRow(guest.email, data.answers));
     const { data: prof, error } = await supabaseAdmin.from("profiles").upsert(row as never, { onConflict: "email" }).select("id").single();
     if (error || !prof) { console.error("profile save failed:", error?.message); throw new Error("Could not save profile"); }
     const upd: Record<string, unknown> = { profile_id: prof.id, phone: data.answers.phone || guest.phone || null, linkedin_url: data.answers.linkedin || guest.linkedin_url || null };

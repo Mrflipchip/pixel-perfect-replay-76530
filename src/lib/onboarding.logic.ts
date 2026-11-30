@@ -189,6 +189,20 @@ const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = 
   },
 ];
 
+/** A reassuring line behind the info icon, by question id. Keyed by id so model-written questions get it too. */
+export const QUESTION_INFO: Record<string, string> = {
+  kind: "Don't worry if you haven't planned it yet. Pick the closest one, or choose Still deciding and we'll plan it together.",
+  goals: "Not sure yet? That's fine. This only helps us suggest the right tools, and you can change it later.",
+  name: "No name yet is fine. We can come up with one together later.",
+  when: "A rough date is enough for now. You can move it any time.",
+  where: "No venue yet? We can help you find one once you're set up.",
+  people: "A rough guess is fine. It helps us size the venue and the budget.",
+  money: "Not decided? We can help you set a ticket price later.",
+  help: "Pick anything you'd like a hand with. You can add more later.",
+  files: "Nothing to add yet? Skip it. You can add files any time from your event home.",
+};
+export const infoFor = (id: string | null | undefined) => (id ? QUESTION_INFO[id] ?? null : null);
+
 export function fallbackQuestion(facts: Facts): Question | null {
   const q = FALLBACK.find((s) => !s.isKnown(facts))?.q ?? null;
   return q ? withName(q, facts) : null;

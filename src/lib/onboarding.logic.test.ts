@@ -97,3 +97,18 @@ describe("tailored onboarding", () => {
     expect(pillValue("files", { files: "2 files" })).toBe("2 files");
   });
 });
+
+describe("question info icons", () => {
+  it("reassures from the kind of event question onwards, not on the opening questions", async () => {
+    const { infoFor } = await import("./onboarding.logic");
+    expect(infoFor("kind")).toMatch(/haven't planned it yet.*plan it together/);
+    for (const id of ["goals", "name", "when", "where", "people", "money", "help", "files"]) expect(infoFor(id)).toBeTruthy();
+    expect(infoFor("stage")).toBeNull();
+    expect(infoFor("source")).toBeNull();
+    expect(infoFor(undefined)).toBeNull();
+  });
+  it("writes the lines without dashes", async () => {
+    const { QUESTION_INFO } = await import("./onboarding.logic");
+    for (const t of Object.values(QUESTION_INFO)) expect(t).not.toMatch(/[–—]| - /);
+  });
+});

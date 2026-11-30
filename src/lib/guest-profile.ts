@@ -97,3 +97,28 @@ export function fromProfileRow(p: Record<string, any> | null) {
     line: String(p["intro_line"] ?? "").slice(0, 90), optin: typeof p["matchmaking_opt_in"] === "boolean" ? p["matchmaking_opt_in"] : null,
   };
 }
+
+const isEmpty = (v: unknown) => v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
+
+/**
+ * Merges a guest's save into the stored profile. A blank answer never wipes a value that came from
+ * somewhere else (like Treg); it only clears a value the guest gave themselves. Sources are merged, not replaced.
+ */
+export function mergeProfileRow(existing: Record<string, any> | null, row: Record<string, unknown>) {
+  if (!existing) return row;
+  const before: Record<string, string> = existing["field_sources"] && typeof existing["field_sources"] === "object" && !Array.isArray(existing["field_sources"]) ? { ...existing["field_sources"] } : {};
+  const incoming = (row["field_sources"] ?? {}) as Record<string, string>;
+  const out: Record<string, unknown> = {};
+  const sources: Record<string, string> = { ...before };
+  for (const [k, v] of Object.entries(row)) {
+    if (k === "field_sources") continue;
+    if (k === "email") { out[k] = v; continue; }
+    const keepTheirs = isEmpty(v) && !isEmpty(existing[k]) && before[k] !== undefined && before[k] !== "guest";
+    if (keepTheirs) continue;
+    out[k] = v;
+    if (incoming[k]) sources[k] = incoming[k];
+    else if (isEmpty(v) && sources[k] === "guest") delete sources[k];
+  }
+  out["field_sources"] = sources;
+  return out;
+}
