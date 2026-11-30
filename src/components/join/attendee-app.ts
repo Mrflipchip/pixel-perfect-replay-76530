@@ -189,12 +189,12 @@ export function mountAttendee() {
 
   function top(){
     const inEvent = st.step !== 'code';
-    const right = st.step === 'code' ? `<a class="att-link mode" href="/onboarding">Switch to organizer mode</a>`
+    const right = st.step === 'code' ? `<a class="att-link mode" href="/onboarding">I'm the organiser</a>`
       : st.step === 'pass' ? `<button class="att-link" type="button" data-a="pass-back">Back</button>`
       : PROFILE_STEPS.includes(st.step) ? `<button class="att-link" type="button" data-a="back">Back</button>`
       : st.step === 'matches' ? `<button class="att-link" type="button" data-a="edit">Edit profile</button>` : `<button class="att-link" type="button" data-a="leave">Leave event</button>`;
     const i = PROFILE_STEPS.indexOf(st.step);
-    return `<div class="att-top"><div class="att-ev">${inEvent ? `<span class="dot"></span><b>${esc(eventName())}</b>` : `<span>Attendee app</span>`}</div>${right}</div>
+    return `<div class="att-top"><div class="att-ev">${inEvent ? `<span class="dot"></span><b>${esc(eventName())}</b>` : `<span>Joining an event</span>`}</div>${right}</div>
       ${i >= 0 ? `<div class="att-steps" aria-label="Step ${i + 1} of ${PROFILE_STEPS.length}">${PROFILE_STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>` : ''}`;
   }
 
@@ -374,7 +374,7 @@ export function mountAttendee() {
     const r = root(); if (!r) return;
     syncGoals();
     const v = VIEWS[st.step] || VIEWS.code;
-    r.innerHTML = `<div class="att-in">${top()}${v()}${st.step !== 'code' ? `<div class="att-pass-links">${hasPass() && st.step !== 'pass' ? '<button class="att-link mode" type="button" data-a="show-pass">My pass</button>' : ''}<a class="att-link mode" href="/onboarding">Switch to organizer mode</a></div>` : ''}</div>`;
+    r.innerHTML = `<div class="att-in">${top()}${v()}${st.step !== 'code' ? `<div class="att-pass-links">${hasPass() && st.step !== 'pass' ? '<button class="att-link mode" type="button" data-a="show-pass">My pass</button>' : ''}<a class="att-link mode" href="/onboarding">I'm the organiser</a></div>` : ''}</div>`;
     document.title = st.step === 'matches' ? `Matches · ${eventName()}` : `Join · ${eventName()}`;
     if (st.step === 'code') wireCode();
     if (st.step === 'matches') wireSwipe();

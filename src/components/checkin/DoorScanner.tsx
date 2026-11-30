@@ -67,12 +67,12 @@ function CameraReader({ onScan }: { onScan: (text: string) => void }) {
     } finally { if (alive.current) setStarting(false); }
   }
   return <section className="space-y-3" aria-label="Pass camera">
-    <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
+    <div className="relative aspect-square overflow-hidden rounded-xl bg-background surface">
       <video ref={video} muted playsInline autoPlay className="h-full w-full object-cover" aria-label="Camera view" />
-      {!active && <div className="absolute inset-0 flex flex-col items-center justify-center gap-4"><Camera className="h-12 w-12 text-muted-foreground" /><Button onClick={() => void start()} disabled={starting}><Camera />{starting ? "Starting camera…" : "Start camera"}</Button></div>}
-      {active && <div className="pointer-events-none absolute inset-[15%] rounded-lg border-2 border-primary" />}
+      {!active && <div className="absolute inset-0 flex flex-col items-center justify-center gap-4"><Camera className="h-12 w-12 text-muted-foreground" /><Button className="rim" onClick={() => void start()} disabled={starting}><Camera />{starting ? "Starting camera…" : "Start camera"}</Button></div>}
+      {active && <div className="pointer-events-none absolute inset-[15%] rounded-lg border-2 border-white/90 shadow-[0_0_0_9999px_rgb(0_0_0/0.25)]" />}
     </div>
-    {active && <Button variant="outline" onClick={() => { stop(); setActive(false); }}>Stop camera</Button>}
+    {active && <Button className="rim-pale" onClick={() => { stop(); setActive(false); }}>Stop camera</Button>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;
 }
@@ -122,20 +122,20 @@ export function DoorScanner({ doorKey }: { doorKey: string }) {
     } catch { setError("Could not undo check in. Try again."); }
     finally { pending.current = false; setBusy(false); }
   }
-  if (!data.found && data.externalEntry) return <main className="mx-auto max-w-lg p-6"><h1 className="text-xl font-semibold">Door check in</h1><p className="mt-4">{data.message}</p></main>;
-  if (!data.found || result?.status === "not_found") return <main className="mx-auto max-w-lg p-6"><h1 className="text-xl font-semibold">Door check in</h1><p className="mt-4">{INVALID_SCANNER}</p></main>;
+  if (!data.found && data.externalEntry) return <main className="quiet min-h-dvh bg-card p-6 text-foreground"><div className="mx-auto max-w-lg"><h1 className="text-xl font-semibold">Door check in</h1><p className="mt-4">{data.message}</p></div></main>;
+  if (!data.found || result?.status === "not_found") return <main className="quiet min-h-dvh bg-card p-6 text-foreground"><div className="mx-auto max-w-lg"><h1 className="text-xl font-semibold">Door check in</h1><p className="mt-4">{INVALID_SCANNER}</p></div></main>;
   const visible = data.guests.filter(g => searchName(g.name, search));
-  const resultTone = result?.status === "ok" ? "bg-success-soft text-success" : result?.status === "already" ? "bg-warning-soft text-warning" : "bg-danger-soft text-destructive";
-  return <main className="mx-auto min-h-dvh w-full max-w-lg space-y-6 bg-background px-5 py-6">
-    <header><p className="text-sm text-muted-foreground">Door check in</p><h1 className="mt-1 break-words text-xl font-semibold">{data.event.name}</h1><p className="mt-2 text-sm text-muted-foreground">{[data.event.event_date ? new Date(data.event.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "", data.event.venue].filter(Boolean).join(" · ")}</p><p className="mt-4 text-3xl font-semibold" aria-live="polite">{data.arrived} of {data.total} arrived</p></header>
+  const resultTone = result?.status === "ok" ? "bg-muted text-foreground" : result?.status === "already" ? "bg-muted text-muted-foreground" : "bg-background text-destructive surface";
+  return <main className="quiet min-h-dvh bg-card text-foreground"><div className="mx-auto w-full max-w-lg space-y-6 px-5 py-6">
+    <header><p className="text-sm text-muted-foreground">Door check in</p><h1 className="mt-1 break-words text-[22px] font-semibold tracking-[-0.02em]">{data.event.name}</h1><p className="mt-2 text-sm text-muted-foreground">{[data.event.event_date ? new Date(data.event.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "", data.event.venue].filter(Boolean).join(" · ")}</p><p className="mt-4 text-3xl font-semibold tabular-nums tracking-[-0.03em]" aria-live="polite">{data.arrived} of {data.total} arrived</p></header>
     <CameraReader onScan={onScan} />
     <div className="min-h-32" aria-live="polite">
-      {result && <section className={`rounded-lg p-5 ${resultTone}`}><h2 className="text-xl font-semibold">{resultMessage(result)}</h2>{"name" in result && <p className="mt-1 text-lg">{result.name}</p>}{result.status === "unknown" && <p className="mt-2 text-sm">Find them by name below if they're on it under another name</p>}{result.status === "ok" && <Button variant="outline" size="sm" className="mt-3" disabled={busy} onClick={() => void undo(result.id)}><Undo2 />Undo</Button>}</section>}
+      {result && <section className={`rounded-lg p-5 ${resultTone}`}><h2 className="text-xl font-semibold">{resultMessage(result)}</h2>{"name" in result && <p className="mt-1 text-lg">{result.name}</p>}{result.status === "unknown" && <p className="mt-2 text-sm">Find them by name below if they're on it under another name</p>}{result.status === "ok" && <Button size="sm" className="rim-pale mt-3" disabled={busy} onClick={() => void undo(result.id)}><Undo2 />Undo</Button>}</section>}
       {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
     </div>
-    <section aria-label="Guest list"><h2 className="mb-3 text-lg font-semibold">Find a guest</h2><div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><input value={search} onChange={e => setSearch(e.target.value)} aria-label="Search guests by name" placeholder="Search by name" className="h-10 w-full rounded-md border border-input bg-background pl-10 pr-3 text-base" /></div>
-      <ul className="mt-3 divide-y divide-border">{visible.map(g => <li key={g.id} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="break-words font-medium">{g.name}</p><p className="text-xs text-muted-foreground">{g.email}</p>{g.checked_in && <p className="mt-1 text-sm text-success">Arrived{g.checked_in_at ? ` ${localTime(g.checked_in_at)}` : ""}</p>}</div>{g.checked_in ? <Button variant="ghost" size="sm" disabled={busy} onClick={() => void undo(g.id)}><Undo2 />Undo</Button> : <Button size="sm" disabled={busy} onClick={() => void run(() => manualFn({ data: { key: doorKey, guestId: g.id } }))}>Check in</Button>}</li>)}</ul>
+    <section aria-label="Guest list"><h2 className="mb-3 text-lg font-semibold">Find a guest</h2><div className="relative"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><input value={search} onChange={e => setSearch(e.target.value)} aria-label="Search guests by name" placeholder="Search by name" className="h-10 w-full rounded-lg bg-background surface pl-10 pr-3 text-base" /></div>
+      <ul className="mt-3 divide-y rounded-xl bg-background px-4 surface">{visible.map(g => <li key={g.id} className="flex items-center justify-between gap-3 py-4"><div className="min-w-0"><p className="break-words font-medium">{g.name}</p><p className="text-xs text-muted-foreground">{g.email}</p>{g.checked_in && <p className="mt-1 text-sm text-foreground">Arrived{g.checked_in_at ? ` ${localTime(g.checked_in_at)}` : ""}</p>}</div>{g.checked_in ? <Button variant="ghost" size="sm" disabled={busy} onClick={() => void undo(g.id)}><Undo2 />Undo</Button> : <Button className="rim" size="sm" disabled={busy} onClick={() => void run(() => manualFn({ data: { key: doorKey, guestId: g.id } }))}>Check in</Button>}</li>)}</ul>
       {!visible.length && <p className="py-6 text-center text-muted-foreground">No guests found</p>}
     </section>
-  </main>;
+  </div></main>;
 }
