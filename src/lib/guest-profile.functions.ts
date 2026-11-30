@@ -48,5 +48,10 @@ export const saveGuestProfile = createServerFn({ method: "POST" })
     if (isComplete(data.answers)) upd["form_filled"] = true;
     const { error: gErr } = await supabaseAdmin.from("guests").update(upd as never).eq("id", guest.id);
     if (gErr) { console.error("guest update failed:", gErr.message); throw new Error("Could not save profile"); }
+    // A guest who gave a LinkedIn link but left role or company blank gets them filled from Treg. Never blocks the save.
+    if (data.answers.linkedin && !(data.answers.role && data.answers.co)) {
+      try { const { enrichProfile } = await import("./treg.functions"); await enrichProfile(supabaseAdmin, prof.id, 4000); }
+      catch (e) { console.error("treg lookup skipped:", (e as Error).message); }
+    }
     return { ok: true as const };
   });

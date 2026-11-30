@@ -122,7 +122,7 @@ export function SponsorsSheet({ open, onClose, event, people, setPeople, deck, o
 
               <div className="mt-6 flex flex-wrap gap-2 border-t pt-4">
                 {deck && <button onClick={() => openFile(deck)} className="inline-flex h-9 items-center gap-1.5 rounded-md rim-pale px-3 text-[13px] font-medium"><FileText className="size-4" />Sponsor deck</button>}
-                <button onClick={() => onDone("Finding companies that fit your guests comes once Treg is wired in")} className="inline-flex h-9 items-center rounded-md rim px-4 text-[13px] font-medium">Find more sponsors</button>
+                <button onClick={() => onDone("Finding companies that fit your guests is coming soon")} className="inline-flex h-9 items-center rounded-md rim px-4 text-[13px] font-medium">Find more sponsors</button>
               </div>
             </div>
           </motion.div>
