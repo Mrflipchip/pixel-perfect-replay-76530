@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type RefObject } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Calendar } from "@/components/ui/calendar";
 import { AnimatePresence, motion } from "framer-motion";
@@ -58,7 +58,7 @@ export function EventHome({ event: base }: { event: Event }) {
   const day = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
 
   return (
-    <div ref={rootRef} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim")}>
+    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim")}>
       <div className="mx-auto max-w-2xl px-4 pb-56 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -247,8 +247,8 @@ function TalkDock({ event, onDone }: { event: Event; onDone: Notify }) {
       <div className="pointer-events-auto mx-auto max-w-xl">
         <AnimatePresence>
           {card && (
-            <motion.div key={card.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="mb-2 rounded-lg border bg-background p-4">
-              <p className="text-[12px] font-medium text-muted-foreground">Your event suggests</p>
+            <motion.div key={card.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="glow-card group mb-2 rounded-lg border bg-background p-4">
+              <p className="text-[12px] font-medium text-muted-foreground"><span className="glow-text">Your event suggests</span></p>
               <p className="mt-0.5 font-semibold leading-snug">{card.title}</p>
               {editing ? (
                 <textarea autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} aria-label="Edit the draft" className="mt-2 w-full resize-none rounded-sm border bg-background p-3 leading-relaxed outline-none focus:border-foreground/30" />
@@ -264,10 +264,13 @@ function TalkDock({ event, onDone }: { event: Event; onDone: Notify }) {
           )}
         </AnimatePresence>
         {!card && !text && (
-          <button onClick={() => ask(chip)} className="mb-2 rounded-md border bg-background px-2.5 py-1 text-[13px] text-muted-foreground hover:text-foreground">{chip}</button>
+          <button onClick={() => ask(chip)} className="glow-card group mb-2 rounded-md border bg-background px-2.5 py-1 text-[13px] text-muted-foreground"><span className="glow-text">{chip}</span></button>
         )}
-        <form onSubmit={submit} className="flex items-center gap-2 rounded-lg border bg-background p-1 pl-3.5 shadow-sm focus-within:border-foreground/30">
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Tell your event what you need" aria-label="Tell your event what you need" className="min-w-0 flex-1 bg-transparent py-1.5 text-sm outline-none placeholder:text-muted-foreground" />
+        <form onSubmit={submit} className="glow-card group flex items-center gap-2 rounded-lg border bg-background p-1 pl-3.5 shadow-sm focus-within:border-foreground/30">
+          <div className="relative min-w-0 flex-1">
+            {!text && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 flex items-center truncate text-sm text-muted-foreground"><span className="glow-text">Tell your event what you need</span></span>}
+            <input value={text} onChange={(e) => setText(e.target.value)} aria-label="Tell your event what you need" className="relative w-full bg-transparent py-1.5 text-sm outline-none" />
+          </div>
           <button type="submit" disabled={!text.trim()} aria-label="Send" className="flex size-8 items-center justify-center rounded-[3px] bg-foreground text-background hover:bg-foreground/85 disabled:opacity-30"><ArrowUp className="size-4" /></button>
         </form>
       </div>

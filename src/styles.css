@@ -196,8 +196,26 @@
 /* Keyboard focus is always visible. */
 .quiet :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 /* Buttons answer a press. Wide rows are left still, a small scale moves their edges too far. */
-.quiet button { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 160ms; transition-timing-function: var(--ease-out); }
-.quiet button:not(:disabled):not(.w-full):active { transform: scale(0.97); }
+.quiet button { transition-property: color, background-color, border-color, box-shadow, opacity, transform; transition-duration: 160ms, 160ms, 160ms, 200ms, 160ms, 320ms; transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out), cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* A press squeezes the button, and it springs back with a small bounce when let go. */
+.quiet button:not(:disabled):active { transform: scale(0.94); transition-duration: 80ms; }
+.quiet button.w-full:not(:disabled):active { transform: scale(0.985); }
+/* Pending words (the talk bar, its suggestion, the event's suggestion card) glow in the event colour on hover. */
+.quiet .glow-text {
+  background-image: linear-gradient(100deg, oklch(0.55 0.22 var(--eh)), oklch(0.66 0.2 calc(var(--eh) + 45)), oklch(0.52 0.24 calc(var(--eh) - 35)), oklch(0.55 0.22 var(--eh)));
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.quiet.dim .glow-text { background-image: linear-gradient(100deg, oklch(0.74 0.17 var(--eh)), oklch(0.84 0.14 calc(var(--eh) + 45)), oklch(0.7 0.19 calc(var(--eh) - 35)), oklch(0.74 0.17 var(--eh))); }
+.quiet .group:hover .glow-text, .quiet .group:focus-within .glow-text { -webkit-text-fill-color: transparent; animation: glow-sweep 2.4s linear infinite; }
+@keyframes glow-sweep { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.quiet .glow-card { transition: border-color 200ms var(--ease-out), box-shadow 240ms var(--ease-out), transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.quiet .glow-card:hover, .quiet .glow-card:focus-within { border-color: oklch(0.62 0.16 var(--eh) / 0.55); box-shadow: 0 0 0 3px oklch(0.62 0.16 var(--eh) / 0.12), 0 8px 28px -10px oklch(0.6 0.2 var(--eh) / 0.5); }
+@media (prefers-reduced-motion: reduce) {
+  .quiet .group:hover .glow-text, .quiet .group:focus-within .glow-text { animation: none; }
+  .quiet button:not(:disabled):active { transform: none; }
+}
 /* Small icon buttons get a 44px touch area on touch screens without changing how they look. */
 @media (pointer: coarse) {
   .quiet button:is(.size-6, .size-7, .size-8) { position: relative; }
