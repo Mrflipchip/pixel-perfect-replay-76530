@@ -6,6 +6,9 @@ describe("Treg lookups", () => {
     const raw = { output: { ok: true, results: [{ success: true, data: { current_title: "Head of Product", current_company_name: "Northwind", location_city: "London", location_country: "United Kingdom" } }] } };
     expect(fromLeads(raw)).toEqual({ role: "Head of Product", company: "Northwind", location: "London, United Kingdom" });
     expect(fromLeads({ results: [{ success: false }] })).toBeNull();
+    // Real answer shape: the headline names the main job, current_title a board seat.
+    const board = { ok: true, results: [{ success: true, data: { headline: "Chairman and CEO at Microsoft", current_title: "Member Board Of Trustees", current_company_name: "University of Chicago", location_city: "Redmond", location_country: "United States" } }] };
+    expect(fromLeads(board)).toEqual({ role: "Chairman and CEO", company: "Microsoft", location: "Redmond, United States" });
     expect(fromLeads({})).toBeNull();
   });
   it("splits a LinkedIn headline into role and company", () => {

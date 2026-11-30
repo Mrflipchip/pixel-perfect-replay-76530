@@ -9,13 +9,21 @@ export const TREG_ENDPOINTS = { linkedin: "getleadsio.people.enrich.from_linkedi
 
 const str = (v: unknown, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
+/** Splits a headline like "Head of Product at Northwind | Ex Stripe" into role and company. */
+function splitHeadline(headline: string | null): { role: string; company: string } | null {
+  const m = headline?.match(/^(.{2,120}?)\s+(?:at|@)\s+([^|,·]{2,120})/i);
+  return m ? { role: m[1]!.trim(), company: m[2]!.trim() } : null;
+}
+
 /** Reads a GetLeads style answer: { results: [{ success, data: { current_title, current_company_name, ... } }] }. */
 export function fromLeads(raw: unknown): Found | null {
   const r = (raw as any)?.output?.results?.[0] ?? (raw as any)?.results?.[0];
   if (!r || r.success === false || !r.data) return null;
   const d = r.data;
   const location = [str(d.location_city), str(d.location_country)].filter(Boolean).join(", ") || null;
-  const found = { role: str(d.current_title), company: str(d.current_company_name), location };
+  // The headline is what the person chose to lead with, so it beats current_title, which can be a side role like a board seat.
+  const lead = splitHeadline(str(d.headline, 300));
+  const found = lead ? { ...lead, location } : { role: str(d.current_title), company: str(d.current_company_name), location };
   return found.role || found.company ? found : null;
 }
 
@@ -24,10 +32,9 @@ export function fromProfile(raw: unknown): Found | null {
   const o = (raw as any)?.output ?? raw;
   if (!o || !str(o.full_name)) return null;
   const headline = str(o.headline, 300);
-  let role: string | null = headline;
-  let company: string | null = null;
-  const m = headline?.match(/^(.{2,120}?)\s+(?:at|@)\s+([^|,·]{2,120})/i);
-  if (m) { role = m[1]!.trim(); company = m[2]!.trim(); }
+  const lead = splitHeadline(headline);
+  let role: string | null = lead?.role ?? headline;
+  const company: string | null = lead?.company ?? null;
   if (role && role.length > 120) role = null;
   const found = { role, company, location: str(o.location) };
   return found.role || found.company ? found : null;
