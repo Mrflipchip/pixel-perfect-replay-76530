@@ -230,7 +230,8 @@ export type VenueDetail = {
   /** Where it is on a real map. */
   lat: number;
   lng: number;
-  photos: { label: string; hue: number }[];
+  /** Photos of the place. A url is a real photo; without one a soft colour stands in. */
+  photos: { label: string; hue: number; url?: string }[];
 };
 
 /** Sample London venues for the mockup. Real ones come from Google Places once keys are set up. */
@@ -246,9 +247,15 @@ export function mapboxToken(raw: string | undefined | null): string | null {
   return t && t.startsWith("pk.") ? t : null;
 }
 
-/** Mapbox's plain grey map styles, matched to the home screen's light and dark modes. */
-export function mapboxStyle(dark: boolean): string {
-  return `mapbox://styles/mapbox/${dark ? "dark-v11" : "light-v11"}`;
+/** Mapbox's Standard map: soft green land and blue water by day, its night light in dark mode. */
+export const MAPBOX_STYLE = "mapbox://styles/mapbox/standard";
+export function mapboxLight(dark: boolean): "day" | "night" {
+  return dark ? "night" : "day";
+}
+
+/** The second line under a venue's name on its map pin. */
+export function pinCaption(v: Pick<VenueDetail, "area" | "capacity">): string {
+  return `${v.area}, fits ${v.capacity}`;
 }
 
 /** The corners that fit every venue on the map, with a little room around them. */

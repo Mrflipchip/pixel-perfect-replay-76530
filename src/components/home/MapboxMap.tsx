@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { createRoot, type Root } from "react-dom/client";
 import type { Map as MapboxMapType, Marker } from "mapbox-gl";
-import { mapboxStyle, venueBounds, type VenueDetail } from "@/lib/event-home";
+import { MAPBOX_STYLE, mapboxLight, venueBounds, type VenueDetail } from "@/lib/event-home";
+import { PhotoPin } from "./PhotoPin";
 
 type Props = {
   token: string;
@@ -13,22 +15,13 @@ type Props = {
   onFail: () => void;
 };
 
-/** One venue pin: a small dot with a ring, and its area name over the one in view. */
-function paint(el: HTMLElement, v: VenueDetail, on: boolean, picked: boolean) {
-  el.className = "eh-pin";
-  el.dataset["on"] = String(on);
-  el.dataset["picked"] = String(picked);
-  el.setAttribute("aria-label", `${v.area}, ${v.name}`);
-  el.innerHTML = on ? `<span class="eh-pin-label"></span><span class="eh-pin-dot"></span>` : `<span class="eh-pin-dot"></span>`;
-  const label = el.querySelector(".eh-pin-label");
-  if (label) label.textContent = v.area;
-}
+type Pin = { name: string; el: HTMLButtonElement; root: Root; marker: Marker };
 
 /** The venue map on Mapbox. Loads only in the browser, and only once a public key is set. */
 export function MapboxMap({ token, venues, active, picked, dark, onSelect, onFail }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapboxMapType | null>(null);
-  const pins = useRef<{ name: string; el: HTMLElement; marker: Marker }[]>([]);
+  const pins = useRef<Pin[]>([]);
   const select = useRef(onSelect);
   const fail = useRef(onFail);
   select.current = onSelect;
@@ -46,8 +39,10 @@ export function MapboxMap({ token, venues, active, picked, dark, onSelect, onFai
         const bounds = venueBounds(venues);
         const m = new mapboxgl.Map({
           container: box.current,
-          style: mapboxStyle(dark),
-          ...(bounds ? { bounds, fitBoundsOptions: { padding: 48 } } : { center: [-0.1, 51.51] as [number, number], zoom: 11 }),
+          style: MAPBOX_STYLE,
+          // Shop and cafe labels off so the venues are what stands out.
+          config: { basemap: { lightPreset: mapboxLight(dark), showPointOfInterestLabels: false, showTransitLabels: false } },
+          ...(bounds ? { bounds, fitBoundsOptions: { padding: 64 } } : { center: [-0.1, 51.51] as [number, number], zoom: 11 }),
           attributionControl: false,
           cooperativeGestures: true,
         });
@@ -60,9 +55,11 @@ export function MapboxMap({ token, venues, active, picked, dark, onSelect, onFai
         pins.current = venues.map((v) => {
           const el = document.createElement("button");
           el.type = "button";
+          el.className = "eh-pin-button";
           el.addEventListener("click", () => select.current(v.name));
+          const root = createRoot(el);
           const marker = new mapboxgl.Marker({ element: el, anchor: "bottom" }).setLngLat([v.lng, v.lat]).addTo(m);
-          return { name: v.name, el, marker };
+          return { name: v.name, el, root, marker };
         });
         map.current = m;
         setReady(true);
@@ -72,8 +69,11 @@ export function MapboxMap({ token, venues, active, picked, dark, onSelect, onFai
     })();
     return () => {
       live = false;
-      pins.current.forEach((p) => p.marker.remove());
+      const old = pins.current;
       pins.current = [];
+      old.forEach((p) => p.marker.remove());
+      // Unmount after React finishes this render, as React asks.
+      queueMicrotask(() => old.forEach((p) => p.root.unmount()));
       map.current?.remove();
       map.current = null;
     };
@@ -82,14 +82,18 @@ export function MapboxMap({ token, venues, active, picked, dark, onSelect, onFai
   }, [token, venues.map((v) => v.name).join("|")]);
 
   useEffect(() => {
-    if (ready) map.current?.setStyle(mapboxStyle(dark));
+    if (ready) map.current?.setConfigProperty("basemap", "lightPreset", mapboxLight(dark));
   }, [dark, ready]);
 
   useEffect(() => {
     if (!ready) return;
     for (const p of pins.current) {
       const v = venues.find((x) => x.name === p.name);
-      if (v) paint(p.el, v, v.name === active, v.name === picked);
+      if (!v) continue;
+      const on = v.name === active;
+      p.el.setAttribute("aria-label", `${v.area}, ${v.name}`);
+      p.el.style.zIndex = on ? "3" : v.name === picked ? "2" : "1";
+      p.root.render(<PhotoPin venue={v} on={on} picked={v.name === picked} />);
     }
     // The first view fits every venue; after that, move to the one picked from the list.
     const v = venues.find((x) => x.name === active);
@@ -97,5 +101,5 @@ export function MapboxMap({ token, venues, active, picked, dark, onSelect, onFai
     shown.current = active;
   }, [active, picked, ready, venues]);
 
-  return <div ref={box} className="relative aspect-[4/3] min-h-56 overflow-hidden bg-muted sm:aspect-auto" />;
+  return <div ref={box} className="relative aspect-[4/3] min-h-64 overflow-hidden bg-muted sm:aspect-auto" />;
 }

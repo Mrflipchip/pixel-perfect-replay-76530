@@ -4,6 +4,7 @@ import { EASE_OUT } from "@/components/home/parts";
 import { Clock, Globe, Mail, MapPin, Navigation, Users } from "lucide-react";
 import { type VenueDetail, gbp, mapboxToken } from "@/lib/event-home";
 import { MapboxMap } from "./MapboxMap";
+import { PhotoPin } from "./PhotoPin";
 import { cn } from "@/lib/utils";
 
 type Notify = (t: string, undo?: () => void) => void;
@@ -99,29 +100,23 @@ function Small({ icon, label, onClick }: { icon: React.ReactNode; label: string;
 /** A drawn map of the area so the preview needs no map service. Pins sit at each venue. */
 function SampleMap({ venues, active, picked, onSelect }: { venues: VenueDetail[]; active: string; picked: string | null; onSelect: (n: string) => void }) {
   return (
-    <div className="relative aspect-[4/3] min-h-56 overflow-hidden bg-muted sm:aspect-auto">
+    <div className="eh-map relative aspect-[4/3] min-h-64 overflow-hidden sm:aspect-auto">
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <rect x="8" y="40" width="18" height="14" rx="2" style={{ fill: "var(--track)" }} />
-        <rect x="62" y="64" width="22" height="12" rx="2" style={{ fill: "var(--track)" }} />
-        <path d="M-5 62 C 20 52, 35 70, 55 60 S 85 50, 105 58" style={{ stroke: "var(--border)" }} strokeWidth="7" fill="none" />
+        <rect x="8" y="40" width="18" height="14" rx="3" style={{ fill: "var(--map-park)" }} />
+        <rect x="62" y="64" width="22" height="12" rx="3" style={{ fill: "var(--map-park)" }} />
+        <path d="M-5 62 C 20 52, 35 70, 55 60 S 85 50, 105 58" style={{ stroke: "var(--map-water)" }} strokeWidth="7" fill="none" />
         {[["0 22", "100 26"], ["0 85", "100 80"], ["30 0", "36 100"], ["64 0", "58 100"], ["0 45", "100 38"], ["85 0", "90 100"]].map(([a, b]) => (
-          <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--background)" }} strokeWidth="1.6" fill="none" />
+          <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--map-road)" }} strokeWidth="1.6" fill="none" />
         ))}
         {[["10 0", "18 100"], ["0 10", "100 14"], ["46 0", "50 100"], ["0 70", "100 72"]].map(([a, b]) => (
-          <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--background)" }} strokeWidth="0.7" fill="none" opacity="0.9" />
+          <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--map-road)" }} strokeWidth="0.7" fill="none" opacity="0.9" />
         ))}
       </svg>
-      {venues.map((v) => {
-        const on = v.name === active;
-        return (
-          <button key={v.name} onClick={() => onSelect(v.name)} aria-label={`${v.area}, ${v.name}`} className="absolute -translate-x-1/2 -translate-y-full" style={{ left: `${v.x}%`, top: `${v.y}%` }}>
-            {on && <motion.span layoutId="pin-label" className="absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-foreground px-2 py-1 text-xs font-medium text-background">{v.area}</motion.span>}
-            <motion.span animate={{ scale: on ? 1.15 : 1 }} className="relative block">
-              <MapPin className={cn("relative size-6", on ? "fill-primary text-background" : picked === v.name ? "fill-foreground text-background" : "fill-muted-foreground/70 text-background")} />
-            </motion.span>
-          </button>
-        );
-      })}
+      {venues.map((v) => (
+        <button key={v.name} type="button" onClick={() => onSelect(v.name)} aria-label={`${v.area}, ${v.name}`} className="eh-pin-button absolute -translate-x-1/2 -translate-y-full" style={{ left: `${v.x}%`, top: `${v.y}%`, zIndex: v.name === active ? 3 : v.name === picked ? 2 : 1 }}>
+          <PhotoPin venue={v} on={v.name === active} picked={v.name === picked} />
+        </button>
+      ))}
     </div>
   );
 }
