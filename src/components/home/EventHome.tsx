@@ -13,6 +13,7 @@ import { NotchToolbar, type NotchItem } from "./NotchToolbar";
 import { cardFor, type TalkCtx } from "./TalkCards";
 import { AccountMenu, AccountSheet, type AccountPage } from "./AccountSheet";
 import { FilesCard } from "./FilesCard";
+import { SponsorsSheet } from "./SponsorsSheet";
 import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
 
@@ -50,6 +51,8 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
   const [me, setMe] = useState<Organiser>(SAMPLE_ORGANISER);
   const [account, setAccount] = useState<AccountPage | null>(null);
   const [files, setFiles] = useState<EventFile[]>(SAMPLE_FILES);
+  const [sponsorsOpen, setSponsorsOpen] = useState(false);
+  const openSponsors = () => setSponsorsOpen(true);
   const openFile = (f: EventFile) => { if (f.url) window.open(f.url, "_blank", "noopener"); else toast.show(`${f.name} is a sample file. Add your own to open it`); };
   const openPeople = (v: PeopleView, id: string | null = null, l?: PeopleLayout) => { setView(v); setFocus(id); if (l) setLayout(l); setSheet(true); };
   const done = useMemo<MilestoneId[]>(() => {
@@ -62,7 +65,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
     ];
   }, [guests, picked, event]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile };
+  const shared: Shared = { root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors };
 
   const jump = (heading: string | null) => {
     const go = () => {
@@ -82,7 +85,7 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
     ...([["Countdown", null], ["Where it's listed", "Where it's listed"], ["Up next", "Up next"], ["To send", "To send"], ["Timeline", "Timeline"], ["People", "People"], ["Crew", "Crew"], ["Venue", "Venue"], ["Money", "Money"], ["Files", "Files"], ["In hand", "In hand"]] as const).map(([name, h]) => ({ name, kind: "Section", run: () => jump(h) })),
     { name: "All people", kind: "Action", run: () => openPeople("everyone", null, "table") },
     { name: "Everyone's faces", kind: "Action", run: () => openPeople("everyone", null, "faces") },
-    { name: "Sponsors", kind: "Action", run: () => openPeople("sponsors", null, "table") },
+    { name: "Sponsors", kind: "Page", run: openSponsors },
     { name: dark ? "Switch to light mode" : "Switch to dark mode", kind: "Action", run: () => setDark((d) => !d) },
     { name: "Copy event link", kind: "Action", run: copyLink },
     { name: "Your profile", kind: "Account", run: () => setAccount("profile") },
@@ -92,19 +95,22 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
   ];
 
   const day = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const accountMenu = (className: string, side: "top" | "bottom") => (
+    <AccountMenu name={me.name} org={me.org} eventName={event.name} dark={dark} eventsHref={preview ? null : "/events"} newEventHref={preview ? null : "/onboarding"} onOpen={setAccount} onDone={toast.show} className={className} side={side} />
+  );
 
   return (
     <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim")}>
       <div className="mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
+            {accountMenu("lg:hidden -ml-1.5 mb-2", "bottom")}
             <h1 className="text-base font-semibold tracking-tight">{event.name}</h1>
-            <p className="text-[13px] text-muted-foreground">Sample event, run by {me.name}</p>
+            <p className="text-[13px] text-muted-foreground">Sample event</p>
           </div>
           <div className="flex items-center gap-2">
             <Segmented value={phase} options={PHASES} onChange={setPhase} />
             <button onClick={() => setDark((d) => !d)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} className="flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>
-            <AccountMenu name={me.name} dark={dark} eventsHref={preview ? null : "/events"} onOpen={setAccount} onDone={toast.show} />
           </div>
         </header>
 
@@ -117,15 +123,17 @@ export function EventHome({ event: base, preview = false }: { event: Event; prev
         </AnimatePresence>
       </div>
       <PeopleSheet open={sheet} onClose={() => { setSheet(false); setFocus(null); }} view={view} setView={setView} focus={focus} setFocus={setFocus} people={guests} setPeople={setGuests} onDone={toast.show} layout={layout} setLayout={setLayout} />
+      <SponsorsSheet open={sponsorsOpen} onClose={() => setSponsorsOpen(false)} event={event} people={guests} setPeople={setGuests} deck={files.find((f) => f.group === "Sponsor decks") ?? null} openFile={openFile} openPerson={(id) => { setSponsorsOpen(false); openPeople("sponsors", id); }} onDone={toast.show} />
       <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} onDone={toast.show} />
-      <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, files, openFile, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
+      <div className="fixed bottom-3 left-3 z-[46] hidden lg:block">{accountMenu("", "top")}</div>
+      <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, files, openFile, openSponsors, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink }} />
       {toast.node}
     </div>
   );
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { openSponsors: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -539,7 +547,7 @@ function People({ event, s }: { event: Event; s: Shared }) {
         <Tile label="Replied" sub={`${PULSE.replied} of ${PULSE.invited} invited`}><AnimatedNumber value={pulseShare(PULSE.replied, PULSE.invited)} />%</Tile>
         <Tile label="Profiles filled" sub="ready to meet people"><AnimatedNumber value={PULSE.profiles} /></Tile>
       </div>
-      <div className="mt-2.5"><SponsorStrip people={s.people} onOpen={() => s.openPeople("sponsors")} /></div>
+      <div className="mt-2.5"><SponsorStrip people={s.people} onOpen={s.openSponsors} /></div>
       <div className="mt-2.5"><PeoplePreview people={s.people} setPeople={s.setPeople} onOpen={(id) => s.openPeople("everyone", id)} onDone={s.onDone} /></div>
       <button onClick={() => s.openPeople("everyone", null, "faces")} className="surface surface-hover mt-2.5 flex w-full items-center gap-3 rounded-lg px-3.5 py-3 text-left">
         <span className="flex items-center">

@@ -18,6 +18,7 @@ export type TalkCtx = {
   milestones: Milestone[];
   files: EventFile[];
   openFile: (f: EventFile) => void;
+  openSponsors: () => void;
   jump: (heading: string | null) => void;
   openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void;
 };
@@ -193,7 +194,7 @@ export function cardFor(show: TalkShow, c: TalkCtx, asked = ""): CardAnswer {
             <Stat value={s.notContacted} label="not contacted" />
           </div>
         ),
-        open: { label: "Open sponsors", run: () => c.openPeople("sponsors", null, "table") },
+        open: { label: "Open sponsors", run: c.openSponsors },
       };
     }
     case "money": {

@@ -571,3 +571,33 @@ export function fileAsked(text: string): FileGroup | null {
   if (/deck/.test(q)) return "Sponsor decks";
   return null;
 }
+
+/* ---------- Sponsors page ---------- */
+
+export type TierView = { name: string; amount: number; slots: number; confirmed: Guest[]; talking: Guest[]; open: number };
+
+/** Each tier with who fills its slots. Confirmed take a slot; in talks are shown beside it as possible. */
+export function sponsorTiers(e: Event, people: Guest[]): TierView[] {
+  return e.sponsors.tiers.map((t) => {
+    const inTier = people.filter((p) => p.sponsor?.tier === t.name);
+    const confirmed = inTier.filter((p) => p.sponsor?.stage === "confirmed");
+    const talking = inTier.filter((p) => p.sponsor?.stage === "talking");
+    return { name: t.name, amount: t.amount, slots: t.slots, confirmed, talking, open: Math.max(0, t.slots - confirmed.length) };
+  });
+}
+
+/** The sponsor target from the event's goals, like "3 sponsors", or null when there isn't one. */
+export function sponsorGoal(e: Event): number | null {
+  for (const m of e.goals.metrics) {
+    const hit = m.match(/(\d+)\s+sponsors?/i);
+    if (hit) return Number(hit[1]);
+  }
+  return null;
+}
+
+/** The one next move for a sponsor contact, by stage. */
+export const SPONSOR_NEXT: Record<SponsorStage, { label: string; done: string } | null> = {
+  "not-contacted": { label: "Mark contacted", done: "Moved to in talks" },
+  talking: { label: "Mark confirmed", done: "Marked confirmed" },
+  confirmed: null,
+};

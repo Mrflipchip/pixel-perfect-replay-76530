@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, LogOut, Settings, UserRound, X } from "lucide-react";
+import { Calendar, Check, ChevronsUpDown, LogOut, Plus, Settings, UserPlus, UserRound, X } from "lucide-react";
 import { type Event } from "@/lib/event";
 import {
   EVENT_HUES, EVENT_KINDS, EVENT_SIZES, NOTIFY_OPTIONS, SAMPLE_CONNECTIONS, homeLeads, hueOf, initialsOf,
@@ -22,26 +22,52 @@ function Avatar({ name, size = "sm" }: { name: string; size?: "sm" | "lg" }) {
   );
 }
 
-/** The avatar in the top corner. Profile and settings live here, so the home itself stays one page with no tabs. */
-export function AccountMenu({ name, dark, eventsHref, onOpen, onDone }: { name: string; dark: boolean; eventsHref: string | null; onOpen: (p: AccountPage) => void; onDone: Notify }) {
+/**
+ * The organiser's name with an arrow, small, in the bottom left corner (top of the page on phones), the way Notion does it.
+ * Only the name shows, never the email. Profile, settings and their events open from the menu above it.
+ */
+export function AccountMenu({ name, org, eventName, dark, eventsHref, newEventHref, onOpen, onDone, className, side = "top" }: {
+  name: string; org: string; eventName: string; dark: boolean; eventsHref: string | null; newEventHref: string | null;
+  onOpen: (p: AccountPage) => void; onDone: Notify; className?: string; side?: "top" | "bottom";
+}) {
   const [open, setOpen] = useState(false);
-  const item = "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-muted";
+  const item = "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] hover:bg-muted";
+  const icon = "size-4 shrink-0 text-muted-foreground";
   const go = (p: AccountPage) => { setOpen(false); onOpen(p); };
+  const note = (t: string) => { setOpen(false); onDone(t); };
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger asChild>
-        <button aria-label="Your account" className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"><Avatar name={name} /></button>
+        <button aria-label={`${name}, open account menu`} className={cn("flex max-w-[13rem] items-center gap-2 rounded-md px-1.5 py-1 text-[13px] font-medium hover:bg-muted data-[state=open]:bg-muted", className)}>
+          <span className="flex size-5 shrink-0 items-center justify-center rounded rim text-[10px] font-semibold">{initialsOf(name).slice(0, 1)}</span>
+          <span className="min-w-0 truncate">{name}</span>
+          <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+        </button>
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>
-        <PopoverPrimitive.Content align="end" sideOffset={8} className={cn("quiet z-50 w-56 rounded-lg border bg-background p-1.5 text-foreground shadow-lg", dark && "dim")}>
-          <p className="truncate px-2.5 pb-1.5 pt-1 text-[12px] text-muted-foreground">{name}</p>
-          <button className={item} onClick={() => go("profile")}><UserRound className="size-4 text-muted-foreground" />Your profile</button>
-          <button className={item} onClick={() => go("settings")}><Settings className="size-4 text-muted-foreground" />Settings</button>
-          {eventsHref
-            ? <a className={item} href={eventsHref}><Calendar className="size-4 text-muted-foreground" />Your events</a>
-            : <button className={item} onClick={() => { setOpen(false); onDone("Your events opens the list of everything you run"); }}><Calendar className="size-4 text-muted-foreground" />Your events</button>}
+        <PopoverPrimitive.Content side={side} align="start" sideOffset={6} className={cn("quiet z-50 w-64 rounded-lg border bg-background p-1.5 text-foreground shadow-lg", dark && "dim")}>
+          <div className="flex items-center gap-2.5 px-2.5 pb-2 pt-1.5">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-md rim text-[12px] font-semibold">{initialsOf(name).slice(0, 1)}</span>
+            <span className="min-w-0">
+              <span className="block truncate text-[13px] font-medium">{name}</span>
+              <span className="block truncate text-[12px] text-muted-foreground">{org}</span>
+            </span>
+          </div>
           <div className="my-1 h-px bg-border" />
-          <button className={item} onClick={() => { setOpen(false); onDone("Signing out works once sign in is live"); }}><LogOut className="size-4 text-muted-foreground" />Sign out</button>
+          <button className={item} onClick={() => go("profile")}><UserRound className={icon} />Your profile</button>
+          <button className={item} onClick={() => go("settings")}><Settings className={icon} />Settings</button>
+          <button className={item} onClick={() => go("settings")}><UserPlus className={icon} />Invite co-organisers</button>
+          <div className="my-1 h-px bg-border" />
+          <p className="px-2.5 pb-1 pt-1.5 text-[12px] text-muted-foreground">Your events</p>
+          <div className={item}><span className="flex size-4 shrink-0 items-center justify-center rounded-sm border text-[9px] font-semibold">{eventName.charAt(0)}</span><span className="min-w-0 flex-1 truncate">{eventName}</span><Check className="size-3.5 text-muted-foreground" /></div>
+          {eventsHref
+            ? <a className={item} href={eventsHref}><Calendar className={icon} />All your events</a>
+            : <button className={item} onClick={() => note("All your events opens the list of everything you run")}><Calendar className={icon} />All your events</button>}
+          {newEventHref
+            ? <a className={item} href={newEventHref}><Plus className={icon} />New event</a>
+            : <button className={item} onClick={() => note("New event starts with talking to your event")}><Plus className={icon} />New event</button>}
+          <div className="my-1 h-px bg-border" />
+          <button className={item} onClick={() => note("Signing out works once sign in is live")}><LogOut className={icon} />Sign out</button>
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>

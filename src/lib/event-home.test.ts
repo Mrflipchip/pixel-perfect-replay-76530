@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
 import { SAMPLE_EVENT as SE } from "@/lib/event";
-import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, fileAsked, fileGroupFor, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
+import { addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, sponsorGoal, sponsorTiers, fileAsked, fileGroupFor, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
 
@@ -115,6 +115,17 @@ describe("event home", () => {
     expect(fileSize(2_400_000)).toBe("2.4 MB");
     expect(fileSize(180_000)).toBe("180 KB");
     expect(fileSize(10)).toBe("1 KB");
+  });
+
+  it("fills sponsor tiers from the people list and reads the sponsor goal", () => {
+    const tiers = sponsorTiers(SAMPLE_EVENT, SAMPLE_GUESTS);
+    expect(tiers.map((t) => t.name)).toEqual(["Headline", "Partner", "Friend"]);
+    const friend = tiers.find((t) => t.name === "Friend")!;
+    expect(friend.confirmed.map((g) => g.company)).toContain("Brightline Legal");
+    expect(friend.open).toBe(friend.slots - friend.confirmed.length);
+    expect(tiers.find((t) => t.name === "Headline")!.talking.map((g) => g.company)).toContain("Northwind Bank");
+    expect(sponsorGoal(SAMPLE_EVENT)).toBe(3);
+    expect(sponsorGoal({ ...SAMPLE_EVENT, goals: { ...SAMPLE_EVENT.goals, metrics: ["250 attendees"] } })).toBeNull();
   });
 
   it("keeps shares between 0 and 100", () => {
