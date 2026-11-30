@@ -328,3 +328,36 @@ describe("Crew panel", () => {
     expect(crewReminder(SAMPLE_CREW.find((c) => c.name === "Amara Osei")!)).toBeNull();
   });
 });
+
+describe("Programme page", () => {
+  it("sums up the night and flags the slot with no speaker", async () => {
+    const { SAMPLE_PROGRAMME, programmeSummary, programmeLine } = await import("@/lib/event-home");
+    const s = programmeSummary(SAMPLE_PROGRAMME);
+    expect(s.start).toBe("18:00");
+    expect(s.end).toBe("21:30");
+    expect(s.slots).toBe(5);
+    expect(s.needSpeaker).toEqual(["Fireside chat"]);
+    expect(programmeLine(SAMPLE_PROGRAMME)).toBe("Fireside chat still needs a speaker");
+  });
+  it("moves a slot and everything after it, leaving earlier slots alone", async () => {
+    const { SAMPLE_PROGRAMME, shiftFrom } = await import("@/lib/event-home");
+    const moved = shiftFrom(SAMPLE_PROGRAMME, "p3", 15);
+    expect(moved.find((x) => x.id === "p2")?.time).toBe("18:45");
+    expect(moved.find((x) => x.id === "p3")).toMatchObject({ time: "19:15", end: "20:00" });
+    expect(moved.find((x) => x.id === "p5")).toMatchObject({ time: "21:30", end: "21:45" });
+  });
+  it("adds a slot in time order and ticks items off", async () => {
+    const { SAMPLE_PROGRAMME, addSlot, toggleSlotItem } = await import("@/lib/event-home");
+    const added = addSlot(SAMPLE_PROGRAMME, "19:50", "Sponsor spotlight");
+    const i = added.findIndex((x) => x.title === "Sponsor spotlight");
+    expect(added[i - 1]?.id).toBe("p3");
+    expect(added[i]).toMatchObject({ end: "20:05" });
+    const p1 = SAMPLE_PROGRAMME[0]!;
+    const open = p1.checklist.find((x) => !x.done)!;
+    expect(toggleSlotItem(SAMPLE_PROGRAMME, "p1", open.id)[0]!.checklist.find((x) => x.id === open.id)?.done).toBe(true);
+  });
+  it("opens the programme card from the talk bar", () => {
+    expect(talkShow("who's speaking tonight?")).toBe("programme");
+    expect(talkShow("show me the running order")).toBe("programme");
+  });
+});

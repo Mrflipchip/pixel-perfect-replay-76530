@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { type Event } from "@/lib/event";
 import {
-  SAMPLE_LISTINGS, SAMPLE_OWED, countdown, fileAsked, crewSummary, dueLabel, eventStart, gbp, moneySummary, pulseShare, sponsorSummary, stageFor, upNext, upcomingMilestones, venuesFor,
-  type EventFile, type Guest, type Milestone, type PeopleLayout, type PeopleView, type Pulse, type TalkShow,
+  SAMPLE_LISTINGS, SAMPLE_OWED, countdown, fileAsked, crewSummary, dueLabel, eventStart, gbp, moneySummary, programmeLine, programmeSummary, pulseShare, slotNeedsSpeaker, sponsorSummary, stageFor, upNext, upcomingMilestones, venuesFor,
+  type EventFile, type Guest, type Milestone, type PeopleLayout, type PeopleView, type ProgrammeSlot, type Pulse, type TalkShow,
 } from "@/lib/event-home";
 import { Bar } from "./parts";
 import { Initials } from "./GuestSheet";
@@ -20,6 +20,8 @@ export type TalkCtx = {
   openFile: (f: EventFile) => void;
   openSponsors: () => void;
   openCrew: () => void;
+  programme: ProgrammeSlot[];
+  openProgramme: () => void;
   jump: (heading: string | null) => void;
   openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void;
 };
@@ -244,6 +246,23 @@ export function cardFor(show: TalkShow, c: TalkCtx, asked = ""): CardAnswer {
           </>
         ),
         open: { label: "Open crew", run: c.openCrew },
+      };
+    }
+    case "programme": {
+      const ps = programmeSummary(c.programme);
+      return {
+        title: `${ps.start} to ${ps.end}, ${ps.slots} slots`,
+        body: (
+          <>
+            <ul>
+              {c.programme.map((x) => (
+                <Row key={x.id} lead={dot(slotNeedsSpeaker(x) ? "warn" : "good")} title={`${x.time}  ${x.title}`} meta={slotNeedsSpeaker(x) ? "No speaker yet" : x.who.join(" and ") || undefined} />
+              ))}
+            </ul>
+            <p className="mt-2 text-[12px] text-muted-foreground">{programmeLine(c.programme)}.</p>
+          </>
+        ),
+        open: { label: "Open programme", run: c.openProgramme },
       };
     }
   }

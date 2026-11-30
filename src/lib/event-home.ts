@@ -95,7 +95,7 @@ export function talkReply(text: string, e: Event, seq: number): TalkReply {
 }
 
 /** What a card answer shows. "draft" keeps the old behaviour: a message to check and send. */
-export type TalkShow = "overview" | "countdown" | "listings" | "files" | "next" | "venue" | "people" | "tickets" | "sponsors" | "money" | "timeline" | "crew";
+export type TalkShow = "overview" | "countdown" | "listings" | "files" | "next" | "venue" | "people" | "tickets" | "sponsors" | "money" | "timeline" | "crew" | "programme";
 export type TalkAnswer = { kind: "draft"; reply: TalkReply } | { kind: "show"; id: string; show: TalkShow; asked: string };
 
 /** Asks that want something written or sent come first, so "remind sponsors" drafts rather than shows. */
@@ -103,6 +103,7 @@ const DRAFT = /\b(remind|nudge|chase|follow up|follow-up|enquir|email|message|te
 const SHOW: [TalkShow, RegExp][] = [
   ["overview", /what'?s (happening|going on)|overview|catch me up|how('?s| is) (it|everything|my event|the event) going|where are we/],
   ["listings", /\b(luma|eventbrite|partiful|listings?|listed|ticket page|event page)\b/],
+  ["programme", /\bprogramme\b|\bprogram\b|running order|line ?up|speakers?|who'?s (on|speaking)/],
   ["files", /\b(agenda|newsletters?|booklets?|brochures?|decks?|files?|documents?|docs)\b|run of show/],
   ["countdown", /\bdays?\b|how long|countdown|how much time|\btill\b|\buntil\b|when is/],
   ["next", /\bnext\b|should i|to ?do|steps?|priorit|what now|on my plate/],
@@ -564,9 +565,9 @@ export function organiserFromFacts(f: Partial<Record<"kind" | "people" | "help" 
 export const tailorsHome = (f: Partial<Record<"kind" | "people" | "help", string>>) => !!(real(f.kind) || real(f.help) || real(f.people));
 
 /** The cards below the fold that can move up; the ones that lead go first, the rest keep their order. */
-export const MOVABLE_SECTIONS = ["Timeline", "People", "Crew", "Targets", "Venue", "Money", "Files"] as const;
+export const MOVABLE_SECTIONS = ["Timeline", "Programme", "People", "Crew", "Targets", "Venue", "Money", "Files"] as const;
 export type MovableSection = (typeof MOVABLE_SECTIONS)[number];
-const LEAD_SECTION: Record<string, MovableSection> = { People: "People", Sponsors: "People", Crew: "Crew", Venue: "Venue", Money: "Money", Programme: "Timeline" };
+const LEAD_SECTION: Record<string, MovableSection> = { People: "People", Sponsors: "People", Crew: "Crew", Venue: "Venue", Money: "Money", Programme: "Programme" };
 export function sectionOrder(leads: string[]): MovableSection[] {
   const first: MovableSection[] = [];
   for (const l of leads) { const s = LEAD_SECTION[l]; if (s && !first.includes(s)) first.push(s); }
@@ -743,4 +744,66 @@ export function crewTodoLine(crew: CrewMember[]): string {
   if (!t.items) return "Everyone has filled in what they need";
   const who = firstNames(crew.filter((c) => crewOpen(c).length));
   return `${who} ${t.people === 1 ? "has" : "have"} ${t.items} ${t.items === 1 ? "thing" : "things"} to fill in`;
+}
+
+/* ---------- Programme: the night's running order ---------- */
+
+export type SlotKind = "doors" | "talk" | "networking" | "close";
+export type ProgrammeSlot = {
+  id: string; time: string; end: string; title: string; kind: SlotKind; where: string;
+  /** Who is on stage. Empty on a talk means it still needs someone. */
+  who: string[];
+  /** The crew member looking after this slot, by name. */
+  crew?: string;
+  checklist: CrewItem[];
+};
+const slotItems = (id: string, ...l: [string, boolean][]): CrewItem[] => l.map(([label, done], i) => ({ id: `${id}-${i}`, label, done }));
+export const SAMPLE_PROGRAMME: ProgrammeSlot[] = [
+  { id: "p1", time: "18:00", end: "18:45", title: "Doors open", kind: "doors", where: "Bar", who: [], crew: "Amara Osei", checklist: slotItems("p1", ["Guest list on the door scanner", true], ["Welcome drinks ordered", false]) },
+  { id: "p2", time: "18:45", end: "19:00", title: "Welcome", kind: "talk", where: "Main room", who: ["You"], checklist: slotItems("p2", ["Welcome notes written", false], ["Thank the sponsors by name", false]) },
+  { id: "p3", time: "19:00", end: "19:45", title: "Fireside chat", kind: "talk", where: "Main room", who: [], crew: "Daniel Okafor", checklist: slotItems("p3", ["Speaker confirmed", false], ["Questions agreed with the speaker", false], ["Mic check at 18:30", false]) },
+  { id: "p4", time: "20:00", end: "21:15", title: "Open networking", kind: "networking", where: "Main room and bar", who: [], crew: "Priya Nair", checklist: slotItems("p4", ["Conversation prompts on the screen", false]) },
+  { id: "p5", time: "21:15", end: "21:30", title: "Last orders and close", kind: "close", where: "Bar", who: [], checklist: slotItems("p5", ["Group photo before people leave", false]) },
+];
+
+export const slotNeedsSpeaker = (s: ProgrammeSlot) => s.kind === "talk" && s.who.length === 0;
+export const slotOpen = (s: ProgrammeSlot) => s.checklist.filter((x) => !x.done);
+
+const toMin = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); return h * 60 + m; };
+const toTime = (n: number) => { const d = ((n % 1440) + 1440) % 1440; return `${String(Math.floor(d / 60)).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`; };
+
+/** The headline for the programme: when it runs, how many slots, and what still needs a speaker. */
+export function programmeSummary(slots: ProgrammeSlot[]) {
+  const sorted = [...slots].sort((a, b) => toMin(a.time) - toMin(b.time));
+  const speakers = sorted.filter(slotNeedsSpeaker);
+  return {
+    start: sorted[0]?.time ?? "", end: sorted[sorted.length - 1]?.end ?? "", slots: sorted.length,
+    needSpeaker: speakers.map((s) => s.title),
+    items: sorted.reduce((n, s) => n + slotOpen(s).length, 0),
+  };
+}
+/** One line for the top of the page and the home card. */
+export function programmeLine(slots: ProgrammeSlot[]): string {
+  const s = programmeSummary(slots);
+  if (s.needSpeaker.length) {
+    const t = s.needSpeaker.length > 1 ? `${s.needSpeaker.slice(0, -1).join(", ")} and ${s.needSpeaker[s.needSpeaker.length - 1]}` : s.needSpeaker[0];
+    return `${t} still ${s.needSpeaker.length > 1 ? "need" : "needs"} a speaker`;
+  }
+  return s.items ? `${s.items} ${s.items === 1 ? "thing" : "things"} left to sort` : "Everything is sorted";
+}
+/** Move a slot and everything after it by some minutes, so the night keeps its gaps. */
+export function shiftFrom(slots: ProgrammeSlot[], id: string, minutes: number): ProgrammeSlot[] {
+  const from = slots.find((s) => s.id === id);
+  if (!from) return slots;
+  const at = toMin(from.time);
+  return slots.map((s) => (toMin(s.time) >= at ? { ...s, time: toTime(toMin(s.time) + minutes), end: toTime(toMin(s.end) + minutes) } : s));
+}
+/** Add a slot in time order. A new slot runs 15 minutes until it's changed. */
+export function addSlot(slots: ProgrammeSlot[], time: string, title: string): ProgrammeSlot[] {
+  const id = `p${Date.now().toString(36)}`;
+  const slot: ProgrammeSlot = { id, time, end: toTime(toMin(time) + 15), title: title.trim(), kind: "talk", where: "Main room", who: [], checklist: [] };
+  return [...slots, slot].sort((a, b) => toMin(a.time) - toMin(b.time));
+}
+export function toggleSlotItem(slots: ProgrammeSlot[], slotId: string, itemId: string): ProgrammeSlot[] {
+  return slots.map((s) => (s.id === slotId ? { ...s, checklist: s.checklist.map((x) => (x.id === itemId ? { ...x, done: !x.done } : x)) } : s));
 }
