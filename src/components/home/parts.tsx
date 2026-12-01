@@ -42,9 +42,9 @@ export function Digit({ value, label }: { value: number; label: string }) {
   const text = String(value).padStart(2, "0");
   return (
     <div className="flex flex-col">
-      <div className="relative h-11 w-[3.25rem] overflow-hidden">
+      <div className="relative h-11 w-14 overflow-hidden">
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.span key={text} initial={{ y: "-50%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "50%", opacity: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="absolute inset-0 flex items-center text-[40px] font-medium leading-none tabular-nums tracking-[-0.04em]">
+          <motion.span key={text} initial={{ y: "-50%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "50%", opacity: 0 }} transition={{ duration: 0.2, ease: EASE_OUT }} className="absolute inset-0 flex items-center text-[40px] font-semibold leading-none tabular-nums tracking-normal">
             {text}
           </motion.span>
         </AnimatePresence>
@@ -61,8 +61,8 @@ export function ExpandableCard({ icon, title, detail, open, onToggle, children, 
       <button onClick={onToggle} aria-expanded={open} className={cn("flex w-full items-center gap-3 px-3.5 py-3 text-left hover:bg-muted/50", open && "bg-muted/40")}>
         <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-md border", tone === "accent" ? "text-primary" : "text-muted-foreground")}>{icon}</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-medium">{title}</span>
-          <span className="block truncate text-[13px] text-muted-foreground">{detail}</span>
+          <span className="block text-[15px] font-semibold leading-snug">{title}</span>
+          <span className="mt-0.5 block text-[13px] leading-relaxed text-muted-foreground">{detail}</span>
         </span>
         <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-muted-foreground"><ChevronDown className="size-4" /></motion.span>
       </button>

@@ -156,9 +156,16 @@
   --shadow-border-hover: 0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.06);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   font-size: 14px;
-  letter-spacing: -0.006em;
+  letter-spacing: 0;
   color: var(--foreground);
   -webkit-tap-highlight-color: transparent;
+}
+/* Section headings have a distinct scale, scoped to the event home rather than its sheets. */
+.event-home-content h2 {
+  font-size: 19px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 /* Dark version of the quiet look: near black page, raised grey surfaces, the same single accent lifted for contrast. */
 .quiet.dim {
