@@ -45,6 +45,7 @@ TanStack Start, React, Tailwind v4, shadcn/ui, framer motion. Backend is Lovable
 - WhatsApp messaging once the Meta account question is settled.
 - Venue photos need a source (Foursquare Places is the candidate).
 - Matchmaking as an organiser tool: the organiser builds matching for their own attendees and guests (see product.md). Not started.
+- Master dashboard for the Mangooo team: numbers from organisers and guests in one internal view (see product.md). Not started.
 
 ## Built but not yet live
 Guest emails through the organiser's inbox, venue search and booking, Eventbrite import, onboarding import and the QR door are in the code and on main, but need their secrets and setup in Lovable Cloud to run for real. Without them they show labelled samples or a setup needed page.

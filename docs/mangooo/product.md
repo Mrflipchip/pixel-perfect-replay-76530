@@ -31,3 +31,6 @@ Server side matching, Luma API sync (needs Luma Plus), Hinge style swipe for gue
 
 ## Dates
 - Deck due Tue 1 Dec, 11:59 PM ET. Semifinal demo 2 to 3 Dec (5 minutes). Showcase 10 Dec at Cornell Tech.
+
+## To do: master dashboard for the Mangooo team (1 Dec, his words)
+"build a master dashboard for our side so that we can track numbers from the organiser and the guests as well." An internal view for the team, separate from the organiser's event home. Not started.
