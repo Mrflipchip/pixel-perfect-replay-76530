@@ -26,5 +26,8 @@ Mangooo is the helpful back end for an event. The organiser talks to their event
 ## Later (his words "ok lets keep this mind to add")
 Server side matching, Luma API sync (needs Luma Plus), Hinge style swipe for guests.
 
+## To do: matchmaking as an organiser tool (1 Dec, his words)
+"I need to make the matchmaking an organiser platform side so that they can build it for their attendees and guests." The organiser sets up matching for their own guests; Mangooo never matches people itself and never calls it AI. Not started.
+
 ## Dates
 - Deck due Tue 1 Dec, 11:59 PM ET. Semifinal demo 2 to 3 Dec (5 minutes). Showcase 10 Dec at Cornell Tech.
