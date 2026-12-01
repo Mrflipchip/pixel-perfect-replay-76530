@@ -126,7 +126,7 @@ export function EventHome({ event: base, preview = false, tailor }: { event: Eve
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             {accountMenu("lg:hidden -ml-1.5 mb-2", "bottom")}
-            <h1 className="text-[26px] font-bold leading-tight tracking-normal break-words">{event.name}</h1>
+            <h1 className="text-[30px] font-extrabold leading-tight tracking-normal break-words">{event.name}</h1>
             <p className="text-[13px] text-muted-foreground">Sample event</p>
           </div>
           <div className="flex items-center gap-2">

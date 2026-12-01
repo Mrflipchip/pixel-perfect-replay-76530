@@ -162,8 +162,8 @@
 }
 /* Section headings have a distinct scale, scoped to the event home rather than its sheets. */
 .event-home-content h2 {
-  font-size: 19px;
-  font-weight: 650;
+  font-size: 22px;
+  font-weight: 750;
   line-height: 1.35;
   letter-spacing: 0;
 }
