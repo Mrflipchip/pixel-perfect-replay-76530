@@ -5,13 +5,7 @@ TanStack Start, React, Tailwind v4, shadcn/ui, framer motion. Backend is Lovable
 
 ## Branches
 - `main`: what Julian has seen and approved. Event home, tailored onboarding, Crew panel, Programme page, onboarding info icons and Treg wiring went on main on 30 November.
-- `claude/project-thread-dwdtuc` (this work): contains main plus three commits waiting for his yes:
-  - `07509c7` restyle the older pages (emails, door, crew, venues, sign in) to the quiet look.
-  - `2615828` redesign Find a venue to match event home.
-  - `c022c55` open Find a venue, Email centre, Door scanner and the crew sign up link from event home.
-  - `ac6826e` layout choice before event home (tabs on the left, tabs across the top or the bar at the bottom, kept, changeable in Settings) and the event colour saved and shown at the top of every page (`PageBanner`), with links back to the event on Email centre and Door scanner.
-  - Later commits: tabs on the left at every width, profile at the foot of the side tabs, the mango wordmark and the event colour that can be any colour or match the poster. All need his yes.
-  Main can fast forward to it. Do not merge until Julian says yes. His open question covers the first three commits only; the layout and colour work needs its own yes.
+- `claude/project-thread-dwdtuc`: merged into `main` on 2 December on Julian's yes ("lets upload this to the main branch"). That brought the restyled older pages, the new Find a venue, the event home links, the layout choice, the event colour (any colour, or matched to a poster or to an imported Luma or Eventbrite cover) and the mango wordmark onto main.
 - `claude/project-thread-pium11`: WhatsApp messaging for organisers. Separate yes. Blocked on a Meta business account.
 
 ## Routes (`src/routes`)
@@ -36,10 +30,9 @@ TanStack Start, React, Tailwind v4, shadcn/ui, framer motion. Backend is Lovable
 `ONBOARDING_MODEL` in `src/lib/onboarding.server.ts` is `anthropic/claude-haiku-4-5`, called through the Lovable gateway with a forced tool and a scripted fallback. Lovable reroutes Haiku 4.5 to Haiku 5.5 after 2 December, so the demo keeps working. Julian said "Not now" to switching it by hand; a one line patch sits in the team's project files (`ripple/onboarding-haiku-5-5.patch`).
 
 ## Open decisions (Julian's call)
-1. Put the restyled pages, the new Find a venue and the event home links on `main`?
-2. Keep the grey quiet look or move to Mangooo cream and mango?
-3. WhatsApp: a teammate (Sayry or Anuska) makes the Meta app, or use Twilio instead?
-4. Switch the onboarding model by hand? (Currently "Not now".)
+1. Keep the grey quiet look or move to Mangooo cream and mango?
+2. WhatsApp: a teammate (Sayry or Anuska) makes the Meta app, or use Twilio instead?
+3. Switch the onboarding model by hand? (Currently "Not now".)
 
 ## Next up
 - People page on real guests (it still shows sample guests).
