@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckinRouteImport } from './routes/checkin'
 import { Route as CrewRouteImport } from './routes/crew'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as EmailsRouteImport } from './routes/emails'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as HomePreviewRouteImport } from './routes/home-preview'
@@ -49,6 +50,11 @@ const CrewRoute = CrewRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmailsRoute = EmailsRouteImport.update({
@@ -147,6 +153,7 @@ export interface FileRoutesByFullPath {
   '/checkin': typeof CheckinRoute
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
+  '/demo': typeof DemoRoute
   '/emails': typeof EmailsRoute
   '/events': typeof EventsRoute
   '/home-preview': typeof HomePreviewRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/checkin': typeof CheckinRoute
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
+  '/demo': typeof DemoRoute
   '/emails': typeof EmailsRoute
   '/events': typeof EventsRoute
   '/home-preview': typeof HomePreviewRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/checkin': typeof CheckinRoute
   '/crew': typeof CrewRoute
   '/dashboard': typeof DashboardRoute
+  '/demo': typeof DemoRoute
   '/emails': typeof EmailsRoute
   '/events': typeof EventsRoute
   '/home-preview': typeof HomePreviewRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/checkin'
     | '/crew'
     | '/dashboard'
+    | '/demo'
     | '/emails'
     | '/events'
     | '/home-preview'
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/checkin'
     | '/crew'
     | '/dashboard'
+    | '/demo'
     | '/emails'
     | '/events'
     | '/home-preview'
@@ -265,6 +276,7 @@ export interface FileRouteTypes {
     | '/checkin'
     | '/crew'
     | '/dashboard'
+    | '/demo'
     | '/emails'
     | '/events'
     | '/home-preview'
@@ -289,6 +301,7 @@ export interface RootRouteChildren {
   CheckinRoute: typeof CheckinRoute
   CrewRoute: typeof CrewRoute
   DashboardRoute: typeof DashboardRoute
+  DemoRoute: typeof DemoRoute
   EmailsRoute: typeof EmailsRoute
   EventsRoute: typeof EventsRoute
   HomePreviewRoute: typeof HomePreviewRoute
@@ -336,6 +349,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/emails': {
@@ -465,6 +485,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckinRoute: CheckinRoute,
   CrewRoute: CrewRoute,
   DashboardRoute: DashboardRoute,
+  DemoRoute: DemoRoute,
   EmailsRoute: EmailsRoute,
   EventsRoute: EventsRoute,
   HomePreviewRoute: HomePreviewRoute,

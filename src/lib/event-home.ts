@@ -215,7 +215,10 @@ export const SAMPLE_OWED: Owed[] = [
   { who: "Sara Mensah", what: "Co-host, half of catering", amount: 325 },
 ];
 
-export const gbp = (n: number) => `${n < 0 ? "-" : ""}£${Math.abs(n).toLocaleString("en-GB")}`;
+let MONEY_SIGN = "£";
+/** The sign in front of amounts. Only the demo page changes it, in the browser, before the home shows. */
+export const setMoneySign = (sign: string) => { MONEY_SIGN = sign; };
+export const gbp = (n: number) => `${n < 0 ? "-" : ""}${MONEY_SIGN}${Math.abs(n).toLocaleString("en-GB")}`;
 
 /* ---------- Venues, location first ---------- */
 
@@ -241,6 +244,13 @@ export const SAMPLE_VENUES: VenueDetail[] = [
   { name: "The Yard", area: "Shoreditch", address: "Shoreditch, London E2", capacity: 300, price: 900, hours: "Open till 1am", x: 72, y: 30, lat: 51.5246, lng: -0.0786, photos: [{ label: "Main room", hue: 275 }, { label: "Bar", hue: 40 }, { label: "Courtyard", hue: 150 }] },
   { name: "Brixton Hall", area: "Brixton", address: "Brixton, London SW9", capacity: 220, price: 700, hours: "Open till midnight", x: 40, y: 78, lat: 51.4613, lng: -0.1156, photos: [{ label: "Hall", hue: 20 }, { label: "Stage", hue: 300 }, { label: "Foyer", hue: 200 }] },
   { name: "Kings Cross Loft", area: "Kings Cross", address: "Kings Cross, London N1", capacity: 260, price: 1100, hours: "Open till 11pm", x: 48, y: 18, lat: 51.5308, lng: -0.1238, photos: [{ label: "Loft", hue: 230 }, { label: "Terrace", hue: 120 }, { label: "Kitchen", hue: 60 }] },
+];
+
+/** Invented New York venues, used only by the demo page. */
+export const NEW_YORK_SAMPLE_VENUES: VenueDetail[] = [
+  { name: "Orchard Street Loft", area: "Lower East Side", address: "Lower East Side, New York", capacity: 120, price: 1800, hours: "Open till midnight", x: 62, y: 46, lat: 40.7195, lng: -73.9897, photos: [{ label: "Loft", hue: 30 }, { label: "Bar", hue: 280 }, { label: "Roof", hue: 160 }] },
+  { name: "Mercer Room", area: "SoHo", address: "SoHo, New York", capacity: 90, price: 2200, hours: "Open till 11pm", x: 38, y: 40, lat: 40.7243, lng: -73.9989, photos: [{ label: "Main room", hue: 220 }, { label: "Lounge", hue: 50 }, { label: "Kitchen", hue: 100 }] },
+  { name: "Bowery Studio", area: "Bowery", address: "Bowery, New York", capacity: 100, price: 1500, hours: "Open till 1am", x: 52, y: 28, lat: 40.7262, lng: -73.9918, photos: [{ label: "Studio", hue: 330 }, { label: "Stage", hue: 10 }, { label: "Foyer", hue: 190 }] },
 ];
 
 /** A Mapbox public key, or null when none is set or it is not a public one. Secret keys never belong in the browser. */
@@ -269,7 +279,7 @@ export function venueBounds(venues: Pick<VenueDetail, "lat" | "lng">[], pad = 0.
 }
 
 /** Shortlist entries with their map details, in shortlist order. Unknown names are left out. */
-export function venuesFor(e: Event, details: VenueDetail[] = SAMPLE_VENUES): VenueDetail[] {
+export function venuesFor(e: Event, details: VenueDetail[] = [...SAMPLE_VENUES, ...NEW_YORK_SAMPLE_VENUES]): VenueDetail[] {
   return e.venue.shortlist.flatMap((v) => {
     const d = details.find((x) => x.name === v.name);
     return d ? [{ ...d, area: v.area, capacity: v.capacity, price: v.price }] : [];
@@ -285,7 +295,7 @@ export type SponsorLink = { tier: string; stage: SponsorStage; amount: number };
  * One person in the People list. Guests and sponsor contacts live together: a sponsor contact can be
  * a guest too. "contact" means not invited as a guest. Enriched means company and role came from LinkedIn.
  */
-export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string; enriched: boolean; sponsor?: SponsorLink; photo?: PhotoSource };
+export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string; enriched: boolean; sponsor?: SponsorLink; photo?: PhotoSource; photoUrl?: string };
 /** Where a face comes from: a LinkedIn profile found by enrichment, or a photo column in the imported CSV. */
 export type PhotoSource = "linkedin" | "csv";
 export type GuestChip = "all" | "going" | "invited" | "checked" | "vip";

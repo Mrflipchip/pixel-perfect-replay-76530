@@ -15,6 +15,7 @@ import { blankOrganiser, connectionsFrom, crewFromRows, inHandFrom, listingsFrom
 import { validateLumaUrl } from "@/lib/luma-import";
 import { validateEventbriteLink } from "@/lib/eventbrite-import";
 import { EventPoster } from "./EventPoster";
+import type { DemoHome } from "@/lib/demo-event";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
@@ -44,13 +45,17 @@ const SAMPLE_IN_HAND: InHandItem[] = [
   { kind: "crew", text: "Shift emails sent to your 6 crew" },
   { kind: "mail", text: "Guest reminder goes out Tue 8 Dec at 9:00" },
 ];
+const PREVIEW_HOME: DemoHome = { people: SAMPLE_GUESTS, crew: SAMPLE_CREW, programme: SAMPLE_PROGRAMME, pulse: SAMPLE_PULSE, listings: SAMPLE_LISTINGS, inHand: SAMPLE_IN_HAND, organiser: SAMPLE_ORGANISER, files: SAMPLE_FILES, owed: SAMPLE_OWED, poster: null };
 const IN_HAND_ICON: Record<InHandItem["kind"], typeof Mail> = { guests: Users, mail: Mail, crew: UsersRound, venue: MapPin, listing: CheckCircle2 };
 
 /** `preview` is the private mockup page, where links to other pages of the app have nowhere to go. */
 /** `tailor` carries the onboarding answers and files, so the home leads with what this organiser needs. */
 const PAGE_NAMES: Record<EventPage, string> = { venues: "Find a venue", emails: "the email centre", door: "the door scanner" };
 
-export function EventHome({ event: base, preview = false, tailor, pages }: { event: Event; preview?: boolean; tailor?: { facts: Facts; files: EventFile[] } | undefined; pages?: EventPagesState }) {
+export function EventHome({ event: base, preview: previewProp = false, tailor, pages, demo }: { event: Event; preview?: boolean; tailor?: { facts: Facts; files: EventFile[] } | undefined; pages?: EventPagesState; demo?: DemoHome }) {
+  // The demo page behaves like the preview, with its own made up event in place of the samples.
+  const preview = previewProp || !!demo;
+  const S = demo ?? PREVIEW_HOME;
   const [now, setNow] = useState<Date | null>(null);
   const [phase, setPhase] = useState<Phase>("before");
   // Anywhere but the preview page, the home reads the organiser's saved event and nothing made up.
@@ -62,7 +67,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   const [date, setDate] = useState(merged.date);
   useEffect(() => { setDate(merged.date); }, [merged.date]);
   const event = useMemo(() => ({ ...merged, date }), [merged, date]);
-  const pulse = useMemo<Pulse>(() => (!isLive ? SAMPLE_PULSE : data ? pulseFrom(data.stats, data.event.capacity ?? event.headcount) : { ...EMPTY_PULSE, capacity: event.headcount ?? 0 }), [isLive, data, event.headcount]);
+  const pulse = useMemo<Pulse>(() => (!isLive ? S.pulse : data ? pulseFrom(data.stats, data.event.capacity ?? event.headcount) : { ...EMPTY_PULSE, capacity: event.headcount ?? 0 }), [isLive, data, event.headcount]);
   const rootRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const first = new Date();
@@ -97,7 +102,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   const sideTabs = homeLayout === "tabs";
   const [tab, setTab] = useState<HomeTab>("Overview");
   const [dark, setDark] = useState(false);
-  const [guests, setGuests] = useState<Guest[]>(isLive ? [] : SAMPLE_GUESTS);
+  const [guests, setGuests] = useState<Guest[]>(isLive ? [] : S.people);
   // A saved event with guests shows them on People, imported from a CSV, Luma or Eventbrite, and looks up missing details.
   const real = useEventPeople(!preview && pages?.state === "ready" && pages.guests > 0 ? pages.eventId : null);
   useEffect(() => { if (real.people) setGuests(real.people); }, [real.people]);
@@ -106,13 +111,13 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   const [layout, setLayout] = useState<PeopleLayout>("table");
   const [focus, setFocus] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(event.venue.selected);
-  const baseMe = useMemo(() => (isLive ? blankOrganiser(who.status === "signed-in" ? who.email : null) : SAMPLE_ORGANISER), [isLive, who]);
+  const baseMe = useMemo(() => (isLive ? blankOrganiser(who.status === "signed-in" ? who.email : null) : S.organiser), [isLive, who, S]);
   const [me, setMeRaw] = useState<Organiser>(baseMe);
   // The sample home keeps its order until onboarding answers or a profile edit say what leads.
   const [tailored, setTailored] = useState(false);
   const setMe = (o: Organiser) => { setMeRaw(o); setTailored(true); };
   const [account, setAccount] = useState<AccountPage | null>(null);
-  const [files, setFiles] = useState<EventFile[]>(isLive ? [] : SAMPLE_FILES);
+  const [files, setFiles] = useState<EventFile[]>(isLive ? [] : S.files);
   // Onboarding answers tailor the organiser; the name comes from their sign in until they edit their profile.
   useEffect(() => {
     const facts = tailor?.facts;
@@ -123,11 +128,11 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   const order = useMemo<readonly MovableSection[]>(() => (tailored ? sectionOrder(homeLeads(me)) : MOVABLE_SECTIONS), [tailored, me]);
   const [sponsorsOpen, setSponsorsOpen] = useState(false);
   const openSponsors = () => setSponsorsOpen(true);
-  const [crew, setCrew] = useState<CrewMember[]>(isLive ? [] : SAMPLE_CREW);
+  const [crew, setCrew] = useState<CrewMember[]>(isLive ? [] : S.crew);
   useEffect(() => { if (data?.crew) setCrew(crewFromRows(data.crew)); }, [data]);
   const [crewOpen, setCrewOpen] = useState(false);
   const openCrew = () => setCrewOpen(true);
-  const [programme, setProgramme] = useState<ProgrammeSlot[]>(isLive ? [] : SAMPLE_PROGRAMME);
+  const [programme, setProgramme] = useState<ProgrammeSlot[]>(isLive ? [] : S.programme);
   const [programmeOpen, setProgrammeOpen] = useState(false);
   const openProgramme = () => setProgrammeOpen(true);
   // Full pages open from a card button or toolbar search. With no saved event yet, My events walks them through sign in and saving.
@@ -142,9 +147,9 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   };
   const crewSignup = pages?.state === "ready" ? pages.pages.crewSignup : null;
   const openFile = (f: EventFile) => { if (f.url) window.open(f.url, "_blank", "noopener"); else toast.show(isLive ? `${f.name} can't be opened on this device` : `${f.name} is a sample file. Add your own to open it`); };
-  const listings = useMemo(() => (isLive ? listingsFrom(data?.event ?? null, data?.stats ?? null, home.partiful) : SAMPLE_LISTINGS), [isLive, data, home.partiful]);
-  const inHand = isLive ? inHandFrom(data) : SAMPLE_IN_HAND;
-  const owed = isLive ? [] : SAMPLE_OWED;
+  const listings = useMemo(() => (isLive ? listingsFrom(data?.event ?? null, data?.stats ?? null, home.partiful) : S.listings), [isLive, data, home.partiful, S]);
+  const inHand = isLive ? inHandFrom(data) : S.inHand;
+  const owed = isLive ? [] : S.owed;
   const connections = isLive ? connectionsFrom(data?.event ?? null, data?.mail ?? null, { emails: pages?.state === "ready" ? pages.pages.emails : null, events: "/events" }) : null;
   const openPeople = (v: PeopleView, id: string | null = null, l?: PeopleLayout) => { setView(v); setFocus(id); if (l) setLayout(l); setSheet(true); };
   const done = useMemo<MilestoneId[]>(() => {
@@ -157,7 +162,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
     ];
   }, [guests, picked, event, crew]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { live: isLive ? { home, venues: data?.venues ?? [], saved: !!data } : null, pulse, listings, owed, inHand, order, dark, root: rootRef, setDate, colour, setColour, matchPoster: (f: File) => matchPoster(f), autoPoster: (f: File) => matchPoster(f, true), picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors, crew, openCrew, programme, openProgramme, goTo };
+  const shared: Shared = { poster: isLive ? null : S.poster, live: isLive ? { home, venues: data?.venues ?? [], saved: !!data } : null, pulse, listings, owed, inHand, order, dark, root: rootRef, setDate, colour, setColour, matchPoster: (f: File) => matchPoster(f), autoPoster: (f: File) => matchPoster(f, true), picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors, crew, openCrew, programme, openProgramme, goTo };
 
   const jump = (heading: string | null) => {
     if (tabbed) setTab(tabFor(heading, order));
@@ -260,7 +265,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
 
 type Notify = (t: string, undo?: () => void) => void;
 type LiveShared = { home: EventHomeLive; venues: HomeVenue[]; saved: boolean };
-type Shared = { live: LiveShared | null; pulse: Pulse; listings: Listing[]; owed: typeof SAMPLE_OWED; inHand: InHandItem[]; goTo: (page: EventPage) => void; order: readonly MovableSection[]; dark: boolean; openSponsors: () => void; crew: CrewMember[]; openCrew: () => void; programme: ProgrammeSlot[]; openProgramme: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; autoPoster: (f: File) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { poster: string | null; live: LiveShared | null; pulse: Pulse; listings: Listing[]; owed: typeof SAMPLE_OWED; inHand: InHandItem[]; goTo: (page: EventPage) => void; order: readonly MovableSection[]; dark: boolean; openSponsors: () => void; crew: CrewMember[]; openCrew: () => void; programme: ProgrammeSlot[]; openProgramme: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; autoPoster: (f: File) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
@@ -288,7 +293,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
             <Digit value={c?.seconds ?? 0} label="secs" />
           </div>
         </div>
-        <EventPoster event={event} day={day} colour={s.colour} poster={s.live ? s.live.home.poster : null} fromPage={s.live?.home.posterFromPage ?? false} onPicture={s.live ? (url, file) => { s.live?.home.setOwnPoster(url); if (file) s.matchPoster(file); } : null} onDone={s.onDone} />
+        <EventPoster event={event} day={day} colour={s.colour} poster={s.live ? s.live.home.poster : s.poster} fromPage={s.live?.home.posterFromPage ?? false} onPicture={s.live ? (url, file) => { s.live?.home.setOwnPoster(url); if (file) s.matchPoster(file); } : null} onDone={s.onDone} />
       </div>
       </div>
       <div className="border-t px-4 py-3 sm:px-5">
@@ -522,7 +527,7 @@ function Listings({ event, s }: { event: Event; s: Shared }) {
   const [link, setLink] = useState("");
   const [err, setErr] = useState(false);
   const [saving, setSaving] = useState(false);
-  const poster = s.live?.home.poster ?? null;
+  const poster = s.live ? s.live.home.poster : s.poster;
   const slug = event.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const when = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   const valid = (p: Listing["platform"], t: string) => (p === "Partiful" ? isPartifulLink(t) : p === "Luma" ? !!validateLumaUrl(t) : !!validateEventbriteLink(t));

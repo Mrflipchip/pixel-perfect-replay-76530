@@ -26,9 +26,9 @@ export function Initials({ name, person, size = "md", dot = false }: { name: str
     <span className="relative shrink-0">
       <span
         className={cn("flex items-center justify-center rounded-full font-medium ring-offset-2 ring-offset-background", box, CUE_RING[cue], has ? "text-white" : "border border-dashed border-muted-foreground/40 bg-muted text-muted-foreground")}
-        style={has ? { backgroundImage: `radial-gradient(circle at 30% 25%, oklch(0.78 0.09 ${h}), oklch(0.5 0.11 ${(h + 40) % 360}))` } : undefined}
+        style={has && !person?.photoUrl ? { backgroundImage: `radial-gradient(circle at 30% 25%, oklch(0.78 0.09 ${h}), oklch(0.5 0.11 ${(h + 40) % 360}))` } : undefined}
       >
-        {name.split(" ").map((p) => p[0]).join("")}
+        {person?.photoUrl ? <img src={person.photoUrl} alt="" loading="lazy" className="size-full rounded-full bg-white object-cover" /> : name.split(" ").map((p) => p[0]).join("")}
       </span>
       {dot && person && <span aria-hidden className={cn("absolute bottom-0 right-0 rounded-full ring-2 ring-background", size === "xl" ? "size-3.5" : "size-2.5", STATUS_TONE[person.status])} />}
     </span>
