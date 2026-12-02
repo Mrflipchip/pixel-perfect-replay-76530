@@ -482,3 +482,15 @@ export function homePreview(f: Facts): HomePreviewItem[] {
     { id: "crew", label: "Crew rota", unlocked: has("help", "volunteers"), hint: "Say what help you need" },
   ];
 }
+
+/** Each answer moves the bar this much straight away; each chip click a little. */
+export const PROGRESS_NUDGE = { answer: 0.05, click: 0.015 } as const;
+
+/**
+ * The progress bar the organiser sees: it moves the moment they answer or click, before the server replies,
+ * and never goes backwards. Nudges run at most 0.1 ahead of real progress and stop short of full until done.
+ */
+export function nudgeProgress(shown: number, real: number, amount = 0): number {
+  const base = Math.max(shown, real);
+  return Math.min(0.97, Math.max(base, Math.min(base + amount, real + 0.1)));
+}

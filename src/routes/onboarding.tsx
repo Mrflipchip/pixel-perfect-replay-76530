@@ -28,6 +28,9 @@ import {
   type AnswerPayload,
   type Facts,
   type Question,
+  nudgeProgress,
+  PROGRESS_NUDGE,
+  progressOf,
 } from "@/lib/onboarding.logic";
 
 export const Route = createFileRoute("/onboarding")({
@@ -101,6 +104,7 @@ function Onboarding() {
     setFacts(optimistic);
     setNewest(q.id);
     setLoading(true);
+    setProgress((p) => nudgeProgress(p, progressOf(optimistic, false), PROGRESS_NUDGE.answer));
 
     let settled = false;
     const guard = setTimeout(() => {
@@ -119,7 +123,7 @@ function Onboarding() {
       // Keep what the screen just set, so an edit always wins.
       const merged = { ...mergeLockedFacts(r.facts, locked.current), ...reopen };
       setFacts(merged);
-      setProgress(r.progress);
+      setProgress((p) => nudgeProgress(p, r.progress));
       if (settled) return;
       settled = true;
       // Only follow the model when it asks one of the planned steps.
@@ -145,10 +149,12 @@ function Onboarding() {
   return (
     <main className="chat-theme brand-scene relative isolate flex h-dvh flex-col text-primary-foreground">
       <SignInBackdrop level={0.62} />
-      <div role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="brand-progress h-1">
-        <div className="brand-progress-bar h-full transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+      <div role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="brand-progress h-1.5">
+        <div className="brand-progress-bar h-full transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }}>
+          <span key={pct} aria-hidden className="brand-progress-sweep" />
+        </div>
       </div>
-      <div className="brand-head flex items-center justify-between gap-4 px-5 pt-4 sm:px-10 sm:pt-8">
+      <div className="brand-head flex items-center justify-between gap-4 px-5 pt-3 sm:px-10 sm:pt-5">
         <Wordmark size="lg" className="brand-wordmark" />
         <div className="flex items-center gap-3">
         <span className="text-sm opacity-75 max-sm:hidden" aria-live="polite">{countdownLabel(facts, done)}</span>
@@ -169,9 +175,9 @@ function Onboarding() {
         )}
         </div>
       </div>
-      <div className="brand-sheet mt-5 min-h-0 w-full flex-1 sm:mt-8">
+      <div className="brand-sheet mt-3 min-h-0 w-full flex-1 sm:mt-5">
       <div className="mx-auto h-full w-full max-w-[34rem]">
-        <ChatPanel question={question} facts={facts} loading={loading} newest={newest} editing={editing} onAnswer={answer} onEdit={edit} sessionId={sessionId} importNote={importNote} aside={<HomePreview facts={facts} />} onImported={(id, imported) => { locked.current = { ...locked.current, ...imported }; const merged = mergeLockedFacts(factsRef.current, imported); factsRef.current = merged; setFacts(merged); saveImportedEventId(id); setImportNote(importedLine(imported)); }} />
+        <ChatPanel question={question} facts={facts} loading={loading} newest={newest} editing={editing} onAnswer={answer} onEdit={edit} sessionId={sessionId} importNote={importNote} onInteract={() => setProgress((p) => nudgeProgress(p, progressOf(factsRef.current, false), PROGRESS_NUDGE.click))} aside={<HomePreview facts={facts} />} onImported={(id, imported) => { locked.current = { ...locked.current, ...imported }; const merged = mergeLockedFacts(factsRef.current, imported); factsRef.current = merged; setFacts(merged); saveImportedEventId(id); setImportNote(importedLine(imported)); }} />
       </div>
       </div>
     </main>
