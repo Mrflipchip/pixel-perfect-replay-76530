@@ -262,7 +262,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
         </span>
       </div>
 
-      <div data-tip-bounds className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
+      <div data-tip-bounds className="flex-1 overflow-y-auto px-5 pb-4 [scrollbar-width:thin] [scrollbar-color:color-mix(in_oklab,currentColor_25%,transparent)_transparent]" aria-live="polite">
         <div className="flex min-h-full flex-col justify-end gap-4 [&>*]:shrink-0">
           {aside && <div className="mb-auto pb-2">{aside}</div>}
           <AnswerPills facts={facts} newest={newest} highlight={modify} editing={editing} onEdit={onEdit} />

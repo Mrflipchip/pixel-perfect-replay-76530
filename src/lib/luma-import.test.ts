@@ -78,6 +78,7 @@ describe("venueLine", () => {
   it("handles a missing venue or address", () => {
     expect(venueLine("Soho Loft", null)).toBe("Soho Loft");
     expect(venueLine(null, "1 Spring St")).toBe("1 Spring St");
+    expect(venueLine("New York, NY", "New York, NY, New York, US")).toBe("New York, NY, US");
     expect(venueLine(undefined, undefined)).toBe("");
   });
 });

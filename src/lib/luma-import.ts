@@ -208,14 +208,14 @@ export function mapLumaRows(rows: Record<string, string>[], opts: { includeWaitl
   return { guests, skipped };
 }
 
-/** Joins a venue name and its address without repeating the venue or the same part twice in a row. */
+/** Joins a venue name and its address without repeating the venue or any part twice. */
 export function venueLine(venue: string | null | undefined, address: string | null | undefined): string {
   const v = venue?.trim() ?? "";
   const a = address?.trim() ?? "";
   const base = !v ? a : !a ? v : a.toLowerCase().includes(v.toLowerCase()) ? a : `${v}, ${a}`;
   const parts: string[] = [];
   for (const p of base.split(",").map((s) => s.trim()).filter(Boolean)) {
-    if (p.toLowerCase() !== parts[parts.length - 1]?.toLowerCase()) parts.push(p);
+    if (!parts.some((q) => q.toLowerCase() === p.toLowerCase())) parts.push(p);
   }
   return parts.join(", ");
 }
