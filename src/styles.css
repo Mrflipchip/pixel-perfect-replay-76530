@@ -559,3 +559,27 @@ html:has(.signin-scene) body { background: #000; }
   letter-spacing: -0.03em;
   text-transform: lowercase;
 }
+
+/* Onboarding in the Mangooo brand: the warm grainy wave (SignInBackdrop) behind dark brown text,
+   a cream wordmark on the dark top, Bricolage Grotesque questions and dark brown chips. */
+html:has(.brand-scene),
+html:has(.brand-scene) body { background: #000; }
+.brand-scene {
+  --primary: #fff4dc;
+  --primary-foreground: #2a0f06;
+  --muted-foreground: #6b3416;
+  --border: rgb(42 15 6 / 0.25);
+  --accent-glow: #2a0f06;
+  --popover: #fff8ea;
+  --popover-foreground: #2a0f06;
+}
+.brand-head, .brand-scene .chat-head { color: #fff4dc; }
+.brand-scene .chat-head .text-muted-foreground { color: rgb(255 244 220 / 0.75); }
+.brand-wordmark .wordmark { color: #fff4dc; font-size: clamp(1.5rem, 1.1rem + 1.8vw, 3rem); }
+.brand-wordmark img { width: clamp(2rem, 1.5rem + 2vw, 3.75rem); height: auto; }
+.brand-save { background: #fff4dc; color: #2a0f06; }
+.brand-progress { background: rgb(255 244 220 / 0.15); }
+.brand-progress-bar { background: linear-gradient(90deg, #e8550f, #ffbf2f); }
+.brand-scene .chat-question { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.02em; }
+/* Answered questions stack upward into the dark top, so each tag carries its own cream backing. */
+.brand-scene .answer-pill { background: rgb(255 244 220 / 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }

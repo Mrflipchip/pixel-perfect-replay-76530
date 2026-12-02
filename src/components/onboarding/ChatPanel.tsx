@@ -225,7 +225,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
 
   return (
     <div className="flex h-full flex-col text-primary-foreground">
-      <div className="flex items-center gap-3 px-5 pb-3 pt-4">
+      <div className="chat-head flex items-center gap-3 px-5 pb-3 pt-4">
         <span key={question?.id ?? "done"} className={cn(!loading && question && !reduced && "animate-hop")}>
           <EventAvatar state={loading ? "working" : question ? "default" : "sleeping"} reduced={reduced} />
         </span>
@@ -239,7 +239,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
           {importNote && <p className="text-sm text-muted-foreground">{importNote}</p>}
 
           {question ? (
-            <p onClick={() => setSkipTyping(true)} className="text-xl font-medium leading-snug tracking-tight">
+            <p onClick={() => setSkipTyping(true)} className="chat-question text-xl font-medium leading-snug tracking-tight">
               <Typed key={qKey} text={question.text} name={name} skip={skipTyping || reduced} onDone={() => setTypedDone(true)} />
               {infoFor(question.id) && <InfoTip key={`${qKey}:info`} text={infoFor(question.id) ?? ""} />}
             </p>

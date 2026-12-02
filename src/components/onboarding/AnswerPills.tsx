@@ -20,7 +20,7 @@ export function AnswerPills({ facts, newest, highlight, editing, onEdit }: Props
           onClick={() => onEdit(id)}
           aria-label={`Change ${STEP_LABEL[id]}`}
           className={cn(
-            "inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors duration-700",
+            "answer-pill inline-flex max-w-full items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors duration-700",
             id === newest || highlight || id === editing ? "border-accent-glow/80" : "border-muted-foreground/25",
             highlight && "bg-accent-glow/10",
           )}

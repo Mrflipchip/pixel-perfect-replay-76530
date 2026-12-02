@@ -2,6 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/onboarding/ChatPanel";
+import { SignInBackdrop } from "@/components/organiser/SignInBackdrop";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookmarkCheck } from "lucide-react";
 import { clearOnboardingFiles, loadImportedEventId, saveFacts, saveImportedEventId, savePendingSave } from "@/lib/event-store";
@@ -36,6 +38,7 @@ export const Route = createFileRoute("/onboarding")({
       { property: "og:description", content: "Answer a few short questions and watch your event dashboard fill itself in." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "theme-color", content: "#000000" },
     ],
   }),
   component: Onboarding,
@@ -139,29 +142,33 @@ function Onboarding() {
   const pct = Math.round((done ? 1 : progress) * 100);
 
   return (
-    <main className="chat-theme flex h-dvh flex-col bg-primary text-primary-foreground">
-      <div role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="h-1 bg-primary-foreground/10">
-        <div className="h-full bg-accent-glow transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
+    <main className="chat-theme brand-scene relative isolate flex h-dvh flex-col text-primary-foreground">
+      <SignInBackdrop level={0.4} />
+      <div role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="brand-progress h-1">
+        <div className="brand-progress-bar h-full transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
       </div>
-      <div className="flex items-center justify-between px-5 pt-3">
-        <span className="text-sm text-muted-foreground" aria-live="polite">{countdownLabel(facts, done)}</span>
+      <div className="brand-head flex items-center justify-between gap-4 px-5 pt-4 sm:px-10 sm:pt-8">
+        <Wordmark size="lg" className="brand-wordmark" />
+        <div className="flex items-center gap-3">
+        <span className="text-sm opacity-75 max-sm:hidden" aria-live="polite">{countdownLabel(facts, done)}</span>
         {done ? (
           <button
             onClick={() => {
               savePendingSave({ facts: factsRef.current, importedEventId: loadImportedEventId(), sessionId });
               void navigate(who.status === "signed-in" ? { to: "/events" } : { to: "/signin", search: { save: "1", next: "/events" } });
             }}
-            className="flex items-center gap-1.5 rounded-lg bg-accent-glow px-3 py-1.5 text-sm font-medium text-primary hover:opacity-90"
+            className="brand-save flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium hover:opacity-90"
           >
             <BookmarkCheck className="h-4 w-4" /> Save your event
           </button>
         ) : (
-          <Link to={who.status === "signed-in" ? "/events" : "/dashboard"} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm text-muted-foreground hover:text-primary-foreground">
+          <Link to={who.status === "signed-in" ? "/events" : "/dashboard"} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm opacity-80 hover:opacity-100">
             {who.status === "signed-in" ? "Your events" : "Skip to your event"} <ArrowRight className="h-4 w-4" />
           </Link>
         )}
+        </div>
       </div>
-      <div className="mx-auto min-h-0 w-full max-w-[370px] flex-1">
+      <div className="mx-auto min-h-0 w-full max-w-[34rem] flex-1">
         <ChatPanel question={question} facts={facts} loading={loading} newest={newest} editing={editing} onAnswer={answer} onEdit={edit} sessionId={sessionId} importNote={importNote} onImported={(id, imported) => { locked.current = { ...locked.current, ...imported }; const merged = mergeLockedFacts(factsRef.current, imported); factsRef.current = merged; setFacts(merged); saveImportedEventId(id); setImportNote(importedLine(imported)); }} />
       </div>
     </main>
