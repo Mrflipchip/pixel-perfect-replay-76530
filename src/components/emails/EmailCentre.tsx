@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { PageBanner } from "@/components/PageBanner";
 import { ArrowUpRight, Check, Copy, Eye, Inbox, Link2, LoaderCircle, Mail, Send, Unplug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -47,10 +48,7 @@ export function EmailCentre({ organiserKey, connectionResult }: { organiserKey: 
   const zone = data.event.timezone;
   const firstDate = data.guests[0]?.dates[kind] ?? null;
   return <main className="quiet min-h-dvh bg-card text-foreground"><div className="mx-auto max-w-3xl space-y-7 px-4 py-8 sm:px-8">
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
-      <div><p className="text-sm text-muted-foreground">{APP_NAME} / Guest emails</p><h1 className="mt-2 text-[26px] font-semibold tracking-[-0.03em]">{data.event.name}</h1><p className="mt-2 text-sm text-muted-foreground">{displayEmailDate(data.event.event_date, zone)} · {data.event.venue || data.event.city || "Venue to be confirmed"}</p></div>
-      
-    </header>
+    <PageBanner back={{ href: "/dashboard", label: "Back to your event" }} eyebrow={<><Mail className="size-3.5" />Guest emails</>} title={data.event.name} detail={`${displayEmailDate(data.event.event_date, zone)} · ${data.event.venue || data.event.city || "Venue to be confirmed"}`} />
     <section aria-label="Inbox" className="rounded-xl bg-background p-5 surface sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-5">
         <div className="flex min-w-0 items-start gap-3"><span className="rounded-lg bg-muted p-3 text-foreground"><Inbox className="size-5" /></span><div className="min-w-0"><h2 className="text-lg font-semibold">Your inbox</h2><p className="mt-1 max-w-xl text-sm text-muted-foreground">Emails go out from your own address and replies land in your inbox.</p>{connected && <p className="mt-3 break-all text-sm font-medium">Sending from {connected.from_address}</p>}</div></div>

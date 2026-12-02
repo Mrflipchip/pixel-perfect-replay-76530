@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { PageBanner } from "@/components/PageBanner";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowUpRight, Check, Clock, Copy, Eye, HandHeart, Link2, LoaderCircle, Mail, MapPin, Pencil, Plus, Send, Sparkles, Trash2, UserCheck, Users, X } from "lucide-react";
@@ -50,11 +51,8 @@ function Desk({ data, organiserKey }: { data: Desk; organiserKey: string }) {
   const r = data.rota;
   const zone = data.event.timezone;
   const ctx = { data, organiserKey, busy, perform, zone };
-  return <main className="mx-auto min-h-dvh max-w-6xl space-y-7 bg-background px-4 py-8 sm:px-8">
-    <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-      <div><p className="text-sm text-muted-foreground">{APP_NAME} / Crew</p><h1 className="mt-2 text-2xl font-semibold">{data.event.name}</h1><p className="mt-2 text-sm text-muted-foreground">{displayEmailDate(data.event.event_date, zone)} · {data.event.venue || data.event.city || "Venue to be confirmed"}</p></div>
-      <span className="flex items-center gap-2 rounded-md bg-info-soft px-3 py-2 text-sm"><HandHeart className="size-4" />Crew</span>
-    </header>
+  return <main className="quiet min-h-dvh bg-card text-foreground"><div className="mx-auto max-w-6xl space-y-7 px-4 py-8 sm:px-8">
+    <PageBanner back={{ href: "/dashboard", label: "Back to your event" }} eyebrow={<><HandHeart className="size-3.5" />Crew</>} title={data.event.name} detail={`${displayEmailDate(data.event.event_date, zone)} · ${data.event.venue || data.event.city || "Venue to be confirmed"}`} />
     <section aria-label="Crew summary" className="grid gap-4 sm:grid-cols-4">
       <Stat label="Places filled" value={`${r.filled}/${r.needed}`} tone={r.full ? "good" : r.needed ? "warn" : undefined} note={r.needed ? (r.full ? "Rota full" : `${r.short} still open`) : "Add roles to start"} />
       <Stat label="Confirmed" value={r.confirmed} note={r.unassigned ? `${r.unassigned} without a shift` : "All on a shift"} />
@@ -68,7 +66,7 @@ function Desk({ data, organiserKey }: { data: Desk; organiserKey: string }) {
     {tab === "find" && <FindTab {...ctx} />}
     {tab === "emails" && <EmailsTab {...ctx} />}
     <footer className="flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground"><ArrowUpRight className="size-3" />Keep this link private. It gives access to this event's crew.</footer>
-  </main>;
+  </div></main>;
 }
 type Ctx = { data: Desk; organiserKey: string; busy: string; zone: string; perform: (label: string, action: () => Promise<string | void>) => Promise<void> };
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Clock, HandHeart, LoaderCircle, MapPin } from "lucide-react";
+import { PageBanner } from "@/components/PageBanner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { displayEmailDate } from "@/lib/guest-emails";
@@ -19,7 +20,7 @@ export function CrewSignup({ code }: { code: string }) {
   const [done, setDone] = useState<string | null | false>(false);
   if (!data.found) return <Shell><h1 className="text-xl font-semibold">This page is not available</h1><p className="mt-2 text-sm text-muted-foreground">Check you have the whole link, or ask the organiser for a new one.</p></Shell>;
   const { event, roles, open } = data;
-  const header = <><p className="flex items-center gap-2 text-sm text-muted-foreground"><HandHeart className="size-4" />Crew wanted</p><h1 className="mt-2 text-[26px] font-semibold tracking-[-0.03em]">{event.name}</h1><p className="mt-2 text-sm text-muted-foreground">{displayEmailDate(event.event_date, event.timezone)}{event.venue || event.city ? ` · ${event.venue || event.city}` : ""}</p></>;
+  const header = <PageBanner eyebrow={<><HandHeart className="size-3.5" />Crew wanted</>} title={event.name} detail={`${displayEmailDate(event.event_date, event.timezone)}${event.venue || event.city ? ` · ${event.venue || event.city}` : ""}`} />;
   if (done !== false) return <Shell>{header}<div className="mt-6 rounded-lg bg-background surface p-5"><p className="flex items-center gap-2 font-semibold text-foreground"><Check className="size-4" />Thanks, your details are in</p><p className="mt-2 text-sm">The organiser will confirm your place by email. {done ? "You can check your role and shift on your own crew page." : ""}</p>{done && <a href={done} className="rim mt-4 inline-flex h-9 items-center px-3.5 text-sm">Open my crew page</a>}</div></Shell>;
   if (!open || !roles.length) return <Shell>{header}<p className="mt-6 rounded-lg bg-muted p-5 text-sm">{open ? "Every crew place is taken for now. Thank you for offering." : "Crew sign up is closed for this event."}</p></Shell>;
   async function submit() {

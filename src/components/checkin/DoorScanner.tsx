@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import jsQR from "jsqr";
-import { Camera, Search, Undo2 } from "lucide-react";
+import { Camera, ScanLine, Search, Undo2 } from "lucide-react";
+import { PageBanner } from "@/components/PageBanner";
 import { Button } from "@/components/ui/button";
 import { checkInByGuestId, checkInByPass, getDoorEvent, undoCheckIn } from "@/lib/checkin.functions";
 import { INVALID_SCANNER, isRepeatScan, localTime, resultMessage, searchName, type CheckInResult } from "@/lib/checkin";
@@ -127,7 +128,9 @@ export function DoorScanner({ doorKey }: { doorKey: string }) {
   const visible = data.guests.filter(g => searchName(g.name, search));
   const resultTone = result?.status === "ok" ? "bg-muted text-foreground" : result?.status === "already" ? "bg-muted text-muted-foreground" : "bg-background text-destructive surface";
   return <main className="quiet min-h-dvh bg-card text-foreground"><div className="mx-auto w-full max-w-lg space-y-6 px-5 py-6">
-    <header><p className="text-sm text-muted-foreground">Door check in</p><h1 className="mt-1 break-words text-[22px] font-semibold tracking-[-0.02em]">{data.event.name}</h1><p className="mt-2 text-sm text-muted-foreground">{[data.event.event_date ? new Date(data.event.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "", data.event.venue].filter(Boolean).join(" · ")}</p><p className="mt-4 text-3xl font-semibold tabular-nums tracking-[-0.03em]" aria-live="polite">{data.arrived} of {data.total} arrived</p></header>
+    <PageBanner back={{ href: "/dashboard", label: "Back to your event" }} eyebrow={<><ScanLine className="size-3.5" />Door check in</>} title={data.event.name} detail={[data.event.event_date ? new Date(data.event.event_date).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "", data.event.venue].filter(Boolean).join(" · ")}>
+      <p className="mt-4 text-3xl font-semibold tabular-nums tracking-[-0.03em]" aria-live="polite">{data.arrived} of {data.total} arrived</p>
+    </PageBanner>
     <CameraReader onScan={onScan} />
     <div className="min-h-32" aria-live="polite">
       {result && <section className={`rounded-lg p-5 ${resultTone}`}><h2 className="text-xl font-semibold">{resultMessage(result)}</h2>{"name" in result && <p className="mt-1 text-lg">{result.name}</p>}{result.status === "unknown" && <p className="mt-2 text-sm">Find them by name below if they're on it under another name</p>}{result.status === "ok" && <Button size="sm" className="rim-pale mt-3" disabled={busy} onClick={() => void undo(result.id)}><Undo2 />Undo</Button>}</section>}

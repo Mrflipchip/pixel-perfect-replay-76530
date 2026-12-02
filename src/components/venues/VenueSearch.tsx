@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { PageBanner } from "@/components/PageBanner";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "framer-motion";
@@ -177,11 +178,7 @@ export function VenueSearch({ eventId, organiserKey }: { eventId: string; organi
   const showMapbox = current.mode !== "google";
 
   return <main className="quiet min-h-dvh bg-card text-foreground"><div className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-8">
-    <header>
-      <Link to="/dashboard" className="inline-flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground"><ArrowLeft className="size-3.5" />{event.name}</Link>
-      <h1 className="mt-2 text-[26px] font-semibold leading-tight tracking-[-0.03em]">Find a venue</h1>
-      <p className="mt-0.5 text-[13px] text-muted-foreground">{when} · {brief.headcount} guests · {event.city || "City to pick"}</p>
-    </header>
+    <PageBanner back={{ href: "/dashboard", label: event.name }} title="Find a venue" detail={`${when} · ${brief.headcount} guests · ${event.city || "City to pick"}`} />
 
     {bookings.length > 0 && <section aria-label="Your shortlist" className="mt-6">
       <div className="mb-2 flex items-baseline justify-between"><h2 className="text-sm font-semibold">Your shortlist</h2><span className="text-[13px] text-muted-foreground">{bookings.length} {bookings.length === 1 ? "venue" : "venues"}</span></div>

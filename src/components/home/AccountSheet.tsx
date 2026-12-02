@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { LayoutPicker } from "./LayoutChoice";
+import type { HomeLayout } from "@/lib/home-layout";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, Check, ChevronsUpDown, LogOut, Plus, Settings, UserPlus, UserRound, X } from "lucide-react";
@@ -148,7 +150,7 @@ function ProfilePage({ me, setMe, onDone, onClose }: { me: Organiser; setMe: (o:
   );
 }
 
-function SettingsPage({ event, hue, setHue, dark, setDark, onDone }: { event: Event; hue: EventHue; setHue: (h: EventHue) => void; dark: boolean; setDark: (d: boolean) => void; onDone: Notify }) {
+function SettingsPage({ event, hue, setHue, dark, setDark, layout, setLayout, onDone }: { event: Event; hue: EventHue; setHue: (h: EventHue) => void; dark: boolean; setDark: (d: boolean) => void; layout?: HomeLayout | null | undefined; setLayout?: ((l: HomeLayout) => void) | undefined; onDone: Notify }) {
   const [apps, setApps] = useState<Connection[]>(SAMPLE_CONNECTIONS);
   const [notify, setNotify] = useState<Record<NotifyId, boolean>>({ morning: true, signup: false, sponsor: true, crew: true });
   const [team, setTeam] = useState<{ who: string; role: string }[]>([{ who: "You", role: "Owner" }]);
@@ -175,7 +177,12 @@ function SettingsPage({ event, hue, setHue, dark, setDark, onDone }: { event: Ev
         <Line label="City" value={event.city} />
         <Line label="Expected people" value={String(event.headcount ?? "Not set")} />
       </Section>
-      <Section title="Look" note="The colour runs through the countdown and the glow on buttons.">
+      {setLayout && (
+        <Section title="Layout" note="How you get around your event home.">
+          <LayoutPicker value={layout ?? null} onChange={setLayout} />
+        </Section>
+      )}
+      <Section title="Look" note="The colour runs through the countdown, the top of every page and the glow on buttons.">
         <div className="flex flex-wrap gap-2">
           {EVENT_HUES.map((h) => (
             <button key={h.id} aria-label={h.label} aria-pressed={hue === h.id} onClick={() => setHue(h.id)} className={cn("size-8 rounded-full ring-offset-2 ring-offset-background", hue === h.id && "ring-2 ring-foreground")} style={{ background: `oklch(0.55 0.2 ${hueOf(h.id)})` }} />
@@ -210,9 +217,10 @@ function SettingsPage({ event, hue, setHue, dark, setDark, onDone }: { event: Ev
 }
 
 /** Profile and settings open as a sheet over the home, the same way People does. */
-export function AccountSheet({ page, onClose, me, setMe, event, hue, setHue, dark, setDark, onDone }: {
+export function AccountSheet({ page, onClose, me, setMe, event, hue, setHue, dark, setDark, layout, setLayout, onDone }: {
   page: AccountPage | null; onClose: () => void; me: Organiser; setMe: (o: Organiser) => void;
-  event: Event; hue: EventHue; setHue: (h: EventHue) => void; dark: boolean; setDark: (d: boolean) => void; onDone: Notify;
+  event: Event; hue: EventHue; setHue: (h: EventHue) => void; dark: boolean; setDark: (d: boolean) => void;
+  layout?: HomeLayout | null; setLayout?: (l: HomeLayout) => void; onDone: Notify;
 }) {
   useEffect(() => {
     if (!page) return;
@@ -233,7 +241,7 @@ export function AccountSheet({ page, onClose, me, setMe, event, hue, setHue, dar
             <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="overflow-y-auto overscroll-contain p-5">
               {page === "profile"
                 ? <ProfilePage me={me} setMe={setMe} onDone={onDone} onClose={onClose} />
-                : <SettingsPage event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} onDone={onDone} />}
+                : <SettingsPage event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} layout={layout} setLayout={setLayout} onDone={onDone} />}
             </motion.div>
           </motion.div>
         </motion.div>

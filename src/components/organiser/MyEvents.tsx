@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Link, useNavigate } from "@tanstack/react-router";
+import { PageBanner } from "@/components/PageBanner";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarPlus, Loader2, LogOut, Mail, MapPin, ScanLine, Users, UsersRound } from "lucide-react";
 import { useOrganiser } from "@/hooks/use-organiser";
@@ -61,17 +62,12 @@ export function MyEvents() {
   return (
     <main className="quiet min-h-dvh bg-card text-foreground">
       <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6 sm:pt-10">
-        <header className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[13px] font-medium text-muted-foreground">Ripple</p>
-            <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.03em]">Your events</h1>
+        <PageBanner eyebrow="Mangooo" title="Your events" detail={<span className="block truncate">Signed in as {who.email}</span>}>
+          <div className="mt-4 flex items-center gap-1.5">
+            <Link to="/onboarding" className="rim-pale flex h-9 items-center gap-1.5 px-3.5 text-sm"><CalendarPlus className="size-4" />New event</Link>
+            <button type="button" onClick={() => void who.signOut()} aria-label="Sign out" title={`Signed in as ${who.email}. Sign out`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-white/15 hover:text-foreground"><LogOut className="size-4" /></button>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Link to="/onboarding" className="rim flex h-9 items-center gap-1.5 px-3.5 text-sm"><CalendarPlus className="size-4" />New event</Link>
-            <button type="button" onClick={() => void who.signOut()} aria-label="Sign out" title={`Signed in as ${who.email}. Sign out`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"><LogOut className="size-4" /></button>
-          </div>
-        </header>
-        <p className="mt-1 truncate text-[13px] text-muted-foreground">Signed in as {who.email}</p>
+        </PageBanner>
 
         {error && <p role="alert" className="mt-6 rounded-lg bg-background p-4 text-sm surface">{error}</p>}
 

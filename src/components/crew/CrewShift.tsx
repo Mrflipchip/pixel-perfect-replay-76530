@@ -2,6 +2,7 @@ import { useState } from "react";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, Clock, HandHeart, LoaderCircle, MapPin, Phone, UserCheck, Users, X } from "lucide-react";
+import { PageBanner } from "@/components/PageBanner";
 import { displayEmailDate } from "@/lib/guest-emails";
 import { arriveBy, displayShift, displayTime, PERK } from "@/lib/volunteers";
 import { answerCrewInvite, crewCheckIn, getShiftPage, setPoolChoice } from "@/lib/volunteers.functions";
@@ -26,9 +27,7 @@ export function CrewShift({ token }: { token: string }) {
   const { me, event, role, shift, team, choices } = data;
   const zone = event.timezone;
   return <Shell>
-    <p className="flex items-center gap-2 text-sm text-muted-foreground"><HandHeart className="size-4" />Your crew page</p>
-    <h1 className="mt-2 text-[26px] font-semibold tracking-[-0.03em]">Hi {me.firstName}</h1>
-    <p className="mt-1 text-sm text-muted-foreground">{event.name} · {displayEmailDate(event.event_date, zone)}</p>
+    <PageBanner eyebrow={<><HandHeart className="size-3.5" />Your crew page</>} title={`Hi ${me.firstName}`} detail={`${event.name} · ${displayEmailDate(event.event_date, zone)}`} />
     {error && <p role="alert" className="mt-4 rounded-md bg-background surface px-4 py-3 text-sm text-destructive">{error}</p>}
 
     {me.status === "invited" && <section className="mt-6 rounded-xl bg-background p-5 surface">

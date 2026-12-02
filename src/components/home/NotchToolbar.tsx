@@ -12,7 +12,10 @@ const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isConte
  * A notch rising from the bottom edge of the event home. It is the talk bar and the search in one:
  * open it, type, and either ask your event (Enter) or jump to a section, person or action from the list.
  */
-export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, onNext, onCopy }: {
+/** Fired by anything else on the page (the tab row's talk button) to open the bar. */
+export const OPEN_TALK_EVENT = "mangooo:talk";
+
+export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, onNext, onCopy, tucked = false }: {
   items: NotchItem[];
   suggestions: string[];
   phaseLabel: string;
@@ -20,6 +23,8 @@ export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, on
   onPrev: () => void;
   onNext: () => void;
   onCopy: () => void;
+  /** In tab mode the bar stays out of sight until it is opened. */
+  tucked?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -38,6 +43,12 @@ export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, on
   const pick = (i: NotchItem | undefined) => { if (!i) return; setOpen(false); setQuery(""); i.run(); };
 
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
+
+  useEffect(() => {
+    const openIt = () => start();
+    window.addEventListener(OPEN_TALK_EVENT, openIt);
+    return () => window.removeEventListener(OPEN_TALK_EVENT, openIt);
+  }, []);
 
   // "/" opens the bar and "C" copies the link from anywhere on the page, unless the person is typing.
   useEffect(() => {
@@ -90,7 +101,7 @@ export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, on
           {shown.length === 0 && <p>Type to ask your event, or to search the page.</p>}
         </div>
       )}
-      <div className="notch" role="toolbar" aria-label="Talk to your event" data-open={open || undefined}>
+      {(open || !tucked) && <div className="notch" role="toolbar" aria-label="Talk to your event" data-open={open || undefined}>
         {open ? (
           <label className="notch-field">
             <svg {...icon}><path d="M8 2.5 9.3 6.7 13.5 8 9.3 9.3 8 13.5 6.7 9.3 2.5 8 6.7 6.7Z" /></svg>
@@ -128,7 +139,7 @@ export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, on
             <button type="button" onClick={onCopy}>Copy link <kbd>C</kbd></button>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -133,7 +133,8 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.21 0 0);
   --foreground: oklch(0.21 0 0);
-  --primary: oklch(0.51 0.15 272);
+  /* The one accent follows the organiser's event colour (--eh, set on the page); indigo until they pick. */
+  --primary: oklch(0.51 0.15 var(--eh, 275));
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.965 0 0);
   --secondary-foreground: oklch(0.21 0 0);
@@ -143,11 +144,11 @@
   --accent-foreground: oklch(0.21 0 0);
   --border: oklch(0.915 0 0);
   --input: oklch(0.915 0 0);
-  --ring: oklch(0.51 0.15 272);
+  --ring: oklch(0.51 0.15 var(--eh, 275));
   --success: oklch(0.42 0 0);
   --success-soft: oklch(0.955 0 0);
-  --warning: oklch(0.51 0.15 272);
-  --warning-soft: oklch(0.96 0.02 272);
+  --warning: oklch(0.51 0.15 var(--eh, 275));
+  --warning-soft: oklch(0.96 0.02 var(--eh, 275));
   --lime: oklch(0.21 0 0);
   --track: oklch(0.93 0 0);
   --shadow-card: none;
@@ -176,7 +177,7 @@
   --popover: oklch(0.225 0 0);
   --popover-foreground: oklch(0.96 0 0);
   --foreground: oklch(0.96 0 0);
-  --primary: oklch(0.62 0.16 272);
+  --primary: oklch(0.62 0.16 var(--eh, 275));
   --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.26 0 0);
   --secondary-foreground: oklch(0.96 0 0);
@@ -186,11 +187,11 @@
   --accent-foreground: oklch(0.96 0 0);
   --border: oklch(0.3 0 0);
   --input: oklch(0.3 0 0);
-  --ring: oklch(0.68 0.15 272);
+  --ring: oklch(0.68 0.15 var(--eh, 275));
   --success: oklch(0.8 0 0);
   --success-soft: oklch(0.27 0 0);
-  --warning: oklch(0.7 0.15 272);
-  --warning-soft: oklch(0.28 0.04 272);
+  --warning: oklch(0.7 0.15 var(--eh, 275));
+  --warning-soft: oklch(0.28 0.04 var(--eh, 275));
   --lime: oklch(0.96 0 0);
   --track: oklch(0.3 0 0);
   --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.5), 0 2px 4px 0 oklch(0 0 0 / 0.3);
