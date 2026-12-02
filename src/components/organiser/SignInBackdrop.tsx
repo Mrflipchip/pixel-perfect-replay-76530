@@ -15,6 +15,29 @@ export function SignInBackdrop() {
   const grainRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const before = { html: html.style.background, body: body.style.background };
+    html.style.background = `linear-gradient(to bottom, ${DARK} 0 50%, #ffd34d 50% 100%)`;
+    body.style.background = "transparent";
+    let theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const added = !theme;
+    const beforeTheme = theme?.content;
+    if (!theme) {
+      theme = document.createElement("meta");
+      theme.name = "theme-color";
+      document.head.appendChild(theme);
+    }
+    theme.content = DARK;
+    return () => {
+      html.style.background = before.html;
+      body.style.background = before.body;
+      if (added) theme?.remove();
+      else if (theme && beforeTheme !== undefined) theme.content = beforeTheme;
+    };
+  }, []);
+
+  useEffect(() => {
     const wave = waveRef.current;
     const grain = grainRef.current;
     const wctx = wave?.getContext("2d");
@@ -154,7 +177,7 @@ export function SignInBackdrop() {
   }, []);
 
   return (
-    <div aria-hidden className="signin-backdrop pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="signin-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       <canvas ref={waveRef} className="signin-wave absolute inset-0 h-full w-full" />
       <canvas ref={grainRef} className="absolute inset-0 h-full w-full" />
     </div>
