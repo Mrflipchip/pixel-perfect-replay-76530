@@ -205,7 +205,6 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
       <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} colour={colour} setColour={setColour} matchPoster={(f: File) => matchPoster(f)} dark={dark} setDark={setDark} layout={homeLayout} setLayout={setHomeLayout} onDone={toast.show} />
       {sideTabs ? (
         <SideTabs
-          eventName={event.name}
           tabs={homeTabs(order)}
           value={phase === "before" ? tab : null}
           onChange={(t) => { setPhase("before"); setTab(t); window.scrollTo({ top: 0 }); }}
