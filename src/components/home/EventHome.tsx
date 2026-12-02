@@ -139,11 +139,11 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
 
   return (
     <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim")}>
-      <div className="mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
+      <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             {accountMenu("lg:hidden -ml-1.5 mb-2", "bottom")}
-            <h1 className="text-base font-semibold tracking-tight">{event.name}</h1>
+            <h1 className="text-[30px] font-extrabold leading-tight tracking-normal break-words">{event.name}</h1>
             <p className="text-[13px] text-muted-foreground">Sample event</p>
           </div>
           <div className="flex items-center gap-2">
@@ -194,7 +194,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
             <span>{day}, doors {event.programme[0]?.time ?? "18:00"}</span>
             <span className="inline-flex items-center gap-1"><Users className="size-3.5" />{event.headcount ?? "?"} people</span>
           </div>
-          <div className="mt-4 flex gap-4 sm:gap-6" aria-label={c ? `${c.days} days ${c.hours} hours ${c.minutes} minutes to go` : "Counting down"}>
+          <div className="mt-4 flex gap-3 sm:gap-6" aria-label={c ? `${c.days} days ${c.hours} hours ${c.minutes} minutes to go` : "Counting down"}>
             <Digit value={c?.days ?? 0} label="days" />
             <Digit value={c?.hours ?? 0} label="hours" />
             <Digit value={c?.minutes ?? 0} label="mins" />
@@ -205,7 +205,7 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
       </div>
       <div className="border-t px-4 py-3 sm:px-5">
         <div className="flex items-center justify-between text-[13px]">
-          <span className="font-medium">Stage {stage.index + 1} of {STAGES.length}: {stage.name}</span>
+          <span className="text-sm font-semibold">Stage {stage.index + 1} of {STAGES.length}: {stage.name}</span>
           <span className="text-muted-foreground">Next: {STAGES[stage.index + 1] ?? "Doors open"}</span>
         </div>
         <div className="mt-2 grid grid-cols-4 gap-1">
@@ -274,7 +274,7 @@ function ToSend({ event, onDone, onEmails }: { event: Event; onDone: Notify; onE
                 <div className="flex items-center gap-3">
                   <span className="w-[4.75rem] shrink-0"><span className="inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">{d.kind === "Email" ? <Mail className="size-3" /> : <Megaphone className="size-3" />}{d.kind}</span></span>
                   <button onClick={() => setOpen(open === d.id ? null : d.id)} aria-expanded={open === d.id} className="min-w-0 flex-1 text-left">
-                    <span className="block truncate font-medium">{d.title}</span>
+                    <span className="block text-[15px] font-semibold leading-snug">{d.title}</span>
                     <span className="block truncate text-[13px] text-muted-foreground">{d.reason}</span>
                   </button>
                   {d.state === "todo" ? (
@@ -462,7 +462,7 @@ function Listings({ event, s }: { event: Event; s: Shared }) {
                 <div className="relative h-16 overflow-hidden rounded-md transition-[background-image] duration-500" style={{ backgroundImage: `linear-gradient(135deg, oklch(0.62 0.15 ${h - 15}), oklch(0.42 0.17 ${h + 25}))` }}>
                   <span aria-hidden className="absolute -right-4 -top-6 size-16 rounded-full bg-white/25 blur-xl" />
                 </div>
-                <p className="mt-2 truncate text-[13px] font-semibold">{event.name}</p>
+                <p className="mt-2 text-[14px] font-semibold leading-snug break-words">{event.name}</p>
                 <p className="truncate text-[11px] text-muted-foreground">{when}, {event.city}</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
                   <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className="size-1.5 rounded-full bg-[oklch(0.65_0.15_150)]" />{l.detail}</span>
@@ -632,7 +632,7 @@ function MoneyCard({ event, onDone }: { event: Event; onDone: Notify }) {
         <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-3 p-3.5 text-left hover:bg-muted/50">
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] text-muted-foreground">On track for</span>
-            <span className={cn("block text-xl font-medium tracking-tight", m.profit >= 0 ? "" : "text-primary")}>{m.profit >= 0 ? "+" : ""}{gbp(m.profit)}</span>
+            <span className={cn("block text-[28px] font-semibold leading-tight tracking-normal", m.profit >= 0 ? "" : "text-primary")}>{m.profit >= 0 ? "+" : ""}{gbp(m.profit)}</span>
             <span className="block text-[13px] text-muted-foreground">{gbp(m.owedTotal)} still owed to you, {gbp(m.ifPaid)} if it all comes in</span>
           </span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-muted-foreground"><ChevronDown className="size-4" /></motion.span>
@@ -674,7 +674,7 @@ function Tile({ label, sub, children }: { label: string; sub: string; children: 
   return (
     <div className="p-3.5">
       <p className="text-[13px] text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-xl font-medium tracking-tight">{children}</p>
+      <p className="mt-1 text-[28px] font-semibold leading-tight tracking-normal">{children}</p>
       <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
     </div>
   );

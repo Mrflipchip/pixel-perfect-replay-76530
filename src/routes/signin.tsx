@@ -7,7 +7,7 @@ export const Route = createFileRoute("/signin")({
     ...(typeof search["next"] === "string" ? { next: search["next"] } : {}),
     ...(search["save"] === "1" || search["save"] === 1 ? { save: "1" } : {}),
   }),
-  head: () => ({ meta: [{ title: "Sign in · Ripple" }, { name: "description", content: "Sign in to Ripple with an email link." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Sign in · Ripple" }, { name: "description", content: "Sign in to Ripple with an email link." }, { property: "og:title", content: "Sign in · Ripple" }, { property: "og:description", content: "Your event awaits. Sign in with an email link to pick up where you left off." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: SignInPage,
 });
 

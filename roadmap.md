@@ -34,3 +34,7 @@
 - [x] Add source step, inline platform imports and locked facts.
 - [x] Link imported events securely to sessions and cache their IDs.
 - [x] Browser test both fixture imports and Neither, clean temporary data, run all tests.
+
+# GitHub and Vercel
+- [ ] Connect or verify GitHub code sync. Requires the project owner to use Project Settings → Git.
+- [ ] Deploy to Vercel after repository access and external hosting compatibility are confirmed.

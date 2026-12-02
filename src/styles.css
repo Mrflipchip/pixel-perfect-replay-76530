@@ -156,9 +156,16 @@
   --shadow-border-hover: 0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.06);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   font-size: 14px;
-  letter-spacing: -0.006em;
+  letter-spacing: 0;
   color: var(--foreground);
   -webkit-tap-highlight-color: transparent;
+}
+/* Section headings have a distinct scale, scoped to the event home rather than its sheets. */
+.event-home-content h2 {
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 /* Dark version of the quiet look: near black page, raised grey surfaces, the same single accent lifted for contrast. */
 .quiet.dim {
@@ -405,3 +412,42 @@
 .quiet .eh-map { background: oklch(0.955 0.025 125); --map-park: oklch(0.89 0.06 140); --map-water: oklch(0.83 0.06 235); --map-road: #fff; }
 .quiet.dim .eh-map { background: oklch(0.27 0.012 250); --map-park: oklch(0.31 0.03 150); --map-water: oklch(0.33 0.05 245); --map-road: oklch(0.36 0.01 250); }
 .quiet .mapboxgl-ctrl-group { border-radius: 8px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
+
+/* Sign in: flowing colour behind a readable frosted surface. */
+.signin-scene {
+  --background: oklch(0.99 0.004 260 / 0.7);
+  --foreground: oklch(0.23 0.025 265);
+  --muted-foreground: oklch(0.46 0.025 265);
+  --primary: oklch(0.88 0.09 125);
+  --primary-foreground: oklch(0.23 0.04 135);
+  --secondary: oklch(0.96 0.02 250 / 0.8);
+  --secondary-foreground: var(--foreground);
+  --accent: oklch(0.95 0.025 250);
+  --accent-foreground: var(--foreground);
+  --border: oklch(1 0 0 / 0.65);
+  --ring: oklch(0.52 0.16 250);
+  --destructive: oklch(0.46 0.18 25);
+  --signin-cyan: oklch(0.94 0.035 205);
+  --signin-blue: oklch(0.9 0.045 258);
+  --signin-lilac: oklch(0.93 0.035 305);
+  --signin-peach: oklch(0.95 0.03 45);
+  --signin-glass: oklch(1 0 0 / 0.76);
+  --signin-shadow: 0 24px 80px oklch(0.25 0.08 260 / 0.08), inset 0 1px 0 oklch(1 0 0 / 0.8);
+  --signin-button-shadow: 0 6px 20px oklch(0.45 0.13 125 / 0.25);
+}
+.signin-gradient {
+  background: linear-gradient(125deg, var(--signin-cyan), var(--signin-blue), var(--signin-lilac), var(--signin-peach), var(--signin-cyan));
+  background-size: 350% 350%;
+  animation: signin-flow 18s ease-in-out infinite;
+}
+.signin-glass { background: var(--signin-glass); backdrop-filter: blur(28px) saturate(130%); box-shadow: var(--signin-shadow); }
+.signin-cta { transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+.signin-cta:not(:disabled):hover { transform: translateY(-2px); box-shadow: var(--signin-button-shadow); background: var(--primary); }
+.signin-cta:not(:disabled):hover svg { transform: translateX(3px); }
+.signin-cta svg { transition: transform 180ms ease; }
+.signin-dissolve { animation: signin-dissolve 0.3s ease-out; }
+.signin-click-ring { animation: signin-ring 0.3s ease-out forwards; }
+@keyframes signin-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes signin-dissolve { 0% { opacity: 1; filter: blur(0); } 75% { opacity: 0.15; filter: blur(5px); transform: scale(1.035); } 100% { opacity: 0; filter: blur(9px); transform: scale(1.07); } }
+@keyframes signin-ring { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.8); } }
+@media (prefers-reduced-motion: reduce) { .signin-gradient, .signin-dissolve, .signin-click-ring { animation: none; } .signin-cta:not(:disabled):hover, .signin-cta:not(:disabled):hover svg { transform: none; } }
