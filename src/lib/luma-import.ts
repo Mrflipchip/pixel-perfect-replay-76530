@@ -5,6 +5,13 @@ export const MAX_ROWS = 2000;
 export const MAX_BYTES = 2 * 1024 * 1024;
 const HOSTS = new Set(["lu.ma", "www.lu.ma", "luma.com", "www.luma.com"]);
 
+/** Event pages turn away fetches that do not look like a browser, so page reads send ordinary browser headers. */
+export const PAGE_HEADERS = {
+  "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "accept-language": "en-GB,en;q=0.9",
+} as const;
+
 /** Returns a normalised https URL for a Luma event page, or null if the host is not Luma. */
 export function validateLumaUrl(input: string): string | null {
   const raw = input.trim();

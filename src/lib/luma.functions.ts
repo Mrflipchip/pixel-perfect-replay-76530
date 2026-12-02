@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { getRequest, setCookie } from "@tanstack/react-start/server";
-import { MAX_ROWS, inviteCode, parseLumaPage, validateLumaUrl, type LumaEvent } from "./luma-import";
+import { MAX_ROWS, PAGE_HEADERS, inviteCode, parseLumaPage, validateLumaUrl, type LumaEvent } from "./luma-import";
 
 const empty = (missing: string[]): LumaEvent => ({ name: null, startAt: null, timezone: null, venue: null, address: null, city: null, capacity: null, lumaEventId: null, missing });
 
@@ -16,7 +16,7 @@ export const lumaFetchEvent = createServerFn({ method: "POST" })
       let next = url;
       let res: Response | null = null;
       for (let hop = 0; hop < 4; hop++) {
-        res = await fetch(next, { signal, redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (compatible; RippleImport/1.0)", accept: "text/html" } });
+        res = await fetch(next, { signal, redirect: "manual", headers: PAGE_HEADERS });
         const loc = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
         if (!loc) break;
         const v = validateLumaUrl(new URL(loc, next).toString());

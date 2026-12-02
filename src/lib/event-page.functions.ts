@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { MAX_PAGE_BYTES, isPrivateAddress, parseEventPage, validateEventPage, type PageEvent } from "./event-page";
+import { PAGE_HEADERS } from "./luma-import";
 
 const empty = (missing: string[]): PageEvent => ({ name: null, startAt: null, venue: null, address: null, city: null, capacity: null, description: null, missing });
 const ALL_MISSING = ["name", "date and time", "venue", "city", "capacity"];
@@ -61,7 +62,7 @@ export const fetchEventPage = createServerFn({ method: "POST" })
       let res: Response | null = null;
       for (let hop = 0; hop < 5; hop++) {
         if (!(await resolvesPublic(new URL(next).hostname))) throw new Error("private address");
-        res = await fetch(next, { signal, redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (compatible; RippleImport/1.0)", accept: "text/html,application/xhtml+xml" } });
+        res = await fetch(next, { signal, redirect: "manual", headers: PAGE_HEADERS });
         const loc = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
         if (!loc) break;
         const v = validateEventPage(new URL(loc, next).toString());

@@ -1,8 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { MAX_POSTER_BYTES, findPosterUrl, isPosterUrl, sameSiteHop, validatePosterPage } from "./event-poster";
+import { PAGE_HEADERS } from "./luma-import";
 
-const UA = { "user-agent": "Mozilla/5.0 (compatible; RippleImport/1.0)" };
+const UA = { "user-agent": PAGE_HEADERS["user-agent"] };
 const IMAGE_TYPES = /^image\/(png|jpeg|webp|gif|avif)$/i;
 
 function toBase64(bytes: Uint8Array): string {

@@ -128,3 +128,12 @@ describe("other guest lists", () => {
     expect(r.skipped.notApproved).toBe(1);
   });
 });
+
+describe("PAGE_HEADERS", () => {
+  it("asks for pages the way a browser does", async () => {
+    const { PAGE_HEADERS } = await import("./luma-import");
+    expect(PAGE_HEADERS["user-agent"]).toMatch(/^Mozilla\/5\.0 \(.+\) .*Chrome\/\d+/);
+    expect(PAGE_HEADERS["user-agent"]).not.toMatch(/Import|bot/i);
+    expect(PAGE_HEADERS.accept).toMatch(/^text\/html/);
+  });
+});
