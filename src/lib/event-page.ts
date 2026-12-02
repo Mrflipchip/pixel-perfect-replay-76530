@@ -121,6 +121,24 @@ function addressOf(a: unknown): { address: string | null; city: string | null } 
   return { address: parts.length ? parts.join(", ") : null, city: str(o["addressLocality"]) };
 }
 
+/** Picks the city out of a one line address, such as "2319 Main St, New York, NY 10027, USA" or "1 High St, London SW1A 1AA". */
+export function cityFromAddress(address: string | null): string | null {
+  if (!address) return null;
+  const parts = address.split(",").map((p) => p.trim()).filter(Boolean);
+  for (let i = parts.length - 1; i > 0; i--) {
+    // A US state and zip ("NY 10027") follows the city.
+    if (/^[A-Z]{2}(\s+\d{5}(-\d{4})?)?$/.test(parts[i]!) && !/\d/.test(parts[i - 1]!)) return parts[i - 1]!;
+  }
+  for (const p of parts) {
+    // A UK style "London SW1A 1AA" or a postcode first "75001 Paris".
+    const uk = /^([A-Za-z][A-Za-z .'-]+?)\s+[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.exec(p);
+    if (uk) return uk[1]!.trim();
+    const eu = /^\d{4,5}\s+([A-Za-z][A-Za-z .'-]+)$/.exec(p);
+    if (eu) return eu[1]!.trim();
+  }
+  return null;
+}
+
 /** Reads event details from any web page: event data first, then meta tags, then the page title. */
 export function parseEventPage(html: string): PageEvent {
   const out: PageEvent = { name: null, startAt: null, venue: null, address: null, city: null, capacity: null, description: null, missing: [] };
@@ -164,6 +182,7 @@ export function parseEventPage(html: string): PageEvent {
   fill("description", metaContent(html, "og:description") ?? metaContent(html, "description"));
   if (out.description) out.description = out.description.slice(0, 400);
   if (out.startAt && Number.isNaN(Date.parse(out.startAt))) out.startAt = null;
+  if (!out.city) out.city = cityFromAddress(out.address) ?? cityFromAddress(out.venue);
 
   const labels: [keyof PageEvent, string][] = [["name", "name"], ["startAt", "date and time"], ["venue", "venue"], ["city", "city"], ["capacity", "capacity"]];
   out.missing = labels.filter(([k]) => out[k] == null).map(([, l]) => l);

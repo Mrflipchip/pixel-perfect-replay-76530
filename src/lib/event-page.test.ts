@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanTitle, isPrivateAddress, isPrivateHost, looksLikeLink, parseEventPage, validateEventPage } from "./event-page";
+import { cityFromAddress, cleanTitle, isPrivateAddress, isPrivateHost, looksLikeLink, parseEventPage, validateEventPage } from "./event-page";
 
 describe("validateEventPage", () => {
   it("accepts any public event page and adds https when missing", () => {
@@ -67,5 +67,19 @@ describe("parseEventPage", () => {
   it("cleans site names off titles", () => {
     expect(cleanTitle("Rooftop Party - Tickets")).toBe("Rooftop Party");
     expect(cleanTitle("AB")).toBe("AB");
+  });
+});
+
+describe("cityFromAddress", () => {
+  it("finds the city in common address shapes", () => {
+    expect(cityFromAddress("Native Harlem, 2319 Frederick Douglass Blvd, New York, NY 10027, USA")).toBe("New York");
+    expect(cityFromAddress("1 High St, London SW1A 1AA, United Kingdom")).toBe("London");
+    expect(cityFromAddress("12 Rue de Rivoli, 75001 Paris, France")).toBe("Paris");
+    expect(cityFromAddress("Somewhere nice")).toBeNull();
+    expect(cityFromAddress(null)).toBeNull();
+  });
+  it("fills the city when a page gives the address as one line", () => {
+    const html = `<script type="application/ld+json">{"@type":"Event","name":"Night","startDate":"2026-12-27T03:00:00Z","location":{"@type":"Place","name":"Native Harlem","address":"2319 Frederick Douglass Blvd, New York, NY 10027, USA"}}</script>`;
+    expect(parseEventPage(html).city).toBe("New York");
   });
 });

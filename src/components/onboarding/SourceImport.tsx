@@ -85,7 +85,8 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
   }
 
   async function save() {
-    if (!sessionId) return;
+    // Another site's page is kept in the browser only, so it needs no saved session.
+    if (!sessionId && source !== "Website") return;
     setBusy(true); setError(null);
     try {
       const cap = Number(form.capacity);
@@ -103,7 +104,7 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
       if (link == null) throw new Error(`Check the ${source} event link.`);
       const common = { name: form.name.trim(), eventDate: form.date ? new Date(form.date).toISOString() : null, venue: form.venue.trim() || null, city: form.city.trim() || null, capacity: form.capacity ? cap : null };
       const r = source === "Luma" ? await saveLuma({ data: { ...common, lumaUrl: link, lumaEventId: lumaId } }) : await saveEventbrite({ data: { ...common, eventbriteLink: link, key: "", newOnly: true } });
-      await linkEvent({ data: { eventId: r.eventId, sessionId, source } });
+      await linkEvent({ data: { eventId: r.eventId, sessionId: sessionId!, source } });
       const facts = importedEventFacts(source, { ...form, link });
       setEventId(r.eventId); setSavedFacts(facts); onSaved(r.eventId, facts);
       // The event colour follows the event's own poster unless the organiser picks one by hand.
@@ -153,7 +154,7 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
     {!eventId && <>
       {(source !== "Eventbrite" || !showDetails) && <>{field("link", source === "Luma" ? "Luma event link" : source === "Eventbrite" ? "Eventbrite event link" : "Event page link")}<Button className={primary} disabled={busy || !form.link.trim()} onClick={() => void (source === "Luma" ? read() : readPage())}>{busy ? "Reading" : "Read event"}</Button><Button variant="ghost" className="text-primary-foreground" disabled={busy} onClick={() => { setShowDetails(true); setNote("Fill in what you know. Anything else can wait."); }}>Enter details</Button></>}
       {note && <p className="text-xs text-muted-foreground">{note}</p>}
-      {showDetails && <><div className="grid min-w-0 grid-cols-1 gap-3">{field("name", "Event name")}{field("date", "Date and time", "datetime-local")}{field("venue", "Venue")}{field("city", "City")}{field("capacity", "Capacity", "number")}{source === "Eventbrite" && showDetails && field("link", "Eventbrite event link (optional)")}</div><Button className={primary} disabled={busy || !sessionId || !form.name.trim()} onClick={() => void save()}>Use this event</Button></>}
+      {showDetails && <><div className="grid min-w-0 grid-cols-1 gap-3">{field("name", "Event name")}{field("date", "Date and time", "datetime-local")}{field("venue", "Venue")}{field("city", "City")}{field("capacity", "Capacity", "number")}{source === "Eventbrite" && showDetails && field("link", "Eventbrite event link (optional)")}</div><Button className={primary} disabled={busy || (!sessionId && source !== "Website") || !form.name.trim()} onClick={() => void save()}>Use this event</Button></>}
     </>}
     {eventId && <>
       {source === "Eventbrite" && <p className="text-xs text-muted-foreground">In Eventbrite, open your event, go to Reporting, Event reports, Attendees, and export as CSV.</p>}
