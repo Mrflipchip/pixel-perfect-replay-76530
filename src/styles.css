@@ -535,7 +535,13 @@
 .signin-arrow-gone { animation: signin-arrow-dissolve 0.45s ease-out forwards; }
 .signin-ring { position: absolute; left: 50%; top: 50%; width: 1.5rem; height: 1.5rem; margin: -0.75rem 0 0 -0.75rem; border: 2px solid currentColor; border-radius: 999px; opacity: 0; pointer-events: none; animation: signin-ring 0.7s ease-out forwards; }
 .signin-spinner { opacity: 0; animation: spin 1s linear infinite, signin-fade-in 0.25s ease-out 0.4s forwards; }
+.signin-cta-label { transition: color 200ms ease 180ms; }
+.signin-cta-done .signin-cta-label { color: #111; }
+.signin-fill { position: absolute; left: 50%; top: 50%; width: 42rem; height: 42rem; margin: -21rem 0 0 -21rem; border-radius: 999px; background: #fff; transform: scale(0); animation: signin-fill 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards; pointer-events: none; }
+.signin-check { color: #111; opacity: 0; animation: signin-fade-in 0.3s ease-out 0.35s forwards; }
+.signin-cta-done { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6), 0 8px 24px rgb(42 15 6 / 0.18); }
+@keyframes signin-fill { to { transform: scale(1); } }
 @keyframes signin-arrow-dissolve { 0% { opacity: 1; filter: blur(0); transform: scale(1); } 60% { opacity: 0.25; filter: blur(3px); transform: scale(1.4); } 100% { opacity: 0; filter: blur(6px); transform: scale(1.8); } }
 @keyframes signin-ring { 0% { opacity: 0.75; transform: scale(0.3); } 100% { opacity: 0; transform: scale(4.5); } }
 @keyframes signin-fade-in { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .signin-arrow-gone { animation: none; opacity: 0; } .signin-ring { display: none; } .signin-arrow-shaft { transition: none; } .signin-spinner { opacity: 1; animation: spin 1s linear infinite; } .signin-cta:not(:disabled):hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .signin-arrow-gone { animation: none; opacity: 0; } .signin-ring { display: none; } .signin-fill { animation: none; transform: scale(1); } .signin-check { animation: none; opacity: 1; } .signin-arrow-shaft { transition: none; } .signin-spinner { opacity: 1; animation: spin 1s linear infinite; } .signin-cta:not(:disabled):hover { transform: none; } }

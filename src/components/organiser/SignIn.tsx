@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Loader2, Mail, MailCheck, Waves } from "lucide-react";
+import { Check, Loader2, Mail, MailCheck, Waves } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { sendSignInLink, useOrganiser } from "@/hooks/use-organiser";
 import { isEmail } from "@/lib/organiser";
@@ -14,6 +14,10 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  // "Complete" moment between a successful send and the check your inbox view.
+  const [done, setDone] = useState(false);
+  const doneTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(doneTimer.current), []);
   const [error, setError] = useState<string | null>(null);
   const [ripple, setRipple] = useState(0);
   const reduce = useReducedMotion();
@@ -46,7 +50,10 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
     setError(null);
     try {
       await sendSignInLink(email, next);
-      setSent(true);
+      if (!sent) {
+        setDone(true);
+        doneTimer.current = setTimeout(() => setSent(true), reduce ? 700 : 1600);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not send the link. Try again.");
     } finally {
@@ -76,7 +83,7 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
                 <p role="status" className="signin-lead mt-4 text-muted-foreground">A sign in link is on its way to <span className="font-semibold text-foreground break-all">{email.trim()}</span>. Open it on this device to see your events{saving ? ", with this one saved" : ""}.</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-2 text-sm">
                   <Button variant="secondary" onClick={() => void send()} disabled={busy}>{busy ? "Sending" : "Send it again"}</Button>
-                  <Button variant="ghost" onClick={() => { setSent(false); setError(null); }}>Use a different email</Button>
+                  <Button variant="ghost" onClick={() => { setSent(false); setDone(false); setError(null); }}>Use a different email</Button>
                 </div>
               </motion.div>
             ) : (
@@ -90,15 +97,18 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
                 </div>
                 <div className="relative mt-3">
                   {/* Solid from the start; on hover the arrow's line stretches; on send the arrow dissolves into ripples. */}
-                  <Button type="submit" disabled={busy} className="signin-cta relative h-[3.25rem] w-full justify-center overflow-hidden rounded-lg px-4 text-base font-bold disabled:opacity-100">
-                    {busy ? "Sending your link" : "Send sign in link"}
+                  <Button type="submit" disabled={busy || done} className={`signin-cta ${done ? "signin-cta-done" : ""} relative h-[3.25rem] w-full justify-center overflow-hidden rounded-lg px-4 text-base font-bold disabled:opacity-100`}>
+                    <span className="signin-cta-label relative z-[1]" aria-live="polite">{done ? "Complete" : busy ? "Sending your link" : "Send sign in link"}</span>
                     <span aria-hidden className="relative inline-flex items-center">
-                      <span key={`arrow-${ripple}`} className={`signin-arrow ${busy ? "signin-arrow-gone" : ""}`}>
+                      <span key={`arrow-${ripple}`} className={`signin-arrow ${busy || done ? "signin-arrow-gone" : ""}`}>
                         <span className="signin-arrow-shaft" />
                         <svg viewBox="0 0 10 16" className="signin-arrow-head"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                       </span>
                       {ripple > 0 && !reduce && [0, 1, 2].map((n) => <span key={`ring-${ripple}-${n}`} className="signin-ring" style={{ animationDelay: `${n * 0.12}s` }} />)}
                       {busy && <Loader2 className="signin-spinner absolute right-0 animate-spin" />}
+                      {/* On success a white fill ripples out from the arrow and the text turns black. */}
+                      {done && <span className="signin-fill" />}
+                      {done && <Check className="signin-check absolute right-0 z-[1]" />}
                     </span>
                   </Button>
                 </div>
