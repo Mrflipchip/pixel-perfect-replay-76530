@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipsFor, detectEventLink, countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
+import { homePreview, chipsFor, detectEventLink, countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
 
 describe("onboarding rules", () => {
   it("fallback follows the fixed order and skips known facts", () => {
@@ -110,5 +110,29 @@ describe("question info icons", () => {
   it("writes the lines without dashes", async () => {
     const { QUESTION_INFO } = await import("./onboarding.logic");
     for (const t of Object.values(QUESTION_INFO)) expect(t).not.toMatch(/[–—]| - /);
+  });
+});
+
+describe("homePreview", () => {
+  const unlocked = (f: Parameters<typeof homePreview>[0]) => homePreview(f).filter((i) => i.unlocked).map((i) => i.id);
+
+  it("starts with everything still to unlock", () => {
+    expect(unlocked({})).toEqual([]);
+    expect(homePreview({})).toHaveLength(6);
+  });
+
+  it("unlocks parts from the answers that feed them", () => {
+    expect(unlocked({ date: "2026-12-10" })).toEqual(["countdown"]);
+    expect(unlocked({ venue: "Shoreditch Town Hall", people: "250" })).toEqual(["venue", "guests"]);
+    expect(unlocked({ name: "Founders Night", date: "2026-12-10" })).toEqual(["countdown", "invites"]);
+    expect(unlocked({ budget: "5000", help: "Door staff" })).toEqual(["tickets", "crew"]);
+  });
+
+  it("does not unlock the guest list from where the event is listed", () => {
+    expect(unlocked({ source: "Neither" })).toEqual([]);
+  });
+
+  it("does not count an Open answer as known", () => {
+    expect(unlocked({ date: "Open", venue: "Open", name: "Open" })).toEqual([]);
   });
 });

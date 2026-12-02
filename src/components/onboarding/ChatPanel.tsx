@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp, Check, FileUp, Info, Mic, Square, Upload } from "lucide-react";
 import { saveOnboardingFiles } from "@/lib/event-store";
@@ -119,9 +119,11 @@ type Props = {
   sessionId: string | null;
   onImported: (id: string, facts: Facts) => void;
   importNote: string | null;
+  /** Shown at the top of the chat column, filling the space above the conversation. */
+  aside?: ReactNode;
 };
 
-export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit, sessionId, onImported, importNote }: Props) {
+export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit, sessionId, onImported, importNote, aside }: Props) {
   const [platform, setPlatform] = useState<"Luma" | "Eventbrite" | null>(null);
   const [pasted, setPasted] = useState("");
   const reduced = useReducedMotion();
@@ -234,6 +236,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
 
       <div className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
         <div className="flex min-h-full flex-col justify-end gap-5 [&>*]:shrink-0">
+          {aside && <div className="mb-auto pb-4">{aside}</div>}
           <AnswerPills facts={facts} newest={newest} highlight={modify} editing={editing} onEdit={onEdit} />
 
           {importNote && <p className="text-sm text-muted-foreground">{importNote}</p>}

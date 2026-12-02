@@ -573,8 +573,13 @@ html:has(.brand-scene) body { background: #000; }
   --popover: #fff8ea;
   --popover-foreground: #2a0f06;
 }
-.brand-head, .brand-scene .chat-head { color: #fff4dc; }
-.brand-scene .chat-head .text-muted-foreground { color: rgb(255 244 220 / 0.75); }
+.brand-scene { background: #2a0f06; }
+.brand-head { color: #fff4dc; }
+/* From "Talk to your event" down: one solid mango sheet, no gradient, set apart by its rounded top. */
+.brand-sheet { background: #ffc93c; border-radius: 2rem 2rem 0 0; box-shadow: 0 -1px 0 rgb(255 244 220 / 0.35); }
+.home-preview { color: #2a0f06; }
+.home-preview-tile { border-radius: 0.875rem; border: 1.5px dashed rgb(42 15 6 / 0.3); padding: 0.625rem 0.75rem; transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease; }
+.home-preview-tile.is-ready { border: 1.5px solid #2a0f06; background: #2a0f06; color: #fff4dc; }
 .brand-wordmark .wordmark { color: #fff4dc; font-size: clamp(1.5rem, 1.1rem + 1.8vw, 3rem); }
 .brand-wordmark img { width: clamp(2rem, 1.5rem + 2vw, 3.75rem); height: auto; }
 .brand-save { background: #fff4dc; color: #2a0f06; }
