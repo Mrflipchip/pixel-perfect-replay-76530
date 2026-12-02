@@ -159,7 +159,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   );
 
   return (
-    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", sideTabs && "lg:pl-60")}>
+    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", sideTabs && "pl-14 md:pl-60")}>
       <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -173,7 +173,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
             <button onClick={() => setDark((d) => !d)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} className="flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>
           </div>
         </header>
-        {tabbed && phase === "before" && <HomeTabs tabs={homeTabs(order)} value={tab} onChange={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} onTalk={() => window.dispatchEvent(new CustomEvent(OPEN_TALK_EVENT))} phoneOnly={sideTabs} />}
+        {homeLayout === "top" && phase === "before" && <HomeTabs tabs={homeTabs(order)} value={tab} onChange={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} onTalk={() => window.dispatchEvent(new CustomEvent(OPEN_TALK_EVENT))} />}
 
         <AnimatePresence mode="wait">
           <motion.div key={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="flex flex-col gap-8">

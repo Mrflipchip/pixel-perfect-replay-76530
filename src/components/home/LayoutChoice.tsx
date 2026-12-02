@@ -125,45 +125,48 @@ export function HomeTabs({ tabs, value, onChange, onTalk, phoneOnly = false }: {
 const TAB_ICONS: Record<HomeTab, LucideIcon> = { Overview: LayoutDashboard, Timeline: ListChecks, Programme: CalendarClock, People: Users, Crew: HandHeart, Targets: Target, Venue: MapPin, Money: Wallet, Files: FileText };
 
 /**
- * Tabs down the left side of event home on a wide screen. Each tab is its own page, and the event's other pages sit below them,
- * so everything about the event is one click away. The account menu sits at the foot, where it lives on the home anyway.
+ * Tabs down the left side of event home, at every width: a full sidebar from tablet width up, a slim strip of icons on a phone.
+ * Each tab is its own page, and the event's other pages sit below them, so everything about the event is one click away.
+ * The account menu sits at the foot on a wide screen, where it lives on the home anyway.
  */
 export function SideTabs({ eventName, tabs, value, onChange, pages, onTalk, footer }: {
   eventName: string; tabs: HomeTab[]; value: HomeTab | null; onChange: (t: HomeTab) => void;
   pages: { name: string; run: () => void }[]; onTalk: () => void; footer: ReactNode;
 }) {
-  const row = "relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors";
+  const row = "relative flex w-full items-center justify-center gap-2.5 rounded-md py-2 text-left text-[13px] transition-colors md:justify-start md:px-2.5 md:py-1.5";
   return (
-    <aside aria-label="Event sections" className="fixed inset-y-0 left-0 z-[45] hidden w-60 flex-col border-r bg-background lg:flex">
-      <p className="truncate px-5 pb-3 pt-6 text-[13px] font-semibold">{eventName}</p>
-      <div className="px-3">
-        <button type="button" onClick={onTalk} className="group flex h-8 w-full items-center gap-2 rounded-md border bg-card px-2.5 text-[13px]">
-          <Sparkle className="size-3.5 shrink-0" /><span className="glow-text truncate">Talk to your event</span><kbd className="ml-auto rounded border px-1 text-[10px] text-muted-foreground">/</kbd>
+    <aside aria-label="Event sections" className="fixed inset-y-0 left-0 z-[45] flex w-14 flex-col border-r bg-background md:w-60">
+      <p className="hidden truncate px-5 pb-3 pt-6 text-[13px] font-semibold md:block">{eventName}</p>
+      <div className="px-2 pt-4 md:px-3 md:pt-0">
+        <button type="button" onClick={onTalk} aria-label="Talk to your event" title="Talk to your event" className="group flex h-9 w-full items-center justify-center gap-2 rounded-md border bg-card md:h-8 md:justify-start md:px-2.5 md:text-[13px]">
+          <Sparkle className="size-4 shrink-0 md:size-3.5" /><span className="glow-text hidden truncate md:inline">Talk to your event</span><kbd className="ml-auto hidden rounded border px-1 text-[10px] text-muted-foreground md:inline">/</kbd>
         </button>
       </div>
-      <nav className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+      <nav className="mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-3 md:mt-4 md:px-3">
         <ul role="tablist" aria-orientation="vertical" className="flex flex-col gap-0.5">
           {tabs.map((t) => {
             const Icon = TAB_ICONS[t];
             const on = value === t;
             return (
               <li key={t}>
-                <button type="button" role="tab" aria-selected={on} onClick={() => onChange(t)} className={cn(row, on ? "font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                <button type="button" role="tab" aria-selected={on} aria-label={t} title={t} onClick={() => onChange(t)} className={cn(row, on ? "font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
                   {on && <motion.span layoutId="side-tab-pill" className="absolute inset-0 -z-10 rounded-md bg-muted" transition={{ duration: 0.25, ease: EASE_OUT }} />}
-                  <Icon className="size-4 shrink-0" />{t}
+                  <Icon className="size-4 shrink-0" /><span className="hidden md:inline">{t}</span>
                 </button>
               </li>
             );
           })}
         </ul>
-        <p className="mb-1 mt-5 px-2.5 text-[11px] font-medium text-muted-foreground">Pages</p>
-        <ul className="flex flex-col gap-0.5">
-          {pages.map((pg) => (
-            <li key={pg.name}><button type="button" onClick={pg.run} className={cn(row, "text-muted-foreground hover:bg-muted hover:text-foreground")}>{pg.name}</button></li>
-          ))}
-        </ul>
+        <div className="hidden md:block">
+          <p className="mb-1 mt-5 px-2.5 text-[11px] font-medium text-muted-foreground">Pages</p>
+          <ul className="flex flex-col gap-0.5">
+            {pages.map((pg) => (
+              <li key={pg.name}><button type="button" onClick={pg.run} className={cn(row, "text-muted-foreground hover:bg-muted hover:text-foreground")}>{pg.name}</button></li>
+            ))}
+          </ul>
+        </div>
       </nav>
-      <div className="border-t px-3 py-2.5">{footer}</div>
+      <div className="hidden border-t px-3 py-2.5 lg:block">{footer}</div>
     </aside>
   );
 }
