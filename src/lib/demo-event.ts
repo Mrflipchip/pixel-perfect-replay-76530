@@ -125,7 +125,7 @@ export const DEMO_EVENT: Event = {
   todos: [{ id: "t1", text: "Order the take home gifts", panel: "money", done: false }],
   actions: [
     { id: "a1", kind: "email", panel: "venue", title: "Venue enquiry to Orchard Street Loft", to: "events@orchardloft.example.com", body: "Hello, we would love to hold an evening for about 80 creatives on Thursday 10 December. Is the loft free from 5pm?", status: "draft" },
-    { id: "a2", kind: "email", panel: "volunteers", title: "Crew call out for one more door helper", to: "Your crew list", body: "We need one more person on the door on Thursday from 17:30. Reply if you can help.", status: "draft" },
+    { id: "a2", kind: "email", panel: "volunteers", title: "Crew call out for one more door helper", to: "your crew list", body: "We need one more person on the door on Thursday from 17:30. Reply if you can help.", status: "draft" },
   ],
 };
 
@@ -140,7 +140,7 @@ export const DEMO_LISTINGS: Listing[] = [
 export const DEMO_IN_HAND: InHandItem[] = [
   { kind: "guests", text: "80 guests on your list, brought in from your ticket page" },
   { kind: "crew", text: "3 crew confirmed, shift emails sent" },
-  { kind: "mail", text: "Guest reminder goes out Tue 8 Dec at 10:00" },
+  { kind: "mail", text: "Guest reminder goes out Tue 8 Dec at 9:00" },
 ];
 
 export const DEMO_ORGANISER: Organiser = { name: "Julian", org: "Mangooo", role: "Organiser", city: "New York", kinds: ["Networking", "Community"], size: "m" };

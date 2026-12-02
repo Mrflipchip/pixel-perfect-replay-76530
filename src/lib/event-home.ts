@@ -53,7 +53,7 @@ export function upNext(e: Event, done: string[] = [], limit = 3): UpNext[] {
     items.push({ id: a.id, kind: "approve", title: a.title, detail: a.to ? `To ${a.to}` : "Ready to check" }),
   );
   e.actions.filter((a) => a.status === "draft" && a.kind === "spend").forEach((a) =>
-    items.push({ id: a.id, kind: "pay", title: `Pay ${a.title.toLowerCase()}`, detail: a.amount ? `£${a.amount.toLocaleString("en-GB")}, you pay them directly` : "You pay them directly" }),
+    items.push({ id: a.id, kind: "pay", title: `Pay ${a.title.toLowerCase()}`, detail: a.amount ? `${MONEY_SIGN}${a.amount.toLocaleString("en-GB")}, you pay them directly` : "You pay them directly" }),
   );
   if (!e.venue.selected && e.venue.shortlist.length) {
     const top = e.venue.shortlist.slice(0, 2).map((v) => `${v.area} (${v.name})`).join(" or ");
