@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LAYOUT_OPTIONS, type HomeLayout, type HomeTab } from "@/lib/home-layout";
 import { EASE_OUT } from "./parts";
 import { cn } from "@/lib/utils";
+import { Wordmark } from "@/components/brand/Wordmark";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { Check, PanelBottom, PanelLeft, PanelTop, CalendarClock, FileText, HandHeart, LayoutDashboard, ListChecks, MapPin, Sparkle, Target, Users, Wallet, type LucideIcon } from "lucide-react";
 
@@ -136,8 +137,9 @@ export function SideTabs({ eventName, tabs, value, onChange, pages, onTalk, foot
   const row = "relative flex w-full items-center justify-center gap-2.5 rounded-md py-2 text-left text-[13px] transition-colors md:justify-start md:px-2.5 md:py-1.5";
   return (
     <aside aria-label="Event sections" className="fixed inset-y-0 left-0 z-[45] flex w-14 flex-col border-r bg-background md:w-60">
-      <p className="hidden truncate px-5 pb-3 pt-6 text-[13px] font-semibold md:block">{eventName}</p>
-      <div className="px-2 pt-4 md:px-3 md:pt-0">
+      <div className="flex justify-center px-2 pt-4 md:block md:px-5 md:pt-5"><Wordmark size="sm" wordClassName="hidden md:inline" /></div>
+      <p className="hidden truncate px-5 pb-3 pt-2.5 text-[13px] text-muted-foreground md:block">{eventName}</p>
+      <div className="px-2 pt-3 md:px-3 md:pt-0">
         <button type="button" onClick={onTalk} aria-label="Talk to your event" title="Talk to your event" className="group flex h-9 w-full items-center justify-center gap-2 rounded-md border bg-card md:h-8 md:justify-start md:px-2.5 md:text-[13px]">
           <Sparkle className="size-4 shrink-0 md:size-3.5" /><span className="glow-text hidden truncate md:inline">Talk to your event</span><kbd className="ml-auto hidden rounded border px-1 text-[10px] text-muted-foreground md:inline">/</kbd>
         </button>

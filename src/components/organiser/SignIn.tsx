@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Loader2, Mail, MailCheck, Waves } from "lucide-react";
+import { ArrowRight, Loader2, Mail, MailCheck } from "lucide-react";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { useNavigate } from "@tanstack/react-router";
 import { sendSignInLink, useOrganiser } from "@/hooks/use-organiser";
 import { isEmail } from "@/lib/organiser";
@@ -49,7 +50,7 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
       <div aria-hidden className="signin-gradient pointer-events-none absolute inset-0 -z-10" />
       <section className="signin-glass relative w-full max-w-[460px] rounded-lg border p-7 text-center sm:p-10">
         <div className="relative">
-          <p className="flex items-center justify-center gap-2.5 text-lg font-bold"><Waves className="size-6 text-primary" />Ripple</p>
+          <p className="flex justify-center"><Wordmark size="lg" /></p>
           <AnimatePresence mode="wait" initial={false}>
             {sent ? (
               <motion.div key="sent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ delay: reduce ? 0 : 0.3 }}>

@@ -9,6 +9,7 @@ import { clearPendingSave, loadPendingSave } from "@/lib/event-store";
 import { getMyEvents, saveOnboardingEvent } from "@/lib/organiser.functions";
 import { eventLinks, splitEvents, whenLabel, type MyEvent } from "@/lib/organiser";
 import { useToast } from "@/components/home/parts";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { cn } from "@/lib/utils";
 
 /** Every event the organiser owns, in one place. Saves a waiting onboarding event first. */
@@ -62,7 +63,7 @@ export function MyEvents() {
   return (
     <main className="quiet min-h-dvh bg-card text-foreground">
       <div className="mx-auto w-full max-w-2xl px-4 pb-16 pt-6 sm:pt-10">
-        <PageBanner eyebrow="Mangooo" title="Your events" detail={<span className="block truncate">Signed in as {who.email}</span>}>
+        <PageBanner eyebrow={<Wordmark size="sm" />} title="Your events" detail={<span className="block truncate">Signed in as {who.email}</span>}>
           <div className="mt-4 flex items-center gap-1.5">
             <Link to="/onboarding" className="rim-pale flex h-9 items-center gap-1.5 px-3.5 text-sm"><CalendarPlus className="size-4" />New event</Link>
             <button type="button" onClick={() => void who.signOut()} aria-label="Sign out" title={`Signed in as ${who.email}. Sign out`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-white/15 hover:text-foreground"><LogOut className="size-4" /></button>

@@ -1,11 +1,11 @@
 import { useRef, type ChangeEvent } from "react";
 import { Plus } from "lucide-react";
-import { FILE_GROUPS, fileGroupFor, fileSize, whereFor, type EventFile } from "@/lib/event-home";
+import { FILE_GROUPS, fileGroupFor, fileSize, isPosterImage, whereFor, type EventFile } from "@/lib/event-home";
 
 type Notify = (t: string, undo?: () => void) => void;
 
-/** One card for the event's files, grouped by what each is for. Each file says where it will turn up. */
-export function FilesCard({ files, setFiles, openFile, onDone }: { files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; onDone: Notify }) {
+/** One card for the event's files, grouped by what each is for. Each file says where it will turn up. A poster picture sets the event colour through `onPoster`. */
+export function FilesCard({ files, setFiles, openFile, onDone, onPoster }: { files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; onDone: Notify; onPoster?: ((file: File) => void) | undefined }) {
   const input = useRef<HTMLInputElement>(null);
   const add = (e: ChangeEvent<HTMLInputElement>) => {
     const picked = [...(e.target.files ?? [])];
@@ -18,6 +18,8 @@ export function FilesCard({ files, setFiles, openFile, onDone }: { files: EventF
     setFiles((all) => [...added, ...all]);
     const ids = added.map((a) => a.id);
     onDone(added.length === 1 ? `${added[0]!.name} added to ${added[0]!.group}` : `${added.length} files added`, () => setFiles((all) => all.filter((f) => !ids.includes(f.id))));
+    const poster = picked.find((f) => isPosterImage(f.name, f.type));
+    if (poster) onPoster?.(poster);
   };
   const groups = FILE_GROUPS.map((g) => ({ g, items: files.filter((f) => f.group === g) })).filter((x) => x.items.length);
   return (
@@ -28,7 +30,7 @@ export function FilesCard({ files, setFiles, openFile, onDone }: { files: EventF
         <input ref={input} type="file" multiple hidden onChange={add} accept=".pdf,.doc,.docx,.ppt,.pptx,.key,.png,.jpg,.jpeg,.txt,.md" />
       </div>
       <div className="surface flex flex-col gap-4 rounded-lg p-3.5">
-        {groups.length === 0 && <p className="text-[13px] text-muted-foreground">Add your agenda, newsletters, booklets or sponsor deck, and each one turns up where you need it.</p>}
+        {groups.length === 0 && <p className="text-[13px] text-muted-foreground">Add your agenda, newsletters, booklets, sponsor deck or poster, and each one turns up where you need it.</p>}
         {groups.map(({ g, items }) => (
           <div key={g}>
             <p className="mb-1 text-[12px] font-medium text-muted-foreground">{g}</p>

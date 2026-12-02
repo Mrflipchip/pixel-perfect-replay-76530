@@ -6,7 +6,7 @@ import { ArrowUp, Check, CheckCircle2, ChevronDown, ChevronRight, Clock, CreditC
 import { type Event } from "@/lib/event";
 import type { Facts } from "@/lib/onboarding.logic";
 import type { EventPage, EventPagesState } from "@/lib/event-pages";
-import { EVENT_HUES, PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_FILES, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, hueOf, meshColours, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewShifts, SAMPLE_CREW, type CrewMember, SAMPLE_PROGRAMME, type ProgrammeSlot, homeLeads, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, type MovableSection, sponsorSummary, timelineFor, upcomingMilestones, type EventHue, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type EventFile, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
+import { PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_FILES, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewShifts, SAMPLE_CREW, type CrewMember, SAMPLE_PROGRAMME, type ProgrammeSlot, homeLeads, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, type MovableSection, sponsorSummary, timelineFor, upcomingMilestones, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type EventFile, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
 import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
@@ -23,7 +23,10 @@ import { MeshGradient } from "@paper-design/shaders-react";
 import { LayoutChoice, LayoutMenu, HomeTabs, SideTabs } from "./LayoutChoice";
 import { OPEN_TALK_EVENT } from "./NotchToolbar";
 import { homeTabs, tabFor, usesTabs, type HomeLayout, type HomeTab } from "@/lib/home-layout";
-import { loadEventHue, saveEventHue } from "@/hooks/use-event-colour";
+import { loadEventColour, loadStoredColour, readPosterColours, saveEventColour } from "@/hooks/use-event-colour";
+import { DEFAULT_EVENT_COLOUR, colourHue, colourMesh, sameColour, shouldMatchPoster, type EventColour } from "@/lib/event-colour";
+import { EventColourPicker } from "./EventColourPicker";
+import { Wordmark } from "@/components/brand/Wordmark";
 import { loadHomeLayout, saveHomeLayout } from "@/hooks/use-home-layout";
 
 const PULSE: Pulse = { going: 182, capacity: 250, replied: 196, invited: 237, profiles: 118, newThisWeek: 23 };
@@ -52,10 +55,22 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
     return () => clearInterval(t);
   }, [base]);
   const toast = useToast();
-  const [hue, setHueRaw] = useState<EventHue>("blue");
+  const [colour, setColourRaw] = useState<EventColour>(DEFAULT_EVENT_COLOUR);
   // The colour is kept, so it carries onto every other page of the event.
-  useEffect(() => { setHueRaw(loadEventHue()); }, []);
-  const setHue = (h: EventHue) => { setHueRaw(h); saveEventHue(h); };
+  useEffect(() => { setColourRaw(loadEventColour()); }, []);
+  const setColour = (c: EventColour) => { setColourRaw(c); saveEventColour(c); };
+  // A poster's colours: picked by hand always applies; a poster added to Files applies only until a colour is picked by hand.
+  const matchPoster = (file: File, auto = false) => {
+    if (auto && !shouldMatchPoster(loadStoredColour())) return;
+    const before = colour;
+    void readPosterColours(file).then((colours) => {
+      if (!colours.length) { if (!auto) toast.show("That picture's colours couldn't be read. Try a PNG or JPG."); return; }
+      const next: EventColour = { kind: "poster", colours };
+      if (sameColour(next, before)) return;
+      setColour(next);
+      toast.show("Your event colour now matches your poster", () => setColour(before));
+    });
+  };
   // Tabs on the left, tabs across the top or the bar at the bottom: asked once, then kept, and changeable in Settings.
   const [homeLayout, setHomeLayoutRaw] = useState<HomeLayout | null>(null);
   const [askLayout, setAskLayout] = useState(false);
@@ -114,7 +129,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
     ];
   }, [guests, picked, event, crew]);
   const milestones = useMemo(() => (now ? timelineFor(event, now, done) : []), [event, now, done]);
-  const shared: Shared = { order, dark, root: rootRef, setDate, hue, setHue, picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors, crew, openCrew, programme, openProgramme, goTo };
+  const shared: Shared = { order, dark, root: rootRef, setDate, colour, setColour, matchPoster: (f: File) => matchPoster(f), autoPoster: (f: File) => matchPoster(f, true), picked, setPicked, openPeople, people: guests, setPeople: setGuests, milestones, onDone: toast.show, files, setFiles, openFile, openSponsors, crew, openCrew, programme, openProgramme, goTo };
 
   const jump = (heading: string | null) => {
     if (tabbed) setTab(tabFor(heading, order));
@@ -159,11 +174,11 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   );
 
   return (
-    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", sideTabs && "pl-14 md:pl-60")}>
+    <div ref={rootRef} style={{ "--eh": colourHue(colour) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", sideTabs && "pl-14 md:pl-60")}>
       <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            {!sideTabs && accountMenu("lg:hidden -ml-1.5 mb-2", "bottom")}
+            {!sideTabs && <div className="mb-3 flex items-center gap-3"><Wordmark size="sm" />{accountMenu("ml-auto lg:hidden", "bottom")}</div>}
             <h1 className="text-[30px] font-extrabold leading-tight tracking-normal break-words">{event.name}</h1>
             <p className="text-[13px] text-muted-foreground">Sample event</p>
           </div>
@@ -187,7 +202,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
       <ProgrammeSheet open={programmeOpen} onClose={() => setProgrammeOpen(false)} slots={programme} setSlots={setProgramme} crew={crew} agenda={files.find((f) => f.group === "Agenda") ?? null} openFile={openFile} openCrew={() => { setProgrammeOpen(false); openCrew(); }} onDone={toast.show} />
       <CrewSheet open={crewOpen} onClose={() => setCrewOpen(false)} event={event} crew={crew} setCrew={setCrew} onDone={toast.show} signupLink={crewSignup} />
       <SponsorsSheet open={sponsorsOpen} onClose={() => setSponsorsOpen(false)} event={event} people={guests} setPeople={setGuests} deck={files.find((f) => f.group === "Sponsor decks") ?? null} openFile={openFile} openPerson={(id) => { setSponsorsOpen(false); openPeople("sponsors", id); }} onDone={toast.show} />
-      <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} layout={homeLayout} setLayout={setHomeLayout} onDone={toast.show} />
+      <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} colour={colour} setColour={setColour} matchPoster={(f: File) => matchPoster(f)} dark={dark} setDark={setDark} layout={homeLayout} setLayout={setHomeLayout} onDone={toast.show} />
       {sideTabs ? (
         <SideTabs
           eventName={event.name}
@@ -215,19 +230,19 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
 }
 
 type Notify = (t: string, undo?: () => void) => void;
-type Shared = { goTo: (page: EventPage) => void; order: readonly MovableSection[]; dark: boolean; openSponsors: () => void; crew: CrewMember[]; openCrew: () => void; programme: ProgrammeSlot[]; openProgramme: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; hue: EventHue; setHue: (h: EventHue) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
+type Shared = { goTo: (page: EventPage) => void; order: readonly MovableSection[]; dark: boolean; openSponsors: () => void; crew: CrewMember[]; openCrew: () => void; programme: ProgrammeSlot[]; openProgramme: () => void; files: EventFile[]; setFiles: (fn: (f: EventFile[]) => EventFile[]) => void; openFile: (f: EventFile) => void; root: RefObject<HTMLDivElement | null>; setDate: (d: string) => void; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; autoPoster: (f: File) => void; picked: string | null; setPicked: (n: string | null) => void; openPeople: (v: PeopleView, id?: string | null, l?: PeopleLayout) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; milestones: Milestone[]; onDone: Notify };
 
 function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: string; s: Shared }) {
   const c = now ? countdown(eventStart(event), now) : null;
   const stage = stageFor(c?.days ?? 11);
-  const h = hueOf(s.hue);
+  const h = colourHue(s.colour);
   const venue = venuesFor(event).find((v) => v.name === s.picked);
   const [dd, mon] = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }).split(" ");
   return (
     <section className="surface overflow-hidden rounded-lg">
       <div className="glow relative overflow-hidden">
         <div aria-hidden className="animate-pan absolute inset-0 -z-10 transition-[background-image] duration-500" style={{ backgroundImage: `linear-gradient(120deg, oklch(0.5 0.22 ${h}), oklch(0.36 0.2 ${h + 28}), oklch(0.62 0.2 ${h - 22}), oklch(0.5 0.22 ${h}))` }} />
-        <MeshGradient aria-hidden className="absolute inset-0 -z-10" colors={meshColours(s.hue)} distortion={1} swirl={0.6} grainOverlay={0.05} speed={0.5} />
+        <MeshGradient aria-hidden className="absolute inset-0 -z-10" colors={colourMesh(s.colour)} distortion={1} swirl={0.6} grainOverlay={0.05} speed={0.5} />
       <div className="flex items-start gap-4 p-4 sm:p-5">
         <DatePicker event={event} dd={dd} mon={mon} s={s} />
         <div className="min-w-0 flex-1">
@@ -257,11 +272,9 @@ function Hero({ event, now, day, s }: { event: Event; now: Date | null; day: str
         </div>
         <TimelineStrip items={upcomingMilestones(s.milestones)} now={now} onOpen={() => document.getElementById("timeline")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
       </div>
-      <div className="flex items-center gap-1 border-t px-4 py-1.5 sm:px-5">
+      <div className="flex flex-wrap items-center gap-1 border-t px-4 py-1.5 sm:px-5">
         <span className="mr-1 text-xs text-muted-foreground">Event colour</span>
-        {EVENT_HUES.map((x) => (
-          <button key={x.id} onClick={() => s.setHue(x.id)} aria-label={x.label} aria-pressed={s.hue === x.id} className="group flex size-7 items-center justify-center rounded-md hover:bg-muted"><span className={cn("size-3 rounded-full ring-offset-2 ring-offset-background", s.hue === x.id ? "ring-1 ring-foreground/50" : "")} style={{ backgroundColor: `oklch(0.55 0.16 ${x.hue})` }} /></button>
-        ))}
+        <EventColourPicker value={s.colour} onChange={s.setColour} onPoster={s.matchPoster} />
       </div>
     </section>
   );
@@ -470,7 +483,7 @@ const EMBED: Record<Listing["platform"], { cta: string; path: string }> = {
 /** Each listing shown as it sits on that platform: a small embedded view of the event page. */
 function Listings({ event, s }: { event: Event; s: Shared }) {
   const onDone = s.onDone;
-  const h = hueOf(s.hue);
+  const h = colourHue(s.colour);
   const [list, setList] = useState<Listing[]>(SAMPLE_LISTINGS);
   const [adding, setAdding] = useState(false);
   const [link, setLink] = useState("");
@@ -746,7 +759,7 @@ function movable(id: MovableSection, event: Event, now: Date | null, s: Shared) 
     case "Targets": return <Targets event={event} />;
     case "Venue": return <VenueCard venues={venuesFor(event)} picked={s.picked} onPick={s.setPicked} onDone={s.onDone} dark={s.dark} onFind={() => s.goTo("venues")} />;
     case "Money": return <MoneyCard event={event} onDone={s.onDone} />;
-    case "Files": return <FilesCard files={s.files} setFiles={s.setFiles} openFile={s.openFile} onDone={s.onDone} />;
+    case "Files": return <FilesCard files={s.files} setFiles={s.setFiles} openFile={s.openFile} onDone={s.onDone} onPoster={s.autoPoster} />;
   }
 }
 

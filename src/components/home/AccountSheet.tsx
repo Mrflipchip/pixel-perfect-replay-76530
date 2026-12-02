@@ -6,12 +6,14 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Calendar, Check, ChevronsUpDown, LogOut, Plus, Settings, UserPlus, UserRound, X } from "lucide-react";
 import { type Event } from "@/lib/event";
 import {
-  EVENT_HUES, EVENT_KINDS, EVENT_SIZES, NOTIFY_OPTIONS, SAMPLE_CONNECTIONS, homeLeads, hueOf, initialsOf,
-  type Connection, type EventHue, type NotifyId, type Organiser,
+  EVENT_KINDS, EVENT_SIZES, NOTIFY_OPTIONS, SAMPLE_CONNECTIONS, homeLeads, initialsOf,
+  type Connection, type NotifyId, type Organiser,
 } from "@/lib/event-home";
 import { Switch } from "@/components/ui/switch";
 import { EASE_OUT, Segmented } from "./parts";
 import { cn } from "@/lib/utils";
+import type { EventColour } from "@/lib/event-colour";
+import { EventColourPicker } from "./EventColourPicker";
 
 type Notify = (t: string, undo?: () => void) => void;
 export type AccountPage = "profile" | "settings";
@@ -150,7 +152,7 @@ function ProfilePage({ me, setMe, onDone, onClose }: { me: Organiser; setMe: (o:
   );
 }
 
-function SettingsPage({ event, hue, setHue, dark, setDark, layout, setLayout, onDone }: { event: Event; hue: EventHue; setHue: (h: EventHue) => void; dark: boolean; setDark: (d: boolean) => void; layout?: HomeLayout | null | undefined; setLayout?: ((l: HomeLayout) => void) | undefined; onDone: Notify }) {
+function SettingsPage({ event, colour, setColour, matchPoster, dark, setDark, layout, setLayout, onDone }: { event: Event; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; dark: boolean; setDark: (d: boolean) => void; layout?: HomeLayout | null | undefined; setLayout?: ((l: HomeLayout) => void) | undefined; onDone: Notify }) {
   const [apps, setApps] = useState<Connection[]>(SAMPLE_CONNECTIONS);
   const [notify, setNotify] = useState<Record<NotifyId, boolean>>({ morning: true, signup: false, sponsor: true, crew: true });
   const [team, setTeam] = useState<{ who: string; role: string }[]>([{ who: "You", role: "Owner" }]);
@@ -182,12 +184,8 @@ function SettingsPage({ event, hue, setHue, dark, setDark, layout, setLayout, on
           <LayoutPicker value={layout ?? null} onChange={setLayout} />
         </Section>
       )}
-      <Section title="Look" note="The colour runs through the countdown, the top of every page and the glow on buttons.">
-        <div className="flex flex-wrap gap-2">
-          {EVENT_HUES.map((h) => (
-            <button key={h.id} aria-label={h.label} aria-pressed={hue === h.id} onClick={() => setHue(h.id)} className={cn("size-8 rounded-full ring-offset-2 ring-offset-background", hue === h.id && "ring-2 ring-foreground")} style={{ background: `oklch(0.55 0.2 ${hueOf(h.id)})` }} />
-          ))}
-        </div>
+      <Section title="Look" note="The colour runs through the countdown, the top of every page and the glow on buttons. Pick one, choose any colour, or match it to your event poster.">
+        <EventColourPicker value={colour} onChange={setColour} onPoster={matchPoster} size="lg" />
         <Line label="Dark mode"><Switch checked={dark} onCheckedChange={setDark} aria-label="Dark mode" /></Line>
       </Section>
       <Section title="Connected apps">
@@ -217,9 +215,9 @@ function SettingsPage({ event, hue, setHue, dark, setDark, layout, setLayout, on
 }
 
 /** Profile and settings open as a sheet over the home, the same way People does. */
-export function AccountSheet({ page, onClose, me, setMe, event, hue, setHue, dark, setDark, layout, setLayout, onDone }: {
+export function AccountSheet({ page, onClose, me, setMe, event, colour, setColour, matchPoster, dark, setDark, layout, setLayout, onDone }: {
   page: AccountPage | null; onClose: () => void; me: Organiser; setMe: (o: Organiser) => void;
-  event: Event; hue: EventHue; setHue: (h: EventHue) => void; dark: boolean; setDark: (d: boolean) => void;
+  event: Event; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; dark: boolean; setDark: (d: boolean) => void;
   layout?: HomeLayout | null; setLayout?: (l: HomeLayout) => void; onDone: Notify;
 }) {
   useEffect(() => {
@@ -241,7 +239,7 @@ export function AccountSheet({ page, onClose, me, setMe, event, hue, setHue, dar
             <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="overflow-y-auto overscroll-contain p-5">
               {page === "profile"
                 ? <ProfilePage me={me} setMe={setMe} onDone={onDone} onClose={onClose} />
-                : <SettingsPage event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} layout={layout} setLayout={setLayout} onDone={onDone} />}
+                : <SettingsPage event={event} colour={colour} setColour={setColour} matchPoster={matchPoster} dark={dark} setDark={setDark} layout={layout} setLayout={setLayout} onDone={onDone} />}
             </motion.div>
           </motion.div>
         </motion.div>

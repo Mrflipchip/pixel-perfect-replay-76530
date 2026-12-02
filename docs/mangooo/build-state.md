@@ -10,6 +10,7 @@ TanStack Start, React, Tailwind v4, shadcn/ui, framer motion. Backend is Lovable
   - `2615828` redesign Find a venue to match event home.
   - `c022c55` open Find a venue, Email centre, Door scanner and the crew sign up link from event home.
   - `ac6826e` layout choice before event home (tabs on the left, tabs across the top or the bar at the bottom, kept, changeable in Settings) and the event colour saved and shown at the top of every page (`PageBanner`), with links back to the event on Email centre and Door scanner.
+  - Later commits: tabs on the left at every width, profile at the foot of the side tabs, the mango wordmark and the event colour that can be any colour or match the poster. All need his yes.
   Main can fast forward to it. Do not merge until Julian says yes. His open question covers the first three commits only; the layout and colour work needs its own yes.
 - `claude/project-thread-pium11`: WhatsApp messaging for organisers. Separate yes. Blocked on a Meta business account.
 

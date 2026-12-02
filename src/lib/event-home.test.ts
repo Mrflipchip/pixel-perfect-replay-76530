@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { SAMPLE_EVENT } from "@/lib/event";
 import { SAMPLE_EVENT as SE } from "@/lib/event";
 import { mapboxToken, mapboxLight, MAPBOX_STYLE, pinCaption, venueBounds, SAMPLE_VENUES as VENUES_FOR_MAP } from "@/lib/event-home";
-import { filesFromOnboarding, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, sponsorGoal, sponsorTiers, fileAsked, fileGroupFor, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
+import { filesFromOnboarding, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, addDays, crewSummary, dueLabel, fillPlan, inView, monthGrids, sponsorChipMatch, sponsorSummary, timelineFor, upcomingMilestones, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_OWED, askGuests, chipCount, countdown, eventStart, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, sponsorGoal, sponsorTiers, fileAsked, fileGroupFor, isPosterImage, fileSize, homeLeads, initialsOf, SAMPLE_ORGANISER, talkAnswer, talkReply, talkShow, upNext, venuesFor, waitingCount } from "@/lib/event-home";
 
 const at = (s: string) => new Date(s);
 
@@ -111,6 +111,10 @@ describe("event home", () => {
     expect(fileGroupFor("welcome booklet.pdf")).toBe("Booklets");
     expect(fileGroupFor("Partnership deck.key")).toBe("Sponsor decks");
     expect(fileGroupFor("venue photo.jpg")).toBe("Other");
+    expect(fileGroupFor("Founders Night poster.png")).toBe("Posters");
+    expect(isPosterImage("Event flyer.jpg", "image/jpeg")).toBe(true);
+    expect(isPosterImage("poster.pdf", "application/pdf")).toBe(false);
+    expect(isPosterImage("venue photo.jpg", "image/jpeg")).toBe(false);
     expect(fileAsked("Bring up my agenda")).toBe("Agenda");
     expect(fileAsked("show my files")).toBeNull();
     expect(fileSize(2_400_000)).toBe("2.4 MB");

@@ -6,7 +6,8 @@ His rules on the design system PDF (named "Evelogy" at the time): "anything that
 
 ## Layout rules
 - **Layout is the organiser's choice.** Before event home first opens they pick one of three: tabs on the left (a sidebar on wide screens, a row across the top on phones), tabs across the top, or the bar at the bottom (`LayoutChoice.tsx`, rules in `src/lib/home-layout.ts`). Full pages still open from a home card, the toolbar search or the talk bar.
-- **Event colour everywhere.** The colour picked in Settings is saved (`src/lib/event-colour.ts`) and set as `--eh` on every page; standalone pages open with `PageBanner`, the same moving gradient as the countdown.
+- **Wordmark.** The crayon mango from the brand kit beside lowercase "mangooo" in Fraunces 600 (`src/components/brand/Wordmark.tsx`, icon in `src/assets/mangooo-icon.png`). It sits at the top of the left tabs, above the event name in the other layouts, on sign in and on My events. Swap the icon when the drawn logo is ready.
+- **Event colour everywhere.** The organiser picks one of the offered colours, any colour, or "Match your poster" (a poster picture is read in the browser and its main colours drive the countdown; a poster added to Files does this by itself until a colour is picked by hand). It is saved (`src/lib/event-colour.ts`) and set as `--eh` on every page; standalone pages open with `PageBanner`, the same moving gradient as the countdown.
 - **No tables** in organiser screens. Use rows and cards.
 - Full pages (Sponsors, Programme, Crew, Guests, Files) open as dialogs over event home, animated with framer motion. Header: `border-b px-5 py-3.5` with the title and a close X.
 - Standalone pages (Find a venue, Email centre, Door scanner, Crew) use the same header and the `.quiet` root.

@@ -452,3 +452,12 @@
 @keyframes signin-dissolve { 0% { opacity: 1; filter: blur(0); } 75% { opacity: 0.15; filter: blur(5px); transform: scale(1.035); } 100% { opacity: 0; filter: blur(9px); transform: scale(1.07); } }
 @keyframes signin-ring { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.8); } }
 @media (prefers-reduced-motion: reduce) { .signin-gradient, .signin-dissolve, .signin-click-ring { animation: none; } .signin-cta:not(:disabled):hover, .signin-cta:not(:disabled):hover svg { transform: none; } }
+
+/* The brand kit's wordmark: Fraunces 600, lowercase, tight tracking. Only the name uses it. */
+.wordmark {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  font-optical-sizing: auto;
+  letter-spacing: -0.03em;
+  text-transform: lowercase;
+}

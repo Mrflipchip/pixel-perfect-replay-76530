@@ -168,8 +168,9 @@ export const EVENT_HUES = [
 export type EventHue = (typeof EVENT_HUES)[number]["id"];
 export const hueOf = (id: EventHue) => EVENT_HUES.find((h) => h.id === id)?.hue ?? 275;
 /** Colour spots for the moving mesh gradient behind the countdown, built from the event colour. */
-export const meshColours = (id: EventHue) => {
-  const h = EVENT_HUES.find((x) => x.id === id)?.hsl ?? 215;
+export const meshColours = (id: EventHue) => meshForHsl(EVENT_HUES.find((x) => x.id === id)?.hsl ?? 215);
+/** The same five spots for any HSL hue, so a colour the organiser picks themselves moves the same way. */
+export const meshForHsl = (h: number) => {
   const w = (n: number) => (n + 360) % 360;
   return [`hsl(${w(h)}, 95%, 20%)`, `hsl(${w(h)}, 100%, 50%)`, `hsl(${w(h + 32)}, 95%, 42%)`, `hsl(${w(h - 26)}, 100%, 64%)`, `hsl(${w(h + 12)}, 100%, 30%)`];
 };
@@ -598,7 +599,7 @@ export type NotifyId = (typeof NOTIFY_OPTIONS)[number]["id"];
 
 /* ---------- Files: agenda, newsletters, booklets, decks ---------- */
 
-export const FILE_GROUPS = ["Agenda", "Newsletters", "Booklets", "Sponsor decks", "Other"] as const;
+export const FILE_GROUPS = ["Agenda", "Newsletters", "Booklets", "Sponsor decks", "Posters", "Other"] as const;
 export type FileGroup = (typeof FILE_GROUPS)[number];
 /** Each file says where it turns up, so it reaches the organiser at the moment it is needed. */
 export type EventFile = { id: string; name: string; group: FileGroup; size: string; where: string; url?: string };
@@ -615,16 +616,19 @@ const WHERE: Record<FileGroup, string> = {
   Newsletters: "Goes into To send when it's due",
   Booklets: "Goes out with the wrap up",
   "Sponsor decks": "Attached to sponsor follow ups",
+  Posters: "Sets your event colour",
   Other: "Kept with your event",
 };
 
 /** Sorts a new file by its name, so the organiser doesn't have to file it. */
+export const isPosterImage = (name: string, type: string) => type.startsWith("image/") && fileGroupFor(name) === "Posters";
 export function fileGroupFor(name: string): FileGroup {
   const n = name.toLowerCase();
   if (/agenda|programme|program|schedule|run of show|running order/.test(n)) return "Agenda";
   if (/newsletter|update|bulletin/.test(n)) return "Newsletters";
   if (/booklet|brochure|guide|handbook|zine/.test(n)) return "Booklets";
   if (/deck|sponsor|partnership|pitch/.test(n)) return "Sponsor decks";
+  if (/poster|flyer|cover|artwork|banner/.test(n)) return "Posters";
   return "Other";
 }
 
