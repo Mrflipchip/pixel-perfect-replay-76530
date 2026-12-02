@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_CREW, DEMO_EVENT, DEMO_GUESTS, DEMO_PULSE, DEMO_SPONSORS } from "./demo-event";
-import { crewShifts, talkShow, upNext, venuesFor } from "./event-home";
+import { DEMO_CREW, DEMO_EVENT, DEMO_GUESTS, DEMO_LISTINGS, DEMO_OWED, DEMO_PULSE, DEMO_SPONSORS } from "./demo-event";
+import { crewShifts, fillPlan, moneySummary, talkShow, upNext, venuesFor } from "./event-home";
 
 describe("demo event", () => {
   it("has 80 invented guests that match the numbers on the home", () => {
@@ -23,5 +23,23 @@ describe("demo event", () => {
     const next = upNext(DEMO_EVENT, [], 8).map((n) => n.title).join(" | ");
     expect(next).toMatch(/venue/i);
     expect(venuesFor(DEMO_EVENT)).toHaveLength(3);
+  });
+});
+
+describe("demo event, filmed details", () => {
+  it("turns up a role, company and face for everyone still missing details", () => {
+    const missing = DEMO_GUESTS.filter((g) => !g.enriched);
+    expect(missing.length).toBeGreaterThan(0);
+    for (const g of missing) {
+      expect(g.found?.company).toBeTruthy();
+      expect(g.found?.photoUrl).toMatch(/^\/demo\/faces\//);
+      const plan = fillPlan(g, 0);
+      expect(plan.steps.join(" ")).toContain(g.found!.company);
+      expect(plan.result).toMatchObject({ ok: true, role: g.found!.role });
+    }
+  });
+  it("makes money rather than loses it, and links the real ticket page", () => {
+    expect(moneySummary(DEMO_EVENT, DEMO_PULSE.going, DEMO_OWED).profit).toBeGreaterThan(0);
+    expect(DEMO_LISTINGS[0]!.url).toBe("https://luma.com/nycafterhours");
   });
 });

@@ -57,6 +57,7 @@ export const DEMO_GUESTS: Guest[] = FIRST.map((first, i) => {
   const id = `g${pad(i + 1)}`;
   const [role, industry, wants] = ROLES[i % ROLES.length]!;
   const missing = i % 13 === 7;
+  const details = { role, company: COMPANIES[(i * 5 + 2) % COMPANIES.length]!, industry, wants, photo: "csv" as const, photoUrl: demoFace(id) };
   return {
     id,
     name: `${first} ${LAST[(i * 7 + 3) % LAST.length]}`,
@@ -67,7 +68,7 @@ export const DEMO_GUESTS: Guest[] = FIRST.map((first, i) => {
     vip: [2, 11, 23, 38, 54].includes(i),
     wants: missing ? "" : wants,
     enriched: !missing,
-    ...(missing ? {} : { photo: "csv" as const, photoUrl: demoFace(id) }),
+    ...(missing ? { found: details } : { photo: details.photo, photoUrl: details.photoUrl }),
   };
 });
 
@@ -109,7 +110,7 @@ export const DEMO_EVENT: Event = {
   headcount: 80,
   nextDeadline: { label: "Pick your venue", date: "2026-12-04" },
   goals: { outcome: "Bring creatives together", audience: "Creators and designers in New York", metrics: ["80 guests", "20 new faces", "2 sponsors"] },
-  money: { budget: 4000, ticketPrice: null, costs: [{ label: "Venue", amount: 1800 }, { label: "Drinks and bites", amount: 1100 }, { label: "Take home gifts", amount: 400 }] },
+  money: { budget: 4000, ticketPrice: 55, costs: [{ label: "Venue", amount: 1800 }, { label: "Drinks and bites", amount: 1100 }, { label: "Take home gifts", amount: 400 }] },
   venue: { shortlist: DEMO_VENUES.map((v) => ({ name: v.name, capacity: v.capacity, price: v.price, area: v.area })), selected: null },
   sponsors: {
     tiers: [{ name: "Headline", amount: 2000, slots: 1 }, { name: "Partner", amount: 750, slots: 2 }],
@@ -131,7 +132,7 @@ export const DEMO_EVENT: Event = {
 export const DEMO_PULSE: Pulse = { going: 72, capacity: 80, replied: 76, invited: 80, profiles: 64, newThisWeek: 18 };
 
 export const DEMO_LISTINGS: Listing[] = [
-  { platform: "Luma", status: "live", detail: "72 going" },
+  { platform: "Luma", status: "live", detail: "72 going", url: "https://luma.com/nycafterhours" },
   { platform: "Eventbrite", status: "missing", detail: "Paste your Eventbrite link" },
   { platform: "Partiful", status: "missing", detail: "Paste your Partiful link" },
 ];

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, Check, Linkedin, Globe, Pencil, Play, RotateCw, Star, Loader2 } from "lucide-react";
-import { SPONSOR_STAGE_LABEL, detailLine, fillPlan, gbp, type DetailSource, type Guest } from "@/lib/event-home";
+import { SPONSOR_STAGE_LABEL, detailLine, fillPlan, gbp, withFound, type DetailSource, type Guest } from "@/lib/event-home";
+import { useDemoMode } from "@/components/home/demo-mode";
 import { Initials, STATUS_LABEL } from "@/components/home/GuestSheet";
 import { EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
@@ -45,7 +46,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
         busy.current -= 1;
         attempts.current[id] = attempt + 1;
         if (result.ok) {
-          setPeople((all) => all.map((x) => (x.id === id ? { ...x, enriched: true, role: result.role } : x)));
+          setPeople((all) => all.map((x) => (x.id === id ? withFound(x, result.role) : x)));
           setCell(id, { state: "done", source: result.source, fresh: true });
         } else {
           setCell(id, { state: "failed", reason: result.reason, attempt: attempt + 1 });
@@ -56,6 +57,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
   };
 
   const live = usePeopleLive();
+  const demo = useDemoMode();
 
   // A saved event looks people up for real: by their LinkedIn link, then by a work email.
   const runLive = async (ids: string[]) => {
@@ -173,7 +175,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
         </table>
       </div>
       <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
-        <span>{live ? "Details from registration answers, LinkedIn and work emails." : "Details from LinkedIn, with company websites as backup. Sample people."}</span>
+        <span>{live ? "Details from registration answers, LinkedIn and work emails." : `Details from LinkedIn, with company websites as backup.${demo ? "" : " Sample people."}`}</span>
         {limit && people.length > limit && <span>{people.length - limit} more</span>}
       </div>
     </div>

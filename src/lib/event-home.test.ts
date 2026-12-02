@@ -367,3 +367,33 @@ describe("Programme page", () => {
     expect(talkShow("show me the running order")).toBe("programme");
   });
 });
+
+describe("fillPlan without a company", () => {
+  it("never shows an empty company name", async () => {
+    const { fillPlan: plan } = await import("./event-home");
+    const p = { id: "x", name: "Ana", role: "", company: "", industry: "", status: "going" as const, vip: false, wants: "", enriched: false };
+    expect(plan(p, 0).steps).toEqual(["Searching LinkedIn for Ana", "Checking their work email"]);
+  });
+});
+
+describe("withFound", () => {
+  it("puts what a lookup found on the person and drops the stash", async () => {
+    const { withFound: put } = await import("./event-home");
+    const g = { id: "x", name: "Ana", role: "", company: "", industry: "", status: "going" as const, vip: false, wants: "", enriched: false, found: { role: "Designer", company: "Fern", industry: "Design", wants: "Peers", photoUrl: "/f.svg" } };
+    const r = put(g, "Designer");
+    expect(r).toMatchObject({ role: "Designer", company: "Fern", enriched: true, photoUrl: "/f.svg" });
+    expect("found" in r).toBe(false);
+  });
+});
+
+describe("asking about people", () => {
+  it("offers the industry these people work in and never matches on a blank industry", async () => {
+    const { askGuests: ask, askSuggestions: offer } = await import("./event-home");
+    const g = (id: string, industry: string, vip = false) => ({ id, name: id, role: "Designer", company: "Co", industry, status: "going" as const, vip, wants: "", enriched: !!industry });
+    const people = [g("a", "Design", true), g("b", "Design"), g("c", "Audio"), g("d", "")];
+    expect(offer("guests", people)[1]).toBe("Who's in design?");
+    expect(offer("everyone", people)[2]).toBe("Design");
+    expect(ask(people, "Show VIPs").guests.map((p) => p.id)).toEqual(["a"]);
+    expect(ask(people, "Who's in design?").guests.map((p) => p.id)).toEqual(["a", "b"]);
+  });
+});

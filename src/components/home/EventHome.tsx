@@ -16,6 +16,7 @@ import { validateLumaUrl } from "@/lib/luma-import";
 import { validateEventbriteLink } from "@/lib/eventbrite-import";
 import { EventPoster } from "./EventPoster";
 import type { DemoHome } from "@/lib/demo-event";
+import { DemoMode } from "@/components/home/demo-mode";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
@@ -208,13 +209,14 @@ export function EventHome({ event: base, preview: previewProp = false, tailor, p
 
   return (
     <PeopleLiveContext.Provider value={real.live}>
+    <DemoMode.Provider value={!!demo}>
     <div ref={rootRef} style={{ "--eh": colourHue(colour) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", sideTabs && "pl-14 md:pl-60")}>
       <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             {!sideTabs && <div className="mb-3 flex items-center gap-3"><Wordmark size="sm" />{accountMenu("ml-auto lg:hidden", "bottom")}</div>}
             <h1 className="text-[30px] font-extrabold leading-tight tracking-normal break-words">{event.name}</h1>
-            <p className="text-[13px] text-muted-foreground">{isLive ? (home.loading ? "Loading your event" : savedNote(data?.event ?? null, who.status === "signed-in")) : "Sample event"}</p>
+            <p className="text-[13px] text-muted-foreground">{isLive ? (home.loading ? "Loading your event" : savedNote(data?.event ?? null, who.status === "signed-in")) : demo ? "Brought in from Luma, 80 guests" : "Sample event"}</p>
           </div>
           <div className="flex items-center gap-2">
             <Segmented value={phase} options={PHASES} onChange={setPhase} />
@@ -259,6 +261,7 @@ export function EventHome({ event: base, preview: previewProp = false, tailor, p
       <LayoutChoice open={askLayout} initial={homeLayout} onChoose={setHomeLayout} />
       {toast.node}
     </div>
+    </DemoMode.Provider>
     </PeopleLiveContext.Provider>
   );
 }

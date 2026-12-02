@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowUp, Globe, Handshake, LayoutGrid, LayoutList, Linkedin, MessageSquareText, Search, Star, Table2, X } from "lucide-react";
-import { GUEST_ASK_SUGGESTIONS, GUEST_CHIPS, PEOPLE_VIEWS, SPONSOR_ASK_SUGGESTIONS, SPONSOR_CHIPS, SPONSOR_STAGE_LABEL, askGuests, faceCue, faceHue, chipCount, chipMatch, detailLine, gbp, inView, sponsorChipMatch, sponsorSummary, type Guest, type GuestChip, type PeopleView, type PeopleLayout, type SponsorChip, type SponsorStage } from "@/lib/event-home";
+import { GUEST_CHIPS, PEOPLE_VIEWS, SPONSOR_CHIPS, askSuggestions, SPONSOR_STAGE_LABEL, askGuests, faceCue, faceHue, chipCount, chipMatch, detailLine, gbp, inView, sponsorChipMatch, sponsorSummary, type Guest, type GuestChip, type PeopleView, type PeopleLayout, type SponsorChip, type SponsorStage } from "@/lib/event-home";
+import { useDemoMode } from "@/components/home/demo-mode";
 import { PeopleTable, StatusDot } from "@/components/home/PeopleTable";
 import { EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,6 @@ export function FaceKey() {
   );
 }
 
-const ASK = { guests: GUEST_ASK_SUGGESTIONS, sponsors: SPONSOR_ASK_SUGGESTIONS, everyone: ["Who is missing details?", "Show VIPs", "Fintech"] } as const;
 const NEXT_STAGE: Record<SponsorStage, SponsorStage | null> = { "not-contacted": "talking", talking: "confirmed", confirmed: null };
 
 /**
@@ -57,6 +57,7 @@ const NEXT_STAGE: Record<SponsorStage, SponsorStage | null> = { "not-contacted":
  * Ask it things in plain words, tap a chip, and switch between a list and a table that fills in details.
  */
 export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, people, setPeople, onDone, layout, setLayout }: { layout: PeopleLayout; setLayout: (l: PeopleLayout) => void; open: boolean; onClose: () => void; view: PeopleView; setView: (v: PeopleView) => void; focus: string | null; setFocus: (id: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; onDone: Notify }) {
+  const demo = useDemoMode();
   const live = usePeopleLive();
   const [chip, setChip] = useState<GuestChip>("all");
   const [sChip, setSChip] = useState<SponsorChip>("all");
@@ -153,7 +154,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h2 className="text-sm font-semibold">People</h2>
-                        <p className="text-sm text-muted-foreground">{summary}{live ? "" : ", sample list"}</p>
+                        <p className="text-sm text-muted-foreground">{summary}{live || demo ? "" : ", sample list"}</p>
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="flex rounded-md border p-0.5" role="group" aria-label="Layout">
@@ -179,7 +180,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     </form>
                     {!question && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
-                        {ASK[view].map((s) => <button key={s} onClick={() => ask(s)} className="rounded-md border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{s}</button>)}
+                        {askSuggestions(view, people).map((s) => <button key={s} onClick={() => ask(s)} className="rounded-md border px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground">{s}</button>)}
                       </div>
                     )}
                     {view !== "everyone" && (
@@ -217,7 +218,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                           ))}
                         </ul>
                       ) : <Empty view={view} chip={chip} />}
-                      {!live && <p className="mt-5 text-center text-[11px] text-muted-foreground">Sample faces. Real photos come from LinkedIn when details are filled in, or a photo column in your guest CSV.</p>}
+                      {!live && !demo && <p className="mt-5 text-center text-[11px] text-muted-foreground">Sample faces. Real photos come from LinkedIn when details are filled in, or a photo column in your guest CSV.</p>}
                     </div>
                   )}
                   <ul className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-2", layout === "table" && "sm:hidden", layout === "faces" && "hidden")}>

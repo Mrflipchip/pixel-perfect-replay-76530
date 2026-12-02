@@ -218,6 +218,7 @@ export const SAMPLE_OWED: Owed[] = [
 let MONEY_SIGN = "£";
 /** The sign in front of amounts. Only the demo page changes it, in the browser, before the home shows. */
 export const setMoneySign = (sign: string) => { MONEY_SIGN = sign; };
+export const moneySign = () => MONEY_SIGN;
 export const gbp = (n: number) => `${n < 0 ? "-" : ""}${MONEY_SIGN}${Math.abs(n).toLocaleString("en-GB")}`;
 
 /* ---------- Venues, location first ---------- */
@@ -295,7 +296,9 @@ export type SponsorLink = { tier: string; stage: SponsorStage; amount: number };
  * One person in the People list. Guests and sponsor contacts live together: a sponsor contact can be
  * a guest too. "contact" means not invited as a guest. Enriched means company and role came from LinkedIn.
  */
-export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string; enriched: boolean; sponsor?: SponsorLink; photo?: PhotoSource; photoUrl?: string };
+export type Guest = { id: string; name: string; role: string; company: string; industry: string; status: GuestStatus; vip: boolean; wants: string; enriched: boolean; sponsor?: SponsorLink; photo?: PhotoSource; photoUrl?: string; found?: FoundDetails };
+/** What a sample lookup turns up for someone still missing details. */
+export type FoundDetails = { role: string; company: string; industry: string; wants: string; photo?: PhotoSource; photoUrl?: string };
 /** Where a face comes from: a LinkedIn profile found by enrichment, or a photo column in the imported CSV. */
 export type PhotoSource = "linkedin" | "csv";
 export type GuestChip = "all" | "going" | "invited" | "checked" | "vip";
@@ -384,7 +387,8 @@ export function askGuests(gs: Guest[], question: string): { guests: Guest[]; lab
   const roles = ["founder", "investor", "engineer", "designer", "lawyer", "analyst"];
   const role = roles.find((r) => q.includes(r));
   if (role) { out = out.filter((g) => g.role.toLowerCase().includes(role)); said.push(`${role}s`); }
-  const industries = [...new Set(gs.map((g) => g.industry.toLowerCase()))];
+  // Someone with no industry yet must not match every question.
+  const industries = [...new Set(gs.map((g) => g.industry.toLowerCase()).filter(Boolean))];
   const industry = industries.find((i) => q.includes(i));
   if (industry) { out = out.filter((g) => g.industry.toLowerCase() === industry); said.push(`in ${industry}`); }
   if (!said.length) {
@@ -398,6 +402,23 @@ export function askGuests(gs: Guest[], question: string): { guests: Guest[]; lab
 export const GUEST_ASK_SUGGESTIONS = ["Who hasn't replied?", "Founders in fintech", "Show VIPs"];
 
 export const SPONSOR_ASK_SUGGESTIONS = ["Sponsors in talks", "Who is missing details?", "Fintech sponsors"];
+
+/** The industry most of these people share, if any. */
+export function topIndustry(people: Guest[]): string | null {
+  const counts = new Map<string, number>();
+  for (const p of people) if (p.industry) counts.set(p.industry, (counts.get(p.industry) ?? 0) + 1);
+  let best: string | null = null;
+  for (const [k, n] of counts) if (best === null || n > (counts.get(best) ?? 0)) best = k;
+  return best;
+}
+
+/** Questions to offer under the ask box, using the industry these people actually work in. */
+export function askSuggestions(view: "guests" | "sponsors" | "everyone", people: Guest[]): string[] {
+  const top = topIndustry(view === "sponsors" ? people.filter((p) => p.sponsor) : people);
+  if (view === "guests") return ["Who hasn't replied?", top ? `Who's in ${top.toLowerCase()}?` : GUEST_ASK_SUGGESTIONS[1]!, "Show VIPs"];
+  if (view === "sponsors") return ["Sponsors in talks", "Who is missing details?", top ? `${top} sponsors` : SPONSOR_ASK_SUGGESTIONS[2]!];
+  return ["Who is missing details?", "Show VIPs", top ?? "Fintech"];
+}
 
 /* ---------- Timeline: what gets settled when ---------- */
 
@@ -494,7 +515,14 @@ export function fillPlan(p: Guest, attempt: number): { steps: string[]; result: 
   const site = `Checking ${p.company}'s site`;
   if (p.id === "s3" && attempt === 0) return { steps: [linkedin], result: { ok: false, reason: "No LinkedIn profile found" } };
   if (p.id === "s3") return { steps: [site, `Reading ${p.company}'s team page`], result: { ok: true, role: "Owner", source: "Company site" } };
-  return { steps: [linkedin, `Matching ${p.company}`], result: { ok: true, role: p.role || "Team member", source: "LinkedIn" } };
+  const company = p.company || p.found?.company;
+  return { steps: [linkedin, company ? `Matching ${company}` : "Checking their work email"], result: { ok: true, role: p.role || p.found?.role || "Team member", source: "LinkedIn" } };
+}
+
+/** A finished lookup: what it turned up goes on the person, with the role it settled on. */
+export function withFound(g: Guest, role: string): Guest {
+  const { found, ...rest } = g;
+  return { ...rest, ...found, enriched: true, role };
 }
 
 export const detailLine = (p: Pick<Guest, "role" | "company">) => (p.role ? `${p.role} at ${p.company}` : p.company);

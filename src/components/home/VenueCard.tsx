@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { EASE_OUT } from "@/components/home/parts";
 import { Clock, Globe, Mail, MapPin, Navigation, Search, Users } from "lucide-react";
-import { type VenueDetail, gbp, mapboxToken } from "@/lib/event-home";
+import { type VenueDetail, gbp, mapboxToken, moneySign } from "@/lib/event-home";
 import { MapboxMap } from "./MapboxMap";
 import { PhotoPin } from "./PhotoPin";
 import { cn } from "@/lib/utils";
@@ -56,7 +56,7 @@ export function VenueCard({ venues, picked, onPick, onDone, dark = false, onFind
             <p className="text-[13px] text-muted-foreground">{v.address}</p>
             <div className="mt-3 grid grid-cols-3 gap-2 text-[13px]">
               <Fact icon={<Users className="size-3.5" />} label="Fits" value={String(v.capacity)} />
-              <Fact icon={<span className="text-xs font-semibold">£</span>} label="Hire" value={gbp(v.price)} />
+              <Fact icon={<span className="text-xs font-semibold">{moneySign()}</span>} label="Hire" value={gbp(v.price)} />
               <Fact icon={<Clock className="size-3.5" />} label="Hours" value={v.hours.replace("Open till ", "Till ")} />
             </div>
             <div className="mt-4 grid grid-cols-3 gap-1.5">
