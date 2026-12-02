@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp, Check, FileUp, Info, Mic, Square, Upload } from "lucide-react";
 import { saveOnboardingFiles } from "@/lib/event-store";
@@ -138,9 +138,13 @@ type Props = {
   sessionId: string | null;
   onImported: (id: string | null, facts: Facts) => void;
   importNote: string | null;
+  /** Shown at the top of the chat column, filling the space above the conversation. */
+  aside?: ReactNode;
+  /** Any click on an answer chip, so the page can show movement before an answer is sent. */
+  onInteract?: () => void;
 };
 
-export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit, sessionId, onImported, importNote }: Props) {
+export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit, sessionId, onImported, importNote, aside, onInteract }: Props) {
   const [platform, setPlatform] = useState<"Luma" | "Eventbrite" | "Website" | null>(null);
   const [pasted, setPasted] = useState("");
   const reduced = useReducedMotion();
@@ -201,6 +205,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
   const tapChip = (c: string) => {
     if (loading) return;
     if (question?.id === "source" && (c === "Luma" || c === "Eventbrite")) { setPlatform(c); return; }
+    onInteract?.();
     if (spec.multi) setPicked((p) => (p.includes(c) ? p.filter((x) => x !== c) : [...p, c]));
     else chipAnswer([c]);
   };
@@ -247,21 +252,25 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
 
   return (
     <div className="flex h-full flex-col text-primary-foreground">
-      <div className="flex items-center gap-3 px-5 pb-3 pt-4">
+      <div className="chat-head flex items-center gap-3 px-5 pb-2 pt-4">
         <span key={question?.id ?? "done"} className={cn(!loading && question && !reduced && "animate-hop")}>
           <EventAvatar state={loading ? "working" : question ? "default" : "sleeping"} reduced={reduced} />
         </span>
-        <span className="text-sm text-muted-foreground">Talk to your event</span>
+        <span className="chat-head-text flex flex-col">
+          <span className="chat-head-title text-sm text-muted-foreground">Talk to your event</span>
+          <span className="chat-head-sub hidden">A few quick questions build your event home</span>
+        </span>
       </div>
 
       <div data-tip-bounds className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
-        <div className="flex min-h-full flex-col justify-end gap-5 [&>*]:shrink-0">
+        <div className="flex min-h-full flex-col justify-end gap-4 [&>*]:shrink-0">
+          {aside && <div className="mb-auto pb-2">{aside}</div>}
           <AnswerPills facts={facts} newest={newest} highlight={modify} editing={editing} onEdit={onEdit} />
 
           {importNote && <p className="text-sm text-muted-foreground">{importNote}</p>}
 
           {question ? (
-            <p onClick={() => setSkipTyping(true)} className="text-xl font-medium leading-snug tracking-tight">
+            <p onClick={() => setSkipTyping(true)} className="chat-question text-xl font-medium leading-snug tracking-tight">
               <Typed key={qKey} text={question.text} name={name} skip={skipTyping || reduced} onDone={() => setTypedDone(true)} />
               {infoFor(question.id) && <InfoTip key={`${qKey}:info`} text={infoFor(question.id) ?? ""} />}
             </p>

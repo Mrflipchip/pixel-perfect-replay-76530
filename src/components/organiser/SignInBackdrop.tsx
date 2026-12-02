@@ -10,7 +10,8 @@ const GRAIN = ["#ffd24a", "#ffb02e", "#ff7a1a", "#e85d12", "#5a1e0a", "#fff1c2"]
 
 type Particle = { x: number; y: number; hx: number; hy: number; vx: number; vy: number; r: number; c: string; a: number; p: number };
 
-export function SignInBackdrop() {
+/** `level` is where the wave sits, as a share of the screen height from the top (lower number, more yellow). */
+export function SignInBackdrop({ level = 0.46 }: { level?: number }) {
   const waveRef = useRef<HTMLCanvasElement>(null);
   const grainRef = useRef<HTMLCanvasElement>(null);
 
@@ -49,7 +50,7 @@ export function SignInBackdrop() {
 
     const crest = (x: number, t: number) => {
       // Two slow sine waves, plus a rounded hump that rises under the cursor.
-      const base = h * 0.46 + Math.sin(x / w * Math.PI * 2 + t * 0.9) * h * 0.11 + Math.sin(x / w * Math.PI * 3.3 - t * 0.6) * h * 0.04;
+      const base = h * level + Math.sin(x / w * Math.PI * 2 + t * 0.9) * h * 0.11 + Math.sin(x / w * Math.PI * 3.3 - t * 0.6) * h * 0.04;
       const d = (x - eased.x * w) / (w * 0.18);
       const lift = Math.exp(-d * d) * h * (0.16 + (0.5 - eased.y) * 0.2);
       return base - lift;
@@ -151,7 +152,7 @@ export function SignInBackdrop() {
       document.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, []);
+  }, [level]);
 
   return (
     <div aria-hidden className="signin-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden">

@@ -559,3 +559,67 @@ html:has(.signin-scene) body { background: #000; }
   letter-spacing: -0.03em;
   text-transform: lowercase;
 }
+
+/* Onboarding in the Mangooo brand: the warm grainy wave (SignInBackdrop) behind dark brown text,
+   a cream wordmark on the dark top, Bricolage Grotesque questions and dark brown chips. */
+html:has(.brand-scene),
+html:has(.brand-scene) body { background: #000; }
+.brand-scene {
+  --primary: #fff4dc;
+  --primary-foreground: #2a0f06;
+  --muted-foreground: #6b3416;
+  --border: rgb(42 15 6 / 0.25);
+  --accent-glow: #2a0f06;
+  --popover: #fff8ea;
+  --popover-foreground: #2a0f06;
+}
+.brand-scene { background: #2a0f06; }
+.brand-head { color: #fff4dc; }
+/* From "Talk to your event" down: a dimmed liquid glass sheet over the faint warm wave, set apart by its rounded, lit top edge. */
+.brand-scene .signin-backdrop { opacity: 0.4; }
+.brand-sheet {
+  --primary: #2a0f06;
+  --primary-foreground: #fff4dc;
+  --muted-foreground: rgb(255 244 220 / 0.68);
+  --border: rgb(255 244 220 / 0.2);
+  --accent-glow: #ffc93c;
+  position: relative;
+  border-radius: 2rem 2rem 0 0;
+  background: linear-gradient(170deg, rgb(255 200 120 / 0.16), rgb(255 170 80 / 0.07) 45%, rgb(42 15 6 / 0.25));
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgb(255 240 214 / 0.55), inset 0 0 2.5rem rgb(255 210 150 / 0.08), 0 -1.5rem 3rem rgb(0 0 0 / 0.25);
+}
+.brand-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px 1px 0;
+  background: linear-gradient(180deg, rgb(255 236 200 / 0.6), rgb(255 214 150 / 0.12) 30%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.home-preview { color: #fff4dc; }
+.home-preview-tile { display: inline-flex; align-items: center; gap: 0.375rem; border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.75rem; font-weight: 600; border: 1px dashed rgb(255 244 220 / 0.3); background: rgb(255 244 220 / 0.04); padding: 0.625rem 0.75rem; transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease; }
+.home-preview-tile.is-ready { border: 1px solid #ffc93c; background: #ffc93c; color: #2a0f06; }
+.brand-wordmark .wordmark { color: #fff4dc; font-size: clamp(1.375rem, 1rem + 1.4vw, 2.25rem); }
+.brand-wordmark img { width: clamp(1.75rem, 1.4rem + 1.4vw, 2.75rem); height: auto; }
+.brand-save { background: #fff4dc; color: #2a0f06; }
+.brand-progress { background: rgb(255 244 220 / 0.15); }
+.brand-progress-bar { position: relative; overflow: hidden; border-radius: 0 999px 999px 0; background: linear-gradient(90deg, #e8550f, #ffbf2f); box-shadow: 0 0 12px rgb(255 191 47 / 0.6); }
+/* Each step forward sends a light sweep along the bar, so every answer or click visibly moves it. */
+.brand-progress-sweep { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent); transform: translateX(-100%); animation: brand-sweep 0.9s ease-out; }
+@keyframes brand-sweep { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .brand-progress-sweep { animation: none; display: none; } }
+.brand-scene .chat-question { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.25rem); line-height: 1.1; letter-spacing: -0.02em; }
+/* Answered questions stack upward into the dark top, so each tag carries its own cream backing. */
+.brand-scene .answer-pill { background: rgb(255 244 220 / 0.1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* "Talk to your event" leads the sheet: a display-face title with a short line under it. */
+.brand-scene .chat-head-title { font-family: var(--font-display); font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: var(--primary-foreground); }
+.brand-scene .chat-head-sub { display: block; margin-top: 0.125rem; font-size: 0.8125rem; color: var(--muted-foreground); }
+.brand-scene .chat-head .event-avatar, .brand-scene .chat-head > span:first-child { transform-origin: center; }
+.brand-scene .chat-head > span:first-child { display: inline-flex; padding: 0.375rem; border-radius: 999px; background: rgb(255 244 220 / 0.1); box-shadow: inset 0 1px 0 rgb(255 244 220 / 0.35), 0 0 0 1px rgb(255 244 220 / 0.12); padding: 0.25rem; }

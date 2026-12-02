@@ -491,3 +491,35 @@ export function detectEventLink(text: string): "Luma" | "Eventbrite" | null {
   if (/(^|\.)eventbrite\.[a-z.]+$/.test(host)) return "Eventbrite";
   return null;
 }
+
+/** One part of the event home that onboarding answers unlock, shown while the chat runs. */
+export type HomePreviewItem = { id: string; label: string; unlocked: boolean; hint: string };
+
+/**
+ * What the organiser is building: parts of the event home that light up as answers arrive.
+ * It looks ahead (what each answer unlocks) instead of repeating answers, which the pills already show.
+ * An "Open" answer does not unlock anything, because nothing is known yet.
+ */
+export function homePreview(f: Facts): HomePreviewItem[] {
+  const has = (...keys: FactKey[]) => keys.some((k) => !!f[k] && f[k] !== OPEN);
+  return [
+    { id: "countdown", label: "Countdown", unlocked: has("date"), hint: "Add a date" },
+    { id: "venue", label: "Venue shortlist", unlocked: has("venue", "address", "link", "format"), hint: "Say where" },
+    { id: "guests", label: "Guest list", unlocked: has("guests", "people", "people_range"), hint: "Say who is coming" },
+    { id: "tickets", label: "Tickets and budget", unlocked: has("pricing", "ticket_price", "budget"), hint: "Add pricing" },
+    { id: "invites", label: "Invites and passes", unlocked: has("name") && has("date"), hint: "Name it and date it" },
+    { id: "crew", label: "Crew rota", unlocked: has("help", "volunteers"), hint: "Say what help you need" },
+  ];
+}
+
+/** Each answer moves the bar this much straight away; each chip click a little. */
+export const PROGRESS_NUDGE = { answer: 0.05, click: 0.015 } as const;
+
+/**
+ * The progress bar the organiser sees: it moves the moment they answer or click, before the server replies,
+ * and never goes backwards. Nudges run at most 0.1 ahead of real progress and stop short of full until done.
+ */
+export function nudgeProgress(shown: number, real: number, amount = 0): number {
+  const base = Math.max(shown, real);
+  return Math.min(0.97, Math.max(base, Math.min(base + amount, real + 0.1)));
+}

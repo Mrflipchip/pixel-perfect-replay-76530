@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chipsFor, detectEventLink, countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
+import { nudgeProgress, PROGRESS_NUDGE, homePreview, chipsFor, detectEventLink, countdownLabel, pillValue, splitName, statedGoals, doneLine, fallbackQuestion, isDone, markOpen, mergeFacts, validateQuestion } from "./onboarding.logic";
 
 describe("onboarding rules", () => {
   it("fallback follows the fixed order and skips known facts", () => {
@@ -119,5 +119,53 @@ describe("event type chips", () => {
     expect(spec.chips.length).toBeGreaterThan(10);
     expect(spec.key).toBe("kind");
     expect(spec.multi).toBe(false);
+  });
+});
+
+describe("homePreview", () => {
+  const unlocked = (f: Parameters<typeof homePreview>[0]) => homePreview(f).filter((i) => i.unlocked).map((i) => i.id);
+
+  it("starts with everything still to unlock", () => {
+    expect(unlocked({})).toEqual([]);
+    expect(homePreview({})).toHaveLength(6);
+  });
+
+  it("unlocks parts from the answers that feed them", () => {
+    expect(unlocked({ date: "2026-12-10" })).toEqual(["countdown"]);
+    expect(unlocked({ venue: "Shoreditch Town Hall", people: "250" })).toEqual(["venue", "guests"]);
+    expect(unlocked({ name: "Founders Night", date: "2026-12-10" })).toEqual(["countdown", "invites"]);
+    expect(unlocked({ budget: "5000", help: "Door staff" })).toEqual(["tickets", "crew"]);
+  });
+
+  it("does not unlock the guest list from where the event is listed", () => {
+    expect(unlocked({ source: "Neither" })).toEqual([]);
+  });
+
+  it("does not count an Open answer as known", () => {
+    expect(unlocked({ date: "Open", venue: "Open", name: "Open" })).toEqual([]);
+  });
+});
+
+describe("nudgeProgress", () => {
+  it("moves forward straight away on an answer", () => {
+    expect(nudgeProgress(0.2, 0.2, PROGRESS_NUDGE.answer)).toBeCloseTo(0.25);
+  });
+
+  it("never goes backwards when the server reports less", () => {
+    expect(nudgeProgress(0.4, 0.3)).toBeCloseTo(0.4);
+  });
+
+  it("follows real progress when it jumps ahead", () => {
+    expect(nudgeProgress(0.25, 0.5)).toBeCloseTo(0.5);
+  });
+
+  it("stays within 0.1 of real progress however many clicks", () => {
+    let shown = 0.2;
+    for (let i = 0; i < 50; i++) shown = nudgeProgress(shown, 0.2, PROGRESS_NUDGE.click);
+    expect(shown).toBeCloseTo(0.3);
+  });
+
+  it("stops short of full", () => {
+    expect(nudgeProgress(0.95, 0.95, PROGRESS_NUDGE.answer)).toBeLessThan(1);
   });
 });
