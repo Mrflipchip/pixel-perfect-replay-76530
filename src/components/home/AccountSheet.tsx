@@ -28,9 +28,9 @@ function Avatar({ name, size = "sm" }: { name: string; size?: "sm" | "lg" }) {
  * The organiser's name with an arrow, small, in the bottom left corner (top of the page on phones), the way Notion does it.
  * Only the name shows, never the email. Profile, settings and their events open from the menu above it.
  */
-export function AccountMenu({ name, org, eventName, dark, eventsHref, newEventHref, onOpen, onDone, className, side = "top" }: {
+export function AccountMenu({ name, org, eventName, dark, eventsHref, newEventHref, onOpen, onDone, className, textClassName, side = "top" }: {
   name: string; org: string; eventName: string; dark: boolean; eventsHref: string | null; newEventHref: string | null;
-  onOpen: (p: AccountPage) => void; onDone: Notify; className?: string; side?: "top" | "bottom";
+  onOpen: (p: AccountPage) => void; onDone: Notify; className?: string; textClassName?: string | undefined; side?: "top" | "bottom";
 }) {
   const [open, setOpen] = useState(false);
   const item = "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] hover:bg-muted";
@@ -40,10 +40,10 @@ export function AccountMenu({ name, org, eventName, dark, eventsHref, newEventHr
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger asChild>
-        <button aria-label={`${name}, open account menu`} className={cn("flex max-w-[13rem] items-center gap-2 rounded-md px-1.5 py-1 text-[13px] font-medium hover:bg-muted data-[state=open]:bg-muted", className)}>
+        <button aria-label={`${name}, open account menu`} title={name} className={cn("flex max-w-[13rem] items-center gap-2 rounded-md px-1.5 py-1 text-[13px] font-medium hover:bg-muted data-[state=open]:bg-muted", className)}>
           <span className="flex size-5 shrink-0 items-center justify-center rounded rim text-[10px] font-semibold">{initialsOf(name).slice(0, 1)}</span>
-          <span className="min-w-0 truncate">{name}</span>
-          <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
+          <span className={cn("min-w-0 truncate", textClassName)}>{name}</span>
+          <ChevronsUpDown className={cn("size-3.5 shrink-0 text-muted-foreground", textClassName)} />
         </button>
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal>

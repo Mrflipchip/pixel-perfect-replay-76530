@@ -127,7 +127,7 @@ const TAB_ICONS: Record<HomeTab, LucideIcon> = { Overview: LayoutDashboard, Time
 /**
  * Tabs down the left side of event home, at every width: a full sidebar from tablet width up, a slim strip of icons on a phone.
  * Each tab is its own page, and the event's other pages sit below them, so everything about the event is one click away.
- * The account menu sits at the foot on a wide screen, where it lives on the home anyway.
+ * The account menu sits at the foot, far left, at every width, as Notion keeps it.
  */
 export function SideTabs({ eventName, tabs, value, onChange, pages, onTalk, footer }: {
   eventName: string; tabs: HomeTab[]; value: HomeTab | null; onChange: (t: HomeTab) => void;
@@ -166,7 +166,7 @@ export function SideTabs({ eventName, tabs, value, onChange, pages, onTalk, foot
           </ul>
         </div>
       </nav>
-      <div className="hidden border-t px-3 py-2.5 lg:block">{footer}</div>
+      <div className="border-t px-2 py-2.5 md:px-3">{footer}</div>
     </aside>
   );
 }

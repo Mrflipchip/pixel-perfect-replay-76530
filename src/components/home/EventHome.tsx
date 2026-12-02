@@ -154,8 +154,8 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   ];
 
   const day = new Date(`${event.date}T00:00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-  const accountMenu = (className: string, side: "top" | "bottom") => (
-    <AccountMenu name={me.name} org={me.org} eventName={event.name} dark={dark} eventsHref={preview ? null : "/events"} newEventHref={preview ? null : "/onboarding"} onOpen={setAccount} onDone={toast.show} className={className} side={side} />
+  const accountMenu = (className: string, side: "top" | "bottom", textClassName?: string) => (
+    <AccountMenu name={me.name} org={me.org} eventName={event.name} dark={dark} eventsHref={preview ? null : "/events"} newEventHref={preview ? null : "/onboarding"} onOpen={setAccount} onDone={toast.show} className={className} textClassName={textClassName} side={side} />
   );
 
   return (
@@ -163,7 +163,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
       <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            {accountMenu("lg:hidden -ml-1.5 mb-2", "bottom")}
+            {!sideTabs && accountMenu("lg:hidden -ml-1.5 mb-2", "bottom")}
             <h1 className="text-[30px] font-extrabold leading-tight tracking-normal break-words">{event.name}</h1>
             <p className="text-[13px] text-muted-foreground">Sample event</p>
           </div>
@@ -204,7 +204,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
             { name: "Door scanner", run: () => goTo("door") },
           ]}
           onTalk={() => window.dispatchEvent(new CustomEvent(OPEN_TALK_EVENT))}
-          footer={accountMenu("", "top")}
+          footer={accountMenu("w-full max-w-none justify-center md:justify-start", "top", "hidden md:inline")}
         />
       ) : <div className="fixed bottom-3 left-3 z-[46] hidden lg:block">{accountMenu("", "top")}</div>}
       <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, files, openFile, openSponsors, openCrew, programme, openProgramme, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink, tucked: tabbed }} />
