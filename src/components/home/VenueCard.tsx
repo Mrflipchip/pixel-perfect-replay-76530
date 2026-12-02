@@ -5,6 +5,7 @@ import { Clock, Globe, Mail, MapPin, Navigation, Search, Users } from "lucide-re
 import { type VenueDetail, gbp, mapboxToken, moneySign } from "@/lib/event-home";
 import { MapboxMap } from "./MapboxMap";
 import { PhotoPin } from "./PhotoPin";
+import { TILE_CREDIT, tileUrl, tileView } from "@/lib/map-tiles";
 import { cn } from "@/lib/utils";
 
 type Notify = (t: string, undo?: () => void) => void;
@@ -41,7 +42,7 @@ export function VenueCard({ venues, picked, onPick, onDone, dark = false, onFind
       <div className="surface overflow-hidden rounded-lg sm:grid sm:grid-cols-[1.05fr_1fr]">
         {live && MAPBOX_TOKEN
           ? <MapboxMap token={MAPBOX_TOKEN} venues={venues} active={v.name} picked={picked} dark={dark} onSelect={setActive} onFail={() => setMapFailed(true)} />
-          : <SampleMap venues={venues} active={v.name} picked={picked} onSelect={setActive} />}
+          : <SampleMap venues={venues} active={v.name} picked={picked} onSelect={setActive} dark={dark} />}
         <AnimatePresence mode="wait">
           <motion.div key={v.name} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="min-w-0 p-4">
             <div className="-mx-4 -mt-4 mb-3 flex snap-x gap-1.5 overflow-x-auto px-4 pt-4">
@@ -99,26 +100,32 @@ function Small({ icon, label, onClick }: { icon: React.ReactNode; label: string;
   );
 }
 
-/** A drawn map of the area so the preview needs no map service. Pins sit at each venue. */
-export function SampleMap({ venues, active, picked, onSelect }: { venues: VenueDetail[]; active: string; picked: string | null; onSelect: (n: string) => void }) {
+/** A street map of the venues' real area with no map key: plain map tiles, pins at each venue's real spot. The drawn streets sit underneath in case the tiles can't load. */
+export function SampleMap({ venues, active, picked, onSelect, dark = false }: { venues: VenueDetail[]; active: string; picked: string | null; onSelect: (n: string) => void; dark?: boolean }) {
+  const view = tileView(venues);
   return (
     <div className="eh-map relative aspect-[4/3] min-h-64 overflow-hidden sm:aspect-auto">
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full">
-        <rect x="8" y="40" width="18" height="14" rx="3" style={{ fill: "var(--map-park)" }} />
-        <rect x="62" y="64" width="22" height="12" rx="3" style={{ fill: "var(--map-park)" }} />
-        <path d="M-5 62 C 20 52, 35 70, 55 60 S 85 50, 105 58" style={{ stroke: "var(--map-water)" }} strokeWidth="7" fill="none" />
         {[["0 22", "100 26"], ["0 85", "100 80"], ["30 0", "36 100"], ["64 0", "58 100"], ["0 45", "100 38"], ["85 0", "90 100"]].map(([a, b]) => (
           <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--map-road)" }} strokeWidth="1.6" fill="none" />
         ))}
-        {[["10 0", "18 100"], ["0 10", "100 14"], ["46 0", "50 100"], ["0 70", "100 72"]].map(([a, b]) => (
-          <path key={a} d={`M${a} L${b}`} style={{ stroke: "var(--map-road)" }} strokeWidth="0.7" fill="none" opacity="0.9" />
-        ))}
       </svg>
-      {venues.map((v) => (
-        <button key={v.name} type="button" onClick={() => onSelect(v.name)} aria-label={`${v.area}, ${v.name}`} className="eh-pin-button absolute -translate-x-1/2 -translate-y-full" style={{ left: `${v.x}%`, top: `${v.y}%`, zIndex: v.name === active ? 3 : v.name === picked ? 2 : 1 }}>
-          <PhotoPin venue={v} on={v.name === active} picked={v.name === picked} />
-        </button>
-      ))}
+      {view ? (
+        <div className="absolute left-1/2 top-1/2" style={{ width: view.width, height: view.height, transform: "translate(-50%, -50%)" }}>
+          {view.tiles.map((t) => (
+            <img key={t.key} src={tileUrl(t, view.zoom, dark)} alt="" aria-hidden draggable={false} loading="eager" className="absolute select-none" style={{ left: t.left, top: t.top, width: 256, height: 256, maxWidth: "none" }} onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
+          ))}
+          {venues.map((v) => {
+            const at = view.place(v);
+            return (
+              <button key={v.name} type="button" onClick={() => onSelect(v.name)} aria-label={`${v.area}, ${v.name}`} className="eh-pin-button absolute -translate-x-1/2 -translate-y-full" style={{ left: at.left, top: at.top, zIndex: v.name === active ? 3 : v.name === picked ? 2 : 1 }}>
+                <PhotoPin venue={v} on={v.name === active} picked={v.name === picked} />
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+      <span className="pointer-events-none absolute bottom-1 right-1.5 z-[4] rounded bg-background/80 px-1 text-[10px] text-muted-foreground">{TILE_CREDIT}</span>
     </div>
   );
 }
