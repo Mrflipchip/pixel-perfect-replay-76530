@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/onboarding/ChatPanel";
 import { HomePreview } from "@/components/onboarding/HomePreview";
+import { SignInBackdrop } from "@/components/organiser/SignInBackdrop";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookmarkCheck } from "lucide-react";
@@ -143,6 +144,7 @@ function Onboarding() {
 
   return (
     <main className="chat-theme brand-scene relative isolate flex h-dvh flex-col text-primary-foreground">
+      <SignInBackdrop level={0.62} />
       <div role="progressbar" aria-label="Progress" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} className="brand-progress h-1">
         <div className="brand-progress-bar h-full transition-[width] duration-500 ease-out" style={{ width: `${pct}%` }} />
       </div>

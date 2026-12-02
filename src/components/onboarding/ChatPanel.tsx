@@ -227,11 +227,14 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
 
   return (
     <div className="flex h-full flex-col text-primary-foreground">
-      <div className="chat-head flex items-center gap-3 px-5 pb-3 pt-4">
+      <div className="chat-head flex items-center gap-3 px-5 pb-3 pt-5">
         <span key={question?.id ?? "done"} className={cn(!loading && question && !reduced && "animate-hop")}>
           <EventAvatar state={loading ? "working" : question ? "default" : "sleeping"} reduced={reduced} />
         </span>
-        <span className="text-sm text-muted-foreground">Talk to your event</span>
+        <span className="chat-head-text flex flex-col">
+          <span className="chat-head-title text-sm text-muted-foreground">Talk to your event</span>
+          <span className="chat-head-sub hidden">Answer a few quick questions and your event home builds itself</span>
+        </span>
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
