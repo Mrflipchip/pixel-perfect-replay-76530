@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { LAYOUT_OPTIONS, type HomeLayout, type HomeTab } from "@/lib/home-layout";
 import { EASE_OUT } from "./parts";
 import { cn } from "@/lib/utils";
-import { CalendarClock, FileText, HandHeart, LayoutDashboard, ListChecks, MapPin, Sparkle, Target, Users, Wallet, type LucideIcon } from "lucide-react";
+import * as PopoverPrimitive from "@radix-ui/react-popover";
+import { Check, PanelBottom, PanelLeft, PanelTop, CalendarClock, FileText, HandHeart, LayoutDashboard, ListChecks, MapPin, Sparkle, Target, Users, Wallet, type LucideIcon } from "lucide-react";
 
 /** A tiny drawing of each layout, so the choice reads at a glance. */
 function Sketch({ id }: { id: HomeLayout }) {
@@ -164,5 +165,40 @@ export function SideTabs({ eventName, tabs, value, onChange, pages, onTalk, foot
       </nav>
       <div className="border-t px-3 py-2.5">{footer}</div>
     </aside>
+  );
+}
+
+const LAYOUT_ICONS: Record<HomeLayout, LucideIcon> = { tabs: PanelLeft, top: PanelTop, bar: PanelBottom };
+
+/** A small button beside the light and dark switch: change how event home is laid out at any time. */
+export function LayoutMenu({ value, onChange, dark }: { value: HomeLayout | null; onChange: (l: HomeLayout) => void; dark: boolean }) {
+  const [open, setOpen] = useState(false);
+  const Current = LAYOUT_ICONS[value ?? "bar"];
+  return (
+    <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
+      <PopoverPrimitive.Trigger asChild>
+        <button type="button" aria-label="Change layout" title="Change layout" className="flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground data-[state=open]:text-foreground">
+          <Current className="size-4" />
+        </button>
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Content align="end" sideOffset={6} className={cn("quiet z-50 w-64 rounded-lg border bg-background p-1.5 text-foreground shadow-lg", dark && "dim")}>
+          <p className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium text-muted-foreground">Layout</p>
+          <div role="radiogroup" aria-label="Layout">
+            {LAYOUT_OPTIONS.map((o) => {
+              const Icon = LAYOUT_ICONS[o.id];
+              const on = value === o.id;
+              return (
+                <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => { onChange(o.id); setOpen(false); }} className="flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] hover:bg-muted">
+                  <Icon className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="flex-1">{o.title}</span>
+                  {on && <Check className="size-3.5 shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   );
 }

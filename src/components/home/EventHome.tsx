@@ -20,7 +20,7 @@ import { CrewSheet, ROLE_ICON } from "./CrewSheet";
 import { ProgrammeCard, ProgrammeSheet } from "./ProgrammeSheet";
 import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
-import { LayoutChoice, HomeTabs, SideTabs } from "./LayoutChoice";
+import { LayoutChoice, LayoutMenu, HomeTabs, SideTabs } from "./LayoutChoice";
 import { OPEN_TALK_EVENT } from "./NotchToolbar";
 import { homeTabs, tabFor, usesTabs, type HomeLayout, type HomeTab } from "@/lib/home-layout";
 import { loadEventHue, saveEventHue } from "@/hooks/use-event-colour";
@@ -169,6 +169,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
           </div>
           <div className="flex items-center gap-2">
             <Segmented value={phase} options={PHASES} onChange={setPhase} />
+            <LayoutMenu value={homeLayout} onChange={(l) => { setHomeLayout(l); window.scrollTo({ top: 0 }); }} dark={dark} />
             <button onClick={() => setDark((d) => !d)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} className="flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>
           </div>
         </header>
