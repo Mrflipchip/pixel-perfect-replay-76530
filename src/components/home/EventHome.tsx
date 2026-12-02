@@ -20,7 +20,7 @@ import { CrewSheet, ROLE_ICON } from "./CrewSheet";
 import { ProgrammeCard, ProgrammeSheet } from "./ProgrammeSheet";
 import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
-import { LayoutChoice, HomeTabs } from "./LayoutChoice";
+import { LayoutChoice, HomeTabs, SideTabs } from "./LayoutChoice";
 import { OPEN_TALK_EVENT } from "./NotchToolbar";
 import { homeTabs, tabFor, type HomeLayout, type HomeTab } from "@/lib/home-layout";
 import { loadEventHue, saveEventHue } from "@/hooks/use-event-colour";
@@ -56,7 +56,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   // The colour is kept, so it carries onto every other page of the event.
   useEffect(() => { setHueRaw(loadEventHue()); }, []);
   const setHue = (h: EventHue) => { setHueRaw(h); saveEventHue(h); };
-  // Tabs across the top or the bar at the bottom: asked once, then kept, and changeable in Settings.
+  // Tabs on the left or the bar at the bottom: asked once, then kept, and changeable in Settings.
   const [homeLayout, setHomeLayoutRaw] = useState<HomeLayout | null>(null);
   const [askLayout, setAskLayout] = useState(false);
   useEffect(() => { const l = loadHomeLayout(); setHomeLayoutRaw(l); setAskLayout(!l); }, []);
@@ -142,7 +142,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
     { name: "Door scanner", kind: "Page", run: () => goTo("door") },
     { name: dark ? "Switch to light mode" : "Switch to dark mode", kind: "Action", run: () => setDark((d) => !d) },
     { name: "Copy event link", kind: "Action", run: copyLink },
-    { name: tabbed ? "Switch to the bar at the bottom" : "Switch to tabs across the top", kind: "Action", run: () => setHomeLayout(tabbed ? "bar" : "tabs") },
+    { name: tabbed ? "Switch to the bar at the bottom" : "Switch to tabs on the left", kind: "Action", run: () => setHomeLayout(tabbed ? "bar" : "tabs") },
     { name: "Change layout", kind: "Account", run: () => setAccount("settings") },
     { name: "Your profile", kind: "Account", run: () => setAccount("profile") },
     { name: "Settings", kind: "Account", run: () => setAccount("settings") },
@@ -156,7 +156,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   );
 
   return (
-    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim")}>
+    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", tabbed && "lg:pl-60")}>
       <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -184,7 +184,25 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
       <CrewSheet open={crewOpen} onClose={() => setCrewOpen(false)} event={event} crew={crew} setCrew={setCrew} onDone={toast.show} signupLink={crewSignup} />
       <SponsorsSheet open={sponsorsOpen} onClose={() => setSponsorsOpen(false)} event={event} people={guests} setPeople={setGuests} deck={files.find((f) => f.group === "Sponsor decks") ?? null} openFile={openFile} openPerson={(id) => { setSponsorsOpen(false); openPeople("sponsors", id); }} onDone={toast.show} />
       <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} layout={homeLayout} setLayout={setHomeLayout} onDone={toast.show} />
-      <div className="fixed bottom-3 left-3 z-[46] hidden lg:block">{accountMenu("", "top")}</div>
+      {tabbed ? (
+        <SideTabs
+          eventName={event.name}
+          tabs={homeTabs(order)}
+          value={phase === "before" ? tab : null}
+          onChange={(t) => { setPhase("before"); setTab(t); window.scrollTo({ top: 0 }); }}
+          pages={[
+            { name: "All people", run: () => openPeople("everyone", null, "table") },
+            { name: "Sponsors", run: openSponsors },
+            { name: "Programme", run: openProgramme },
+            { name: "Crew", run: openCrew },
+            { name: "Find a venue", run: () => goTo("venues") },
+            { name: "Email centre", run: () => goTo("emails") },
+            { name: "Door scanner", run: () => goTo("door") },
+          ]}
+          onTalk={() => window.dispatchEvent(new CustomEvent(OPEN_TALK_EVENT))}
+          footer={accountMenu("", "top")}
+        />
+      ) : <div className="fixed bottom-3 left-3 z-[46] hidden lg:block">{accountMenu("", "top")}</div>}
       <TalkDock event={event} onDone={toast.show} ctx={{ event, now, pulse: PULSE, people: guests, picked, milestones, files, openFile, openSponsors, openCrew, programme, openProgramme, jump, openPeople }} notch={{ items: notchItems, phaseLabel: PHASES[phaseAt]?.label ?? "", onPrev: () => stepPhase(-1), onNext: () => stepPhase(1), onCopy: copyLink, tucked: tabbed }} />
       <LayoutChoice open={askLayout} initial={homeLayout} onChoose={setHomeLayout} />
       {toast.node}

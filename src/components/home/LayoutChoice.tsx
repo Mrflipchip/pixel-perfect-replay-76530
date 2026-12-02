@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { LAYOUT_OPTIONS, type HomeLayout, type HomeTab } from "@/lib/home-layout";
 import { EASE_OUT } from "./parts";
 import { cn } from "@/lib/utils";
-import { Sparkle } from "lucide-react";
+import { CalendarClock, FileText, HandHeart, LayoutDashboard, ListChecks, MapPin, Sparkle, Target, Users, Wallet, type LucideIcon } from "lucide-react";
 
 /** A tiny drawing of each layout, so the choice reads at a glance. */
 function Sketch({ id }: { id: HomeLayout }) {
@@ -11,16 +11,20 @@ function Sketch({ id }: { id: HomeLayout }) {
   return (
     <div aria-hidden className="flex h-24 flex-col gap-1.5 rounded-md border bg-card p-2.5">
       {id === "tabs" ? (
-        <>
-          <div className="flex gap-1.5 border-b pb-1.5">
-            <span className="h-1.5 w-7 rounded-[2px] bg-foreground/70" />
-            <span className={cn("h-1.5 w-6", bar)} />
-            <span className={cn("h-1.5 w-6", bar)} />
-            <span className={cn("h-1.5 w-5", bar)} />
+        <div className="flex h-full gap-2">
+          <div className="flex w-7 shrink-0 flex-col gap-1.5 border-r pr-1.5">
+            <span className="h-1.5 w-full rounded-[2px] bg-foreground/70" />
+            <span className={cn("h-1.5 w-full", bar)} />
+            <span className={cn("h-1.5 w-4/5", bar)} />
+            <span className={cn("h-1.5 w-full", bar)} />
+            <span className={cn("h-1.5 w-3/5", bar)} />
           </div>
-          <div className="h-8 rounded-[3px] bg-muted" />
-          <div className={cn("h-1.5 w-2/3", bar)} />
-        </>
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="h-8 rounded-[3px] bg-muted" />
+            <div className={cn("h-1.5 w-2/3", bar)} />
+            <div className={cn("h-1.5 w-1/2", bar)} />
+          </div>
+        </div>
       ) : (
         <>
           <div className="h-6 rounded-[3px] bg-muted" />
@@ -78,10 +82,10 @@ export function LayoutChoice({ open, initial, onChoose }: { open: boolean; initi
   );
 }
 
-/** Tabs across the top of event home. Each one opens that part of the event on its own. */
+/** On a phone the side tabs don't fit, so they sit in a row across the top instead. */
 export function HomeTabs({ tabs, value, onChange, onTalk }: { tabs: HomeTab[]; value: HomeTab; onChange: (t: HomeTab) => void; onTalk: () => void }) {
   return (
-    <nav aria-label="Event sections" className="sticky top-0 z-30 -mx-4 mb-6 border-b bg-card/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/75">
+    <nav aria-label="Event sections" className="sticky top-0 z-30 -mx-4 mb-6 border-b lg:hidden bg-card/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/75">
       <div className="flex items-center gap-2">
       <div role="tablist" className="-mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => (
@@ -103,5 +107,51 @@ export function HomeTabs({ tabs, value, onChange, onTalk }: { tabs: HomeTab[]; v
       </button>
       </div>
     </nav>
+  );
+}
+
+const TAB_ICONS: Record<HomeTab, LucideIcon> = { Overview: LayoutDashboard, Timeline: ListChecks, Programme: CalendarClock, People: Users, Crew: HandHeart, Targets: Target, Venue: MapPin, Money: Wallet, Files: FileText };
+
+/**
+ * Tabs down the left side of event home on a wide screen. Each tab is its own page, and the event's other pages sit below them,
+ * so everything about the event is one click away. The account menu sits at the foot, where it lives on the home anyway.
+ */
+export function SideTabs({ eventName, tabs, value, onChange, pages, onTalk, footer }: {
+  eventName: string; tabs: HomeTab[]; value: HomeTab | null; onChange: (t: HomeTab) => void;
+  pages: { name: string; run: () => void }[]; onTalk: () => void; footer: ReactNode;
+}) {
+  const row = "relative flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-left text-[13px] transition-colors";
+  return (
+    <aside aria-label="Event sections" className="fixed inset-y-0 left-0 z-[45] hidden w-60 flex-col border-r bg-background lg:flex">
+      <p className="truncate px-5 pb-3 pt-6 text-[13px] font-semibold">{eventName}</p>
+      <div className="px-3">
+        <button type="button" onClick={onTalk} className="group flex h-8 w-full items-center gap-2 rounded-md border bg-card px-2.5 text-[13px]">
+          <Sparkle className="size-3.5 shrink-0" /><span className="glow-text truncate">Talk to your event</span><kbd className="ml-auto rounded border px-1 text-[10px] text-muted-foreground">/</kbd>
+        </button>
+      </div>
+      <nav className="mt-4 min-h-0 flex-1 overflow-y-auto px-3 pb-3">
+        <ul role="tablist" aria-orientation="vertical" className="flex flex-col gap-0.5">
+          {tabs.map((t) => {
+            const Icon = TAB_ICONS[t];
+            const on = value === t;
+            return (
+              <li key={t}>
+                <button type="button" role="tab" aria-selected={on} onClick={() => onChange(t)} className={cn(row, on ? "font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
+                  {on && <motion.span layoutId="side-tab-pill" className="absolute inset-0 -z-10 rounded-md bg-muted" transition={{ duration: 0.25, ease: EASE_OUT }} />}
+                  <Icon className="size-4 shrink-0" />{t}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mb-1 mt-5 px-2.5 text-[11px] font-medium text-muted-foreground">Pages</p>
+        <ul className="flex flex-col gap-0.5">
+          {pages.map((pg) => (
+            <li key={pg.name}><button type="button" onClick={pg.run} className={cn(row, "text-muted-foreground hover:bg-muted hover:text-foreground")}>{pg.name}</button></li>
+          ))}
+        </ul>
+      </nav>
+      <div className="border-t px-3 py-2.5">{footer}</div>
+    </aside>
   );
 }
