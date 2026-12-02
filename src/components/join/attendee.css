@@ -6,7 +6,7 @@
   --shadow:0 0 0 1px oklch(0 0 0 / .06),0 1px 2px -1px oklch(0 0 0 / .06),0 2px 4px 0 oklch(0 0 0 / .04);
   --rim-metal:linear-gradient(in oklab 160deg,#fff 0%,#b7b9c1 26%,#f7f7f9 48%,#9a9ca5 72%,#e3e4e8 100%);
   --rim-dark:linear-gradient(in oklab,#3a3a3d,#151517);--rim-pale:linear-gradient(#fff,#f6f6f7);
-  font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--fg);color-scheme:light}
+  font-family:Arimo,system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:var(--fg);color-scheme:light}
 @media (prefers-color-scheme:dark){
   .att,.att-toast{--page:oklch(.155 0 0);--surface:oklch(.205 0 0);--soft:oklch(.255 0 0);--fg:oklch(.96 0 0);--muted:oklch(.7 0 0);--line:oklch(.3 0 0);
     --ok:oklch(.74 .15 150);--ok-soft:oklch(.74 .15 150 / .16);--bad:oklch(.72 .16 25);

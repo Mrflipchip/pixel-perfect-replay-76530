@@ -16,7 +16,7 @@ His rules on the design system PDF (named "Evelogy" at the time): "anything that
 
 ## Tokens (in `.quiet`, `src/styles.css`)
 - Root: add `className="quiet"` (and `quiet dim` for dark mode) on the page wrapper.
-- `--radius: 0.5rem`. Base font size 14px, letter spacing -0.006em, font Geist.
+- `--radius: 0.5rem`. Base font size 14px, letter spacing -0.006em, text in Arimo and main headings in Bricolage Grotesque (self hosted in `public/fonts`). The wordmark alone uses Fraunces.
 - Greys from oklch(1 0 0) page to oklch(0.21 0 0) text; muted text oklch(0.54 0 0); hairline border oklch(0.915 0 0).
 - One accent: indigo, `--primary` oklch(0.51 0.15 272). Use it sparingly. Most "primary" actions are the black `rim` button, not indigo, so avoid `bg-primary` and `text-primary` for ordinary buttons.
 - Dark mode `.quiet.dim`: near black page oklch(0.205 0 0), raised grey surfaces, the accent lifted to oklch(0.62 0.16 272).
