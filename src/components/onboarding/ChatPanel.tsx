@@ -229,7 +229,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
 
   const outline = "border-primary-foreground/60 text-primary-foreground hover:border-primary-foreground";
   const solid = "border-accent-glow bg-accent-glow text-primary";
-  const chipBase = "inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-glow";
+  const chipBase = "answer-chip inline-flex items-center gap-1.5 rounded-lg border px-3.5 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-glow";
   const pop = (i: number) => ({
     initial: reduced ? false : { opacity: 0, y: 6, scale: 0.9 },
     animate: { opacity: 1, y: 0, scale: 1 },
@@ -264,7 +264,9 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
 
       <div data-tip-bounds className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
         <div className="flex min-h-full flex-col justify-end gap-4 [&>*]:shrink-0">
-          {aside && <div className="mb-auto pb-2">{aside}</div>}
+          {aside && <div className="pb-2">{aside}</div>}
+          {/* Equal space above and below the question keeps it near the middle of the screen. */}
+          {aside && <div aria-hidden className="chat-spacer grow" />}
           <AnswerPills facts={facts} newest={newest} highlight={modify} editing={editing} onEdit={onEdit} />
 
           {importNote && <p className="text-sm text-muted-foreground">{importNote}</p>}
@@ -361,6 +363,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
           )}
 
           {!question && !loading && <SummaryCard facts={facts} onModify={() => setModify(true)} />}
+          {aside && <div aria-hidden className="chat-spacer grow" />}
         </div>
       </div>
 

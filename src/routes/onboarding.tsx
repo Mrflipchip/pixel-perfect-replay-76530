@@ -3,9 +3,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { ChatPanel } from "@/components/onboarding/ChatPanel";
 import { HomePreview } from "@/components/onboarding/HomePreview";
+import { ArrowLink } from "@/components/brand/ArrowLink";
 import { SignInBackdrop } from "@/components/organiser/SignInBackdrop";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookmarkCheck } from "lucide-react";
 import { clearOnboardingFiles, loadImportedEventId, saveFacts, saveImportedEventId, savePendingSave } from "@/lib/event-store";
 import { useOrganiser } from "@/hooks/use-organiser";
@@ -169,9 +170,7 @@ function Onboarding() {
             <BookmarkCheck className="h-4 w-4" /> Save your event
           </button>
         ) : (
-          <Link to={who.status === "signed-in" ? "/events" : "/dashboard"} className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm opacity-80 hover:opacity-100">
-            {who.status === "signed-in" ? "Your events" : "Skip to your event"} <ArrowRight className="h-4 w-4" />
-          </Link>
+          <ArrowLink to={who.status === "signed-in" ? "/events" : "/dashboard"}>{who.status === "signed-in" ? "Your events" : "Skip to your event"}</ArrowLink>
         )}
         </div>
       </div>

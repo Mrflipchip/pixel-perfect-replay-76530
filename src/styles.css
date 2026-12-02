@@ -614,7 +614,7 @@ html:has(.brand-scene) body { background: #000; }
 .brand-progress-sweep { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent); transform: translateX(-100%); animation: brand-sweep 0.9s ease-out; }
 @keyframes brand-sweep { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .brand-progress-sweep { animation: none; display: none; } }
-.brand-scene .chat-question { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 1.15rem + 1.3vw, 2.25rem); line-height: 1.1; letter-spacing: -0.02em; }
+.brand-scene .chat-question { font-family: var(--font-display); font-weight: 700; font-size: clamp(2rem, 1.35rem + 2.2vw, 3.25rem); line-height: 1.1; letter-spacing: -0.02em; }
 /* Answered questions stack upward into the dark top, so each tag carries its own cream backing. */
 .brand-scene .answer-pill { background: rgb(255 244 220 / 0.1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 
@@ -623,3 +623,14 @@ html:has(.brand-scene) body { background: #000; }
 .brand-scene .chat-head-sub { display: block; margin-top: 0.125rem; font-size: 0.8125rem; color: var(--muted-foreground); }
 .brand-scene .chat-head .event-avatar, .brand-scene .chat-head > span:first-child { transform-origin: center; }
 .brand-scene .chat-head > span:first-child { display: inline-flex; padding: 0.375rem; border-radius: 999px; background: rgb(255 244 220 / 0.1); box-shadow: inset 0 1px 0 rgb(255 244 220 / 0.35), 0 0 0 1px rgb(255 244 220 / 0.12); padding: 0.25rem; }
+
+/* Answer buttons read clearly on the glass: solid cream with dark text; "Not sure" stays a quieter dashed outline; a pick turns mango. */
+.brand-scene .answer-chip { font-size: 0.9375rem; font-weight: 600; padding: 0.6rem 1rem; transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease; }
+.brand-scene .answer-chip:not(.bg-accent-glow):not(.border-dashed) { background: #fff4dc; color: #2a0f06; border-color: #fff4dc; box-shadow: 0 2px 10px rgb(0 0 0 / 0.18); }
+.brand-scene .answer-chip:not(.bg-accent-glow):not(.border-dashed):hover { transform: translateY(-1px); background: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.25); }
+.brand-scene .answer-chip.border-dashed { background: transparent; color: #fff4dc; border-color: rgb(255 244 220 / 0.5); }
+.brand-scene .answer-chip.bg-accent-glow { box-shadow: 0 0 0 2px rgb(255 201 60 / 0.35), 0 4px 14px rgb(0 0 0 / 0.2); }
+/* Skip to your event: the sign in button's arrow and ripple, in cream on the dark band. */
+.brand-head .arrow-link { background: #fff4dc; color: #2a0f06; }
+.brand-head { --primary: #fff4dc; --signin-button-shadow: 0 6px 18px rgb(0 0 0 / 0.35); }
+@media (prefers-reduced-motion: reduce) { .brand-scene .answer-chip:hover { transform: none; } }
