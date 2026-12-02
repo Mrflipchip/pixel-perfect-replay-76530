@@ -8,6 +8,7 @@ import { fetchEventPoster } from "@/lib/event-poster.functions";
 import { fetchEventPage } from "@/lib/event-page.functions";
 import { validateEventPage } from "@/lib/event-page";
 import { matchImportedPoster } from "@/hooks/use-event-colour";
+import { keepOnboardingPoster } from "@/hooks/use-event-home";
 import { linkOnboardingEvent } from "@/lib/onboarding-import.functions";
 import { MAX_BYTES, MAX_ROWS, parseCsv, mapLumaRows, venueLine, validateLumaUrl } from "@/lib/luma-import";
 import { parseEventbriteCsv, mapEventbriteRows, validateEventbriteLink, type EventbriteResult } from "@/lib/eventbrite-import";
@@ -108,7 +109,7 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
       const facts = importedEventFacts(source, { ...form, link });
       setEventId(r.eventId); setSavedFacts(facts); onSaved(r.eventId, facts);
       // The event colour follows the event's own poster unless the organiser picks one by hand.
-      if (link) void fetchPoster({ data: { url: link } }).then((p) => matchImportedPoster(p.dataUrl)).catch(() => {});
+      if (link) void fetchPoster({ data: { url: link } }).then((p) => { keepOnboardingPoster(p.dataUrl); return matchImportedPoster(p.dataUrl); }).catch(() => {});
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save the event. Try again."); }
     finally { setBusy(false); }
   }

@@ -42,6 +42,7 @@ TanStack Start, React, Tailwind v4, shadcn/ui, framer motion. Backend is Lovable
 - Master dashboard for the Mangooo team: numbers from organisers and guests in one internal view (see product.md). Not started.
 
 ## Done since
+- Event home has no sample data on a real event: real guest counts, ticket page links, crew, venues, mail and connections, empty states where nothing is set yet, and a poster beside the countdown (ticket page cover, the organiser's own picture, or a made one). The guest page lost its demo attendees and demo code (2 December).
 - People shows the event's real guests (CSV, Luma or Eventbrite imports) and fills in role and company from registration answers, then Treg by LinkedIn link or work email (2 December).
 
 ## Built but not yet live

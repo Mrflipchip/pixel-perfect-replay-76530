@@ -10,6 +10,7 @@ import {
   type Connection, type NotifyId, type Organiser,
 } from "@/lib/event-home";
 import { Switch } from "@/components/ui/switch";
+import type { LiveConnection } from "@/lib/home-live";
 import { EASE_OUT, Segmented } from "./parts";
 import { cn } from "@/lib/utils";
 import type { EventColour } from "@/lib/event-colour";
@@ -152,8 +153,9 @@ function ProfilePage({ me, setMe, onDone, onClose }: { me: Organiser; setMe: (o:
   );
 }
 
-function SettingsPage({ event, colour, setColour, matchPoster, dark, setDark, layout, setLayout, onDone }: { event: Event; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; dark: boolean; setDark: (d: boolean) => void; layout?: HomeLayout | null | undefined; setLayout?: ((l: HomeLayout) => void) | undefined; onDone: Notify }) {
+function SettingsPage({ connections, event, colour, setColour, matchPoster, dark, setDark, layout, setLayout, onDone }: { connections: LiveConnection[] | null; event: Event; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; dark: boolean; setDark: (d: boolean) => void; layout?: HomeLayout | null | undefined; setLayout?: ((l: HomeLayout) => void) | undefined; onDone: Notify }) {
   const [apps, setApps] = useState<Connection[]>(SAMPLE_CONNECTIONS);
+  const live = connections;
   const [notify, setNotify] = useState<Record<NotifyId, boolean>>({ morning: true, signup: false, sponsor: true, crew: true });
   const [team, setTeam] = useState<{ who: string; role: string }[]>([{ who: "You", role: "Owner" }]);
   const [invite, setInvite] = useState("");
@@ -189,10 +191,14 @@ function SettingsPage({ event, colour, setColour, matchPoster, dark, setDark, la
         <Line label="Dark mode"><Switch checked={dark} onCheckedChange={setDark} aria-label="Dark mode" /></Line>
       </Section>
       <Section title="Connected apps">
-        {apps.map((a) => (
+        {(live ?? apps).map((a) => (
           <Line key={a.id} label={a.name} value={a.state === "on" ? a.on : a.off}>
             <span className={cn("size-2 rounded-full", a.state === "on" ? "bg-emerald-500" : "border border-dashed border-muted-foreground")} aria-hidden />
-            <button onClick={() => flip(a)} className={BTN_LINE}>{a.state === "on" ? "Disconnect" : "Connect"}</button>
+            {live ? (
+              "href" in a && a.href
+                ? <a href={a.href as string} className={BTN_LINE}>{a.state === "on" ? "Manage" : "Connect"}</a>
+                : <span className="text-[13px] text-muted-foreground">Save your event first</span>
+            ) : <button onClick={() => flip(a)} className={BTN_LINE}>{a.state === "on" ? "Disconnect" : "Connect"}</button>}
           </Line>
         ))}
       </Section>
@@ -215,8 +221,8 @@ function SettingsPage({ event, colour, setColour, matchPoster, dark, setDark, la
 }
 
 /** Profile and settings open as a sheet over the home, the same way People does. */
-export function AccountSheet({ page, onClose, me, setMe, event, colour, setColour, matchPoster, dark, setDark, layout, setLayout, onDone }: {
-  page: AccountPage | null; onClose: () => void; me: Organiser; setMe: (o: Organiser) => void;
+export function AccountSheet({ connections = null, page, onClose, me, setMe, event, colour, setColour, matchPoster, dark, setDark, layout, setLayout, onDone }: {
+  connections?: LiveConnection[] | null; page: AccountPage | null; onClose: () => void; me: Organiser; setMe: (o: Organiser) => void;
   event: Event; colour: EventColour; setColour: (c: EventColour) => void; matchPoster: (f: File) => void; dark: boolean; setDark: (d: boolean) => void;
   layout?: HomeLayout | null; setLayout?: (l: HomeLayout) => void; onDone: Notify;
 }) {
@@ -239,7 +245,7 @@ export function AccountSheet({ page, onClose, me, setMe, event, colour, setColou
             <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="overflow-y-auto overscroll-contain p-5">
               {page === "profile"
                 ? <ProfilePage me={me} setMe={setMe} onDone={onDone} onClose={onClose} />
-                : <SettingsPage event={event} colour={colour} setColour={setColour} matchPoster={matchPoster} dark={dark} setDark={setDark} layout={layout} setLayout={setLayout} onDone={onDone} />}
+                : <SettingsPage connections={connections} event={event} colour={colour} setColour={setColour} matchPoster={matchPoster} dark={dark} setDark={setDark} layout={layout} setLayout={setLayout} onDone={onDone} />}
             </motion.div>
           </motion.div>
         </motion.div>

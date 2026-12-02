@@ -9,7 +9,6 @@ export function mountAttendee() {
   if (started) { (window as any).__attRoute && (window as any).__attRoute(); return; }
   started = true;
 
-  const EVENT_CODE = '482913';
   const KEY = 'talk-to-your-event:attendee:v1';
   const $a = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -22,7 +21,7 @@ export function mountAttendee() {
     if (st && st.inviteCode && st.evName) return st.evName;
     try { const s = JSON.parse(localStorage.getItem('talk-to-your-event:onboarding:v1') || 'null');
           const n = s && s.fields && s.fields.name; if (n && typeof n === 'string' && n.length < 80) return n; } catch {}
-    return 'Founders & Operators Night · NYC';
+    return 'your event';
   };
 
   // ---------- taxonomy: few, broad, human options ----------
@@ -57,25 +56,8 @@ export function mountAttendee() {
   const migSlots = a => Array.isArray(a) ? a.map(k => OLD_SLOTS[k] || k).filter((k, i, arr) => arr.indexOf(k) === i) : a;
   const SPOTS = ['By the bar','Window corner','Lounge sofas','Near the entrance','Terrace'];
 
-  // ---------- demo attendees (stand-ins for the real opted-in list) ----------
-  const PEOPLE = [
-    { id:'p1', name:'Amara Okafor', role:'Partner', co:'Hudson Line Ventures', type:'investor', field:'fintech', goals:['invest','advise'], want:['founder'], slots:['arrival','r1'], line:'Pre-seed fintech and trading infra out of Flatiron. Ask me what makes a deck skimmable.' },
-    { id:'p2', name:'Leo Brandt', role:'Founder', co:'Tickstream', type:'founder', field:'finance', goals:['raise','hire'], want:['investor','engineer'], slots:['arrival','late'], line:'Real-time market data for retail traders, built in SoHo. Raising a $3M seed.' },
-    { id:'p3', name:'Priya Nair', role:'Head of Talent', co:'Series C fintech, Midtown', type:'recruiter', field:'fintech', goals:['hire'], want:['engineer','operator'], slots:['r1','r2'], line:'Hiring 12 engineers and 3 product leads in New York this quarter.' },
-    { id:'p4', name:'Tomás Rey', role:'ML Engineer', co:'Freelance', type:'engineer', field:'ai', goals:['job','cofounder'], want:['founder'], slots:['r2','late'], line:'Ex-quant dev at a Midtown hedge fund. Looking for the right founding team.' },
-    { id:'p5', name:'Hana Sato', role:'Product Designer', co:'Studio Ena, Brooklyn', type:'creative', field:'design', goals:['clients','peers'], want:['founder','operator'], slots:['arrival','r2'], line:'I make complex products feel simple. Booking Q1 projects.' },
-    { id:'p6', name:'Marcus Bell', role:'COO', co:'Ledgerline', type:'operator', field:'fintech', goals:['buy','advise'], want:['creative','engineer'], slots:['r1','late'], line:'Looking for a design partner for our app rebuild. Budget around $120k.' },
-    { id:'p7', name:'Zainab Haddad', role:'Angel investor', co:'Ex-Goldman', type:'investor', field:'finance', goals:['invest'], want:['founder'], slots:['late'], line:'Checks of $25k to $50k into trading and wealth tools.' },
-    { id:'p8', name:'Jonah Mills', role:'Growth lead', co:'Bowery Labs', type:'operator', field:'marketing', goals:['job','peers'], want:['founder','operator'], slots:['arrival','r1'], line:'Took two NYC apps from 0 to 100k users. Open to my next thing.' },
-    { id:'p9', name:'Elif Demir', role:'Founder', co:'CarbonLoop', type:'founder', field:'climate', goals:['raise','advice'], want:['investor','mentor'], slots:['arrival','r2'], line:'Carbon accounting for small businesses. First 40 paying customers across the five boroughs.' },
-    { id:'p10', name:'Ravi Menon', role:'Advisor', co:'3x exited founder', type:'mentor', field:'software', goals:['advise','invest'], want:['founder','student'], slots:['r1','r2'], line:'Happy to pressure-test go-to-market and pricing.' },
-    { id:'p11', name:'Sofia Lindqvist', role:'MS Financial Engineering', co:'Columbia', type:'student', field:'finance', goals:['job','advice'], want:['mentor','recruiter','operator'], slots:['arrival','r1','r2'], line:'Quant finance student, looking for a summer role on a trading desk.' },
-    { id:'p12', name:'Kwame Asante', role:'Founder', co:'Pathwise · Cornell Tech', type:'founder', field:'education', goals:['cofounder','raise'], want:['engineer','investor'], slots:['r2','late'], line:'Teaching financial literacy through short-form video. Need a technical cofounder.' },
-    { id:'p13', name:'Chloé Martin', role:'Content creator', co:'420k on YouTube', type:'creative', field:'media', goals:['clients','peers'], want:['founder','operator'], slots:['r1','late'], line:'I explain money to Gen Z from a Bushwick studio. Open to brand partnerships.' },
-    { id:'p14', name:'Daniel Cho', role:'Staff Engineer', co:'Canal Street Pay', type:'engineer', field:'fintech', goals:['peers','advise'], want:['engineer','founder'], slots:['arrival','late'], line:'Payments infra. Happy to talk scaling and hiring engineers.' },
-    { id:'p15', name:'Ines Duarte', role:'Partner', co:'Bleecker Capital', type:'investor', field:'ai', goals:['invest'], want:['founder'], slots:['arrival','r2'], line:'Leading pre-seed in applied technology, $500k to $1.5M. Bring a demo, not a deck.' },
-    { id:'p16', name:'Owen Price', role:'Founder', co:'Stackd · NYU Stern', type:'founder', field:'software', goals:['buy','hire'], want:['creative','engineer','recruiter'], slots:['r1','r2'], line:'Dev tools startup. Need a designer and two engineers.' }
-  ];
+  // ---------- attendees who opted in: none are shown until real matching is switched on (matching is on hold) ----------
+  const PEOPLE = [];
   const AV = [['oklch(78% .12 290)','#1b1730'],['oklch(80% .12 150)','#0f2a1c'],['oklch(82% .12 85)','#2e2408'],['oklch(78% .12 230)','#0c2033'],['oklch(78% .13 20)','#331212'],['oklch(80% .1 330)','#2c1026']];
   const avs = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; const [b, f] = AV[h % AV.length]; return `background:${b};color:${f}`; };
   const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
@@ -128,7 +110,7 @@ export function mountAttendee() {
     if (!picks.some(x => x.wild)) picks = good.slice(0, max);
     return picks.slice(0, max);
   }
-  const accepts = (p, me) => (fit(p, me) || { s:0 }).s >= 2;          // demo stand-in for the other person tapping "Meet"
+  const accepts = (p, me) => (fit(p, me) || { s:0 }).s >= 2;          // the other person tapping "Meet"
 
   // ---------- state ----------
   const blank = () => ({ step:'code', me:{ name:'', role:'', co:'', email:'', phone:'', linkedin:'', type:'', field:'', goals:[], want:[], scope:'open', slots:[], line:'' }, optin:null, invited:false, inviteCode:null, eventId:null, evName:null, seen:{}, meets:[], paused:false, view:'deck' });
@@ -218,7 +200,6 @@ export function mountAttendee() {
         <p class="att-sub">It's the 6 digits on your ticket, badge or the screen at the door.</p>
         <div class="att-code" id="attCode">${[0,1,2,3,4,5].map(i => `${i === 3 ? '<span class="gap"></span>' : ''}<input inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit ${i + 1}" data-i="${i}">`).join('')}</div>
         <div class="att-err" id="attErr" role="alert"></div>
-        <p class="att-hint">Demo code: <button type="button" data-a="democode">482 913</button></p>
         <div class="att-foot"><p class="att-note">No account or password. Your code works for this event only.</p></div>
       </div>`;
     },
@@ -386,8 +367,7 @@ export function mountAttendee() {
     const val = () => ins.map(i => i.value).join('');
     const check = () => {
       if (val().length < 6) return;
-      if (val() === EVENT_CODE) { st.code = val(); go('welcome'); }
-      else { $a('attErr').textContent = "That code doesn't match an event. Check your ticket and try again.";
+      { $a('attErr').textContent = "That code doesn't match an event. Open the link in your invite email to get in.";
              box.classList.remove('bad'); void box.offsetWidth; box.classList.add('bad'); ins.forEach(i => i.value = ''); ins[0].focus(); }
     };
     const fill = (from, digits) => { digits.split('').forEach((d, k) => { if (ins[from + k]) ins[from + k].value = d; }); ins[Math.min(5, from + digits.length)].focus(); check(); };
@@ -402,7 +382,6 @@ export function mountAttendee() {
       inp.addEventListener('paste', e => { const d = (e.clipboardData.getData('text') || '').replace(/\D/g, ''); if (d) { e.preventDefault(); fill(0, d.slice(0, 6)); } });
     });
     setTimeout(() => ins[0].focus(), 50);
-    window.__attFill = () => fill(0, EVENT_CODE);
   }
 
   // ---------- swipe (pointer) + keyboard ----------
@@ -477,7 +456,6 @@ export function mountAttendee() {
       return;
     }
     if (a === 'li-undo') { m.li = false; m.name = ''; save(); paint(); return; }
-    if (a === 'democode') { window.__attFill && window.__attFill(); return; }
     if (a === 'optin') { st.optin = true; sync(); go('you'); return; }
     if (a === 'optout') { st.optin = false; sync(); go('info'); return; }
     if (a === 'next') { keepInputs(); if (st.step === 'you' && !youOk(st.me)) { paint(); return; } sync(); go(PROFILE_STEPS[PROFILE_STEPS.indexOf(st.step) + 1]); return; }

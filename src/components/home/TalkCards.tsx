@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { type Event } from "@/lib/event";
 import {
-  SAMPLE_LISTINGS, SAMPLE_OWED, countdown, fileAsked, crewSummary, dueLabel, eventStart, gbp, moneySummary, programmeLine, programmeSummary, pulseShare, slotNeedsSpeaker, sponsorSummary, stageFor, upNext, upcomingMilestones, venuesFor,
-  type EventFile, type Guest, type Milestone, type PeopleLayout, type PeopleView, type ProgrammeSlot, type Pulse, type TalkShow,
+  countdown, fileAsked, crewSummary, dueLabel, eventStart, gbp, moneySummary, programmeLine, programmeSummary, pulseShare, slotNeedsSpeaker, sponsorSummary, stageFor, upNext, upcomingMilestones, venuesFor,
+  type EventFile, type Guest, type Listing, type Milestone, type Owed, type PeopleLayout, type PeopleView, type ProgrammeSlot, type Pulse, type TalkShow,
 } from "@/lib/event-home";
 import { Bar } from "./parts";
 import { Initials } from "./GuestSheet";
@@ -13,6 +13,8 @@ export type TalkCtx = {
   event: Event;
   now: Date | null;
   pulse: Pulse;
+  listings: Listing[];
+  owed: Owed[];
   people: Guest[];
   picked: string | null;
   milestones: Milestone[];
@@ -122,7 +124,7 @@ export function cardFor(show: TalkShow, c: TalkCtx, asked = ""): CardAnswer {
         title: "Where your event is listed",
         body: (
           <ul>
-            {SAMPLE_LISTINGS.map((l) => (
+            {c.listings.map((l) => (
               <Row key={l.platform} lead={dot(l.status === "live" ? "good" : l.status === "draft" ? "warn" : "empty")} title={l.platform} meta={l.detail} />
             ))}
           </ul>
@@ -201,7 +203,7 @@ export function cardFor(show: TalkShow, c: TalkCtx, asked = ""): CardAnswer {
       };
     }
     case "money": {
-      const m = moneySummary(event, pulse.going, SAMPLE_OWED);
+      const m = moneySummary(event, pulse.going, c.owed);
       return {
         title: m.profit >= 0 ? `On track for ${gbp(m.profit)} profit` : `${gbp(-m.profit)} short right now`,
         body: (

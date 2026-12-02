@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { EventHome } from "@/components/home/EventHome";
 import { useEventPages } from "@/hooks/use-event-pages";
-import { SAMPLE_EVENT, applyFacts, type Event } from "@/lib/event";
+import { applyFacts, type Event } from "@/lib/event";
+import { blankEvent } from "@/lib/home-live";
 import { loadFacts, loadOnboardingFiles, onboardingFileUrl } from "@/lib/event-store";
 import { filesFromOnboarding, type EventFile } from "@/lib/event-home";
 import type { Facts } from "@/lib/onboarding.logic";
@@ -23,12 +24,13 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function DashboardPage() {
-  const [event, setEvent] = useState<Event>(SAMPLE_EVENT);
+  // A real event starts empty: what onboarding learnt, then the saved event, never sample data.
+  const [event, setEvent] = useState<Event>(() => blankEvent());
   const pages = useEventPages();
   const [tailor, setTailor] = useState<{ facts: Facts; files: EventFile[] } | undefined>(undefined);
   useEffect(() => {
     const facts = loadFacts();
-    setEvent((e) => applyFacts(e, facts));
+    setEvent((e) => { const next = applyFacts(e, facts); return /^\d{4}-\d{2}-\d{2}$/.test(next.date) ? next : { ...next, date: e.date }; });
     // Onboarding answers decide which cards lead; files added there land in the Files card.
     setTailor({ facts, files: filesFromOnboarding(loadOnboardingFiles(), onboardingFileUrl) });
   }, []);

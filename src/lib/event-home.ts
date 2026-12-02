@@ -135,7 +135,7 @@ export const TALK_SUGGESTIONS = ["What's happening?", "How many days left?", "Re
 /* ---------- Where the event is listed ---------- */
 
 export type ListingStatus = "live" | "draft" | "missing";
-export type Listing = { platform: "Luma" | "Eventbrite" | "Partiful"; status: ListingStatus; detail: string };
+export type Listing = { platform: "Luma" | "Eventbrite" | "Partiful"; status: ListingStatus; detail: string; url?: string };
 
 /** Sample listings for the mockup. Partiful has no open API, so it starts as a pasted link. */
 export const SAMPLE_LISTINGS: Listing[] = [
