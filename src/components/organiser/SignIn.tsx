@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Loader2, Mail, MailCheck, Waves } from "lucide-react";
+import { Loader2, Mail, MailCheck, Waves } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { sendSignInLink, useOrganiser } from "@/hooks/use-organiser";
 import { isEmail } from "@/lib/organiser";
@@ -89,10 +89,18 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
                   <input id="email" type="email" autoComplete="email" inputMode="email" autoFocus value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} placeholder="you@example.com" aria-describedby={error ? "signin-error" : undefined} aria-invalid={Boolean(error)} className="min-w-0 flex-1 bg-transparent py-2 pr-7 text-center font-medium text-foreground outline-none placeholder:text-muted-foreground/80" />
                 </div>
                 <div className="relative mt-3">
-                  <Button key={ripple} type="submit" disabled={busy || !email.trim()} className={`signin-cta h-[3.25rem] w-full justify-center rounded-lg px-4 text-base font-bold ${ripple && !reduce ? "signin-dissolve" : ""}`}>
-                    {busy ? "Sending your link" : "Send sign in link"}{busy ? <Loader2 className="animate-spin" /> : <ArrowRight />}
+                  {/* Solid from the start; on hover the arrow's line stretches; on send the arrow dissolves into ripples. */}
+                  <Button type="submit" disabled={busy} className="signin-cta relative h-[3.25rem] w-full justify-center overflow-hidden rounded-lg px-4 text-base font-bold disabled:opacity-100">
+                    {busy ? "Sending your link" : "Send sign in link"}
+                    <span aria-hidden className="relative inline-flex items-center">
+                      <span key={`arrow-${ripple}`} className={`signin-arrow ${busy ? "signin-arrow-gone" : ""}`}>
+                        <span className="signin-arrow-shaft" />
+                        <svg viewBox="0 0 10 16" className="signin-arrow-head"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      </span>
+                      {ripple > 0 && !reduce && [0, 1, 2].map((n) => <span key={`ring-${ripple}-${n}`} className="signin-ring" style={{ animationDelay: `${n * 0.12}s` }} />)}
+                      {busy && <Loader2 className="signin-spinner absolute right-0 animate-spin" />}
+                    </span>
                   </Button>
-                  {ripple > 0 && !reduce && <span key={`ring-${ripple}`} aria-hidden className="signin-click-ring pointer-events-none absolute inset-0 rounded-md border border-primary" />}
                 </div>
                 <p className="signin-note mt-4 text-center text-muted-foreground">No password. Just your email.</p>
               </motion.form>
