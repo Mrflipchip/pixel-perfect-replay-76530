@@ -106,7 +106,7 @@ const SHOW: [TalkShow, RegExp][] = [
   ["programme", /\bprogramme\b|\bprogram\b|running order|line ?up|speakers?|who'?s (on|speaking)/],
   ["files", /\b(agenda|newsletters?|booklets?|brochures?|decks?|files?|documents?|docs)\b|run of show/],
   ["countdown", /\bdays?\b|how long|countdown|how much time|\btill\b|\buntil\b|when is/],
-  ["next", /\bnext\b|should i|to ?do|steps?|priorit|what now|on my plate/],
+  ["next", /\bnext\b|should i|to ?do|steps?|priorit|what now|on my plate|what'?s left|anything left|still (left|to do|open)|left (to do|before)/],
   ["timeline", /timeline|calendar|schedule|deadlines?|milestones?/],
   ["sponsors", /sponsor|partners?|northwind/],
   ["money", /money|budget|profit|costs?|owe|owed|paid|spend|revenue|break even/],

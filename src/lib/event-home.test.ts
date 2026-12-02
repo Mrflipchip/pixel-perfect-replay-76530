@@ -362,6 +362,8 @@ describe("Programme page", () => {
   });
   it("opens the programme card from the talk bar", () => {
     expect(talkShow("who's speaking tonight?")).toBe("programme");
+    expect(talkShow("What's left before Thursday?")).toBe("next");
+    expect(talkShow("what is still left to do")).toBe("next");
     expect(talkShow("show me the running order")).toBe("programme");
   });
 });
