@@ -418,7 +418,7 @@
   --background: oklch(0.99 0.004 260 / 0.7);
   --foreground: oklch(0.23 0.025 265);
   --muted-foreground: oklch(0.46 0.025 265);
-  --primary: oklch(0.86 0.19 125);
+  --primary: oklch(0.88 0.09 125);
   --primary-foreground: oklch(0.23 0.04 135);
   --secondary: oklch(0.96 0.02 250 / 0.8);
   --secondary-foreground: var(--foreground);
@@ -427,12 +427,12 @@
   --border: oklch(1 0 0 / 0.65);
   --ring: oklch(0.52 0.16 250);
   --destructive: oklch(0.46 0.18 25);
-  --signin-cyan: oklch(0.77 0.14 205);
-  --signin-blue: oklch(0.55 0.2 258);
-  --signin-lilac: oklch(0.75 0.14 305);
-  --signin-peach: oklch(0.86 0.1 45);
+  --signin-cyan: oklch(0.94 0.035 205);
+  --signin-blue: oklch(0.9 0.045 258);
+  --signin-lilac: oklch(0.93 0.035 305);
+  --signin-peach: oklch(0.95 0.03 45);
   --signin-glass: oklch(1 0 0 / 0.76);
-  --signin-shadow: 0 24px 80px oklch(0.25 0.08 260 / 0.18), inset 0 1px 0 oklch(1 0 0 / 0.8);
+  --signin-shadow: 0 24px 80px oklch(0.25 0.08 260 / 0.08), inset 0 1px 0 oklch(1 0 0 / 0.8);
   --signin-button-shadow: 0 6px 20px oklch(0.45 0.13 125 / 0.25);
 }
 .signin-gradient {
