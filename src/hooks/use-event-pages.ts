@@ -15,7 +15,7 @@ export function useEventPages(): EventPagesState {
     let live = true;
     list().then((events) => {
       const e = homeEvent(events);
-      if (live) setState(e ? { state: "ready", pages: pagesFor(e) } : { state: "none" });
+      if (live) setState(e ? { state: "ready", pages: pagesFor(e), eventId: e.id, guests: e.guests } : { state: "none" });
     }).catch(() => { if (live) setState({ state: "none" }); });
     return () => { live = false; };
   }, [who.status, list]);

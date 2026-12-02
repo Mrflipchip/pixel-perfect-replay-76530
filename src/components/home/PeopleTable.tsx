@@ -5,6 +5,7 @@ import { SPONSOR_STAGE_LABEL, detailLine, fillPlan, gbp, type DetailSource, type
 import { Initials, STATUS_LABEL } from "@/components/home/GuestSheet";
 import { EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
+import { usePeopleLive } from "@/hooks/use-event-people";
 
 type Notify = (t: string, undo?: () => void) => void;
 type Cell = { state: "idle" } | { state: "running"; label: string } | { state: "failed"; reason: string; attempt: number } | { state: "done"; source: DetailSource; fresh: boolean };
@@ -54,9 +55,34 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
     }
   };
 
+  const live = usePeopleLive();
+
+  // A saved event looks people up for real: by their LinkedIn link, then by a work email.
+  const runLive = async (ids: string[]) => {
+    if (!live) return;
+    if (!live.connected) { onDone("Lookups aren't connected yet"); return; }
+    ids.forEach((id) => setCell(id, { state: "running", label: "Looking up" }));
+    try {
+      const answers = await live.fill(ids);
+      for (const id of ids) {
+        const a = answers[id];
+        if (a?.result === "filled" && a.guest) {
+          const g = a.guest;
+          setPeople((all) => all.map((x) => (x.id === id ? g : x)));
+          setCell(id, { state: "done", source: "LinkedIn", fresh: true });
+        } else {
+          setCell(id, { state: "failed", reason: a?.result === "nothing" ? "No LinkedIn link or work email" : "No match found", attempt: (attempts.current[id] = (attempts.current[id] ?? 0) + 1) });
+        }
+      }
+    } catch {
+      ids.forEach((id) => setCell(id, { state: "failed", reason: "Couldn't reach the lookup", attempt: 1 }));
+    }
+  };
+
   const run = (ids: string[]) => {
     const fresh = ids.filter((id) => !queue.current.includes(id) && cells[id]?.state !== "running");
     if (!fresh.length) return;
+    if (live) { void runLive(fresh); return; }
     fresh.forEach((id) => setCell(id, { state: "running", label: "Waiting" }));
     queue.current.push(...fresh);
     pump();
@@ -147,7 +173,7 @@ export function PeopleTable({ people, setPeople, onOpen, onDone, limit, title = 
         </table>
       </div>
       <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
-        <span>Details from LinkedIn, with company websites as backup. Sample people.</span>
+        <span>{live ? "Details from registration answers, LinkedIn and work emails." : "Details from LinkedIn, with company websites as backup. Sample people."}</span>
         {limit && people.length > limit && <span>{people.length - limit} more</span>}
       </div>
     </div>

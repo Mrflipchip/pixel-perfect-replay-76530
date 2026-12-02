@@ -1,4 +1,4 @@
-import { TREG_BASE, TREG_ENDPOINTS, fromLeads, fromProfile, lookupUrl, type Found } from "./treg-enrich";
+import { TREG_BASE, TREG_ENDPOINTS, fromEmailReverse, fromLeads, fromProfile, lookupUrl, type Found } from "./treg-enrich";
 
 /** True once the Treg token is added as a secret in Lovable Cloud. */
 export const tregReady = () => !!process.env["TREG_TOKEN"];
@@ -30,6 +30,16 @@ export async function lookupLinkedIn(raw: string | null | undefined, ms = 8000):
     return fromProfile(await call(TREG_ENDPOINTS.profile, { linkedin_url: url }, ms));
   } catch (e) {
     console.error("treg profile failed:", (e as Error).message);
+    return null;
+  }
+}
+
+/** Looks up one person by their work email. Charged only when someone is found. */
+export async function lookupEmail(email: string, ms = 8000): Promise<(Found & { linkedin: string | null }) | null> {
+  try {
+    return fromEmailReverse(await call(TREG_ENDPOINTS.email, { email }, ms));
+  } catch (e) {
+    console.error("treg email lookup failed:", (e as Error).message);
     return null;
   }
 }

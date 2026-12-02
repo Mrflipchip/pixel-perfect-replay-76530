@@ -35,12 +35,14 @@ TanStack Start, React, Tailwind v4, shadcn/ui, framer motion. Backend is Lovable
 3. Switch the onboarding model by hand? (Currently "Not now".)
 
 ## Next up
-- People page on real guests (it still shows sample guests).
 - Money page (budget and spend as one home card and a full page).
 - WhatsApp messaging once the Meta account question is settled.
 - Venue photos need a source (Foursquare Places is the candidate).
 - Matchmaking as an organiser tool: the organiser builds matching for their own attendees and guests (see product.md). Not started.
 - Master dashboard for the Mangooo team: numbers from organisers and guests in one internal view (see product.md). Not started.
+
+## Done since
+- People shows the event's real guests (CSV, Luma or Eventbrite imports) and fills in role and company from registration answers, then Treg by LinkedIn link or work email (2 December).
 
 ## Built but not yet live
 Guest emails through the organiser's inbox, venue search and booking, Eventbrite import, onboarding import and the QR door are in the code and on main, but need their secrets and setup in Lovable Cloud to run for real. Without them they show labelled samples or a setup needed page.

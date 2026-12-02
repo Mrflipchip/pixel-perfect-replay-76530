@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enrichUpdate, fromLeads, fromProfile, lookupUrl } from "./treg-enrich";
+import { enrichUpdate, fromEmailReverse, fromLeads, fromProfile, lookupUrl } from "./treg-enrich";
 
 describe("Treg lookups", () => {
   it("reads the enrich answer", () => {
@@ -29,5 +29,12 @@ describe("Treg lookups", () => {
     expect(lookupUrl("linkedin.com/in/ada")).toBe("https://www.linkedin.com/in/ada");
     expect(lookupUrl("https://evil.com/in/ada")).toBeNull();
     expect(lookupUrl("")).toBeNull();
+  });
+
+  it("reads a reverse email lookup", () => {
+    const raw = { output: { found: true, person: { headline: "CTO at Old Co", linkedin_url: "https://www.linkedin.com/in/ada", location: { city: "London", country_code: "GB" }, experiences: [{ job_title: "Founder", company_name: "Analytical Engines", job_is_current: true }] } } };
+    expect(fromEmailReverse(raw)).toMatchObject({ role: "Founder", company: "Analytical Engines", location: "London, GB" });
+    expect(fromEmailReverse({ output: { found: false } })).toBeNull();
+    expect(fromEmailReverse({ person: { headline: "Designer at Studio" } })).toMatchObject({ role: "Designer", company: "Studio" });
   });
 });

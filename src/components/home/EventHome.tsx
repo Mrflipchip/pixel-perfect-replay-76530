@@ -8,6 +8,7 @@ import type { Facts } from "@/lib/onboarding.logic";
 import type { EventPage, EventPagesState } from "@/lib/event-pages";
 import { PHASES, SAMPLE_GUESTS, SAMPLE_LISTINGS, SAMPLE_ORGANISER, SAMPLE_FILES, SAMPLE_OWED, TALK_SUGGESTIONS, countdown, eventStart, gbp, goalTargets, isPartifulLink, listedCount, moneySummary, phaseFor, pulseShare, stageFor, STAGES, talkAnswer, upNext, venuesFor, crewShifts, SAMPLE_CREW, type CrewMember, SAMPLE_PROGRAMME, type ProgrammeSlot, homeLeads, organiserFromFacts, sectionOrder, tailorsHome, MOVABLE_SECTIONS, type MovableSection, sponsorSummary, timelineFor, upcomingMilestones, type Guest, type Milestone, type MilestoneId, type PeopleView, type PeopleLayout, type EventFile, type Listing, type Organiser, type Phase, type Pulse, type TalkAnswer, type UpNext } from "@/lib/event-home";
 import { Initials, PeopleSheet } from "@/components/home/GuestSheet";
+import { PeopleLiveContext, useEventPeople } from "@/hooks/use-event-people";
 import { CrewCard, PeoplePreview, SponsorStrip, TimelineCard, TimelineStrip } from "@/components/home/PlanCards";
 import { VenueCard } from "@/components/home/VenueCard";
 import { AnimatedNumber, AvatarGroup, Bar, Digit, EASE_OUT, ExpandableCard, Segmented, useToast } from "@/components/home/parts";
@@ -81,6 +82,9 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   const [tab, setTab] = useState<HomeTab>("Overview");
   const [dark, setDark] = useState(false);
   const [guests, setGuests] = useState<Guest[]>(SAMPLE_GUESTS);
+  // A saved event with guests shows them on People, imported from a CSV, Luma or Eventbrite, and looks up missing details.
+  const real = useEventPeople(!preview && pages?.state === "ready" && pages.guests > 0 ? pages.eventId : null);
+  useEffect(() => { if (real.people) setGuests(real.people); }, [real.people]);
   const [sheet, setSheet] = useState(false);
   const [view, setView] = useState<PeopleView>("everyone");
   const [layout, setLayout] = useState<PeopleLayout>("table");
@@ -174,6 +178,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   );
 
   return (
+    <PeopleLiveContext.Provider value={real.live}>
     <div ref={rootRef} style={{ "--eh": colourHue(colour) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", sideTabs && "pl-14 md:pl-60")}>
       <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -225,6 +230,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
       <LayoutChoice open={askLayout} initial={homeLayout} onChoose={setHomeLayout} />
       {toast.node}
     </div>
+    </PeopleLiveContext.Provider>
   );
 }
 

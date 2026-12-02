@@ -5,7 +5,7 @@ export type Found = { role: string | null; company: string | null; location: str
 
 export const TREG_BASE = "https://treg.to/call";
 /** Cheapest hit first; the routed LinkedIn profile is the backup when the first finds nobody. */
-export const TREG_ENDPOINTS = { linkedin: "getleadsio.people.enrich.from_linkedin", profile: "treg.linkedin.user.profile" } as const;
+export const TREG_ENDPOINTS = { linkedin: "getleadsio.people.enrich.from_linkedin", profile: "treg.linkedin.user.profile", email: "blitzapi.people.email.reverse" } as const;
 
 const str = (v: unknown, max = 200) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null);
 
@@ -38,6 +38,21 @@ export function fromProfile(raw: unknown): Found | null {
   if (role && role.length > 120) role = null;
   const found = { role, company, location: str(o.location) };
   return found.role || found.company ? found : null;
+}
+
+/** Reads a work email lookup: { found, person: { headline, linkedin_url, location, experiences: [{ job_title, company_name, job_is_current }] } }. */
+export function fromEmailReverse(raw: unknown): (Found & { linkedin: string | null }) | null {
+  const o = (raw as any)?.output ?? raw;
+  const p = o?.person;
+  if (!o || o.found === false || !p || typeof p !== "object") return null;
+  const jobs: any[] = Array.isArray(p.experiences) ? p.experiences : [];
+  const now = jobs.find((j) => j && j.job_is_current) ?? jobs[0];
+  const lead = splitHeadline(str(p.headline, 300));
+  const role = str(now?.job_title) ?? lead?.role ?? null;
+  const company = str(now?.company_name) ?? lead?.company ?? null;
+  const loc = p.location && typeof p.location === "object" ? [str(p.location.city), str(p.location.country_code)].filter(Boolean).join(", ") || null : str(p.location);
+  const linkedin = lookupUrl(str(p.linkedin_url, 300));
+  return role || company ? { role, company, location: loc, linkedin: linkedin || null } : null;
 }
 
 /**

@@ -3,7 +3,7 @@ import { signupLink } from "./volunteers";
 
 /** The full pages event home opens: Find a venue, the email centre, the door scanner and the crew sign up link. */
 export type EventPages = { venues: string; emails: string; door: string | null; crewSignup: string | null };
-export type EventPagesState = { state: "loading" } | { state: "none" } | { state: "ready"; pages: EventPages };
+export type EventPagesState = { state: "loading" } | { state: "none" } | { state: "ready"; pages: EventPages; eventId: string; guests: number };
 export type EventPage = "venues" | "emails" | "door";
 
 /** The event home stands for: the next one coming up, or the latest one if all are past. */

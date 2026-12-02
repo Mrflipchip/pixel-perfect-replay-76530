@@ -5,6 +5,7 @@ import { GUEST_ASK_SUGGESTIONS, GUEST_CHIPS, PEOPLE_VIEWS, SPONSOR_ASK_SUGGESTIO
 import { PeopleTable, StatusDot } from "@/components/home/PeopleTable";
 import { EASE_OUT } from "@/components/home/parts";
 import { cn } from "@/lib/utils";
+import { usePeopleLive } from "@/hooks/use-event-people";
 
 type Notify = (t: string, undo?: () => void) => void;
 
@@ -56,6 +57,7 @@ const NEXT_STAGE: Record<SponsorStage, SponsorStage | null> = { "not-contacted":
  * Ask it things in plain words, tap a chip, and switch between a list and a table that fills in details.
  */
 export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, people, setPeople, onDone, layout, setLayout }: { layout: PeopleLayout; setLayout: (l: PeopleLayout) => void; open: boolean; onClose: () => void; view: PeopleView; setView: (v: PeopleView) => void; focus: string | null; setFocus: (id: string | null) => void; people: Guest[]; setPeople: (fn: (g: Guest[]) => Guest[]) => void; onDone: Notify }) {
+  const live = usePeopleLive();
   const [chip, setChip] = useState<GuestChip>("all");
   const [sChip, setSChip] = useState<SponsorChip>("all");
     const [text, setText] = useState("");
@@ -151,7 +153,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h2 className="text-sm font-semibold">People</h2>
-                        <p className="text-sm text-muted-foreground">{summary}, sample list</p>
+                        <p className="text-sm text-muted-foreground">{summary}{live ? "" : ", sample list"}</p>
                       </div>
                       <div className="flex items-center gap-1">
                         <div className="flex rounded-md border p-0.5" role="group" aria-label="Layout">
@@ -215,7 +217,7 @@ export function PeopleSheet({ open, onClose, view, setView, focus, setFocus, peo
                           ))}
                         </ul>
                       ) : <Empty view={view} chip={chip} />}
-                      <p className="mt-5 text-center text-[11px] text-muted-foreground">Sample faces. Real photos come from LinkedIn when details are filled in, or a photo column in your guest CSV.</p>
+                      {!live && <p className="mt-5 text-center text-[11px] text-muted-foreground">Sample faces. Real photos come from LinkedIn when details are filled in, or a photo column in your guest CSV.</p>}
                     </div>
                   )}
                   <ul className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background p-2", layout === "table" && "sm:hidden", layout === "faces" && "hidden")}>
