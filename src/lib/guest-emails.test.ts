@@ -13,7 +13,7 @@ describe("guest emails", () => {
     expect(email.body_text).toContain("18:30");
     expect(email.body_text.replace(email.link, "")).not.toMatch(/[—–]|\s-\s|\b(AI|algorithms?|automatic matching|assistant|agent|smart)\b/i);
   });
-  it("keeps the product name central", () => { expect(APP_NAME).toBe("Talk to your event"); });
+  it("keeps the product name central", () => { expect(APP_NAME).toBe("Mangooo"); });
   it("escapes guest and event text in HTML", () => {
     expect(buildEmail("invite", { ...event, name: "<script>" }, { ...guest, name: "<img>" }, "Sam").body_html).not.toContain("<script>");
   });

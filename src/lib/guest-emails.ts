@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const APP_NAME = "Talk to your event";
+export const APP_NAME = "Mangooo";
 export const PUBLIC_ORIGIN = "https://pixel-perfect-replay-76530.lovable.app";
 export const EMAIL_KINDS = ["invite", "reminder", "last_call", "pass"] as const;
 export type EmailKind = typeof EMAIL_KINDS[number];

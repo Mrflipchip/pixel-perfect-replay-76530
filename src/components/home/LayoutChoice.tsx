@@ -115,8 +115,8 @@ export function HomeTabs({ tabs, value, onChange, onTalk, phoneOnly = false }: {
           </button>
         ))}
       </div>
-      <button type="button" onClick={onTalk} className="group flex h-7 shrink-0 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[12px] font-medium" aria-label="Talk to your event">
-        <Sparkle className="size-3.5" /><span className="glow-text hidden sm:inline">Talk to your event</span><kbd className="hidden rounded border px-1 text-[10px] text-muted-foreground sm:inline">/</kbd>
+      <button type="button" onClick={onTalk} className="group flex h-7 shrink-0 items-center gap-1.5 rounded-md border bg-background px-2.5 text-[12px] font-medium" aria-label="Ask Mangooo">
+        <Sparkle className="size-3.5" /><span className="glow-text hidden sm:inline">Ask Mangooo</span><kbd className="hidden rounded border px-1 text-[10px] text-muted-foreground sm:inline">/</kbd>
       </button>
       </div>
     </nav>
@@ -139,8 +139,8 @@ export function SideTabs({ tabs, value, onChange, pages, onTalk, footer }: {
     <aside aria-label="Event sections" className="fixed inset-y-0 left-0 z-[45] flex w-14 flex-col border-r bg-background md:w-60">
       <div className="flex justify-center px-2 pt-4 md:block md:px-5 md:pt-5"><Wordmark size="sm" wordClassName="hidden md:inline" /></div>
       <div className="px-2 pt-3 md:px-3 md:pt-4">
-        <button type="button" onClick={onTalk} aria-label="Talk to your event" title="Talk to your event" className="group flex h-9 w-full items-center justify-center gap-2 rounded-md border bg-card md:h-8 md:justify-start md:px-2.5 md:text-[13px]">
-          <Sparkle className="size-4 shrink-0 md:size-3.5" /><span className="glow-text hidden truncate md:inline">Talk to your event</span><kbd className="ml-auto hidden rounded border px-1 text-[10px] text-muted-foreground md:inline">/</kbd>
+        <button type="button" onClick={onTalk} aria-label="Ask Mangooo" title="Ask Mangooo" className="group flex h-9 w-full items-center justify-center gap-2 rounded-md border bg-card md:h-8 md:justify-start md:px-2.5 md:text-[13px]">
+          <Sparkle className="size-4 shrink-0 md:size-3.5" /><span className="glow-text hidden truncate md:inline">Ask Mangooo</span><kbd className="ml-auto hidden rounded border px-1 text-[10px] text-muted-foreground md:inline">/</kbd>
         </button>
       </div>
       <nav className="mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-3 md:mt-4 md:px-3">

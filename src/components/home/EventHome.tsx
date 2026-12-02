@@ -411,7 +411,7 @@ function ToSend({ event, going, live, onDone, onEmails }: { event: Event; going:
 /** Everything else, one tap away: people, crew, timeline, venue, money, listings. */
 type NotchProps = { items: NotchItem[]; phaseLabel: string; onPrev: () => void; onNext: () => void; onCopy: () => void; tucked?: boolean };
 
-/** Talk to your event: the notch toolbar at the bottom edge, with the event's suggestion card just above it. */
+/** The talk bar: the notch toolbar at the bottom edge, with the event's suggestion card just above it. */
 function TalkDock({ event, onDone, notch, ctx }: { event: Event; onDone: Notify; notch: NotchProps; ctx: TalkCtx }) {
   const [answer, setAnswer] = useState<TalkAnswer | null>(null);
   const [draft, setDraft] = useState("");
@@ -748,7 +748,7 @@ function MoneyCard({ event, onDone, pulse, owedList }: { event: Event; onDone: N
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] text-muted-foreground">On track for</span>
             <span className={cn("block text-[28px] font-semibold leading-tight tracking-normal", m.profit >= 0 ? "" : "text-primary")}>{m.profit >= 0 ? "+" : ""}{gbp(m.profit)}</span>
-            <span className="block text-[13px] text-muted-foreground">{empty ? "Add a ticket price in onboarding or talk to your event to start tracking" : `${gbp(m.owedTotal)} still owed to you, ${gbp(m.ifPaid)} if it all comes in`}</span>
+            <span className="block text-[13px] text-muted-foreground">{empty ? "Add a ticket price in onboarding, or ask Mangooo, to start tracking" : `${gbp(m.owedTotal)} still owed to you, ${gbp(m.ifPaid)} if it all comes in`}</span>
           </span>
           <motion.span animate={{ rotate: open ? 180 : 0 }} className="text-muted-foreground"><ChevronDown className="size-4" /></motion.span>
         </button>

@@ -101,7 +101,7 @@ export function NotchToolbar({ items, suggestions, phaseLabel, onAsk, onPrev, on
           {shown.length === 0 && <p>Type to ask your event, or to search the page.</p>}
         </div>
       )}
-      {(open || !tucked) && <div className="notch" role="toolbar" aria-label="Talk to your event" data-open={open || undefined}>
+      {(open || !tucked) && <div className="notch" role="toolbar" aria-label="Ask Mangooo" data-open={open || undefined}>
         {open ? (
           <label className="notch-field">
             <svg {...icon}><path d="M8 2.5 9.3 6.7 13.5 8 9.3 9.3 8 13.5 6.7 9.3 2.5 8 6.7 6.7Z" /></svg>

@@ -36,9 +36,9 @@ import {
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
-      { title: "Get started · Talk to your event" },
+      { title: "Get started · Mangooo" },
       { name: "description", content: "Answer a few short questions and watch your event dashboard fill itself in." },
-      { property: "og:title", content: "Talk to your event" },
+      { property: "og:title", content: "Mangooo" },
       { property: "og:description", content: "Answer a few short questions and watch your event dashboard fill itself in." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

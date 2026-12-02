@@ -257,7 +257,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
           <EventAvatar state={loading ? "working" : question ? "default" : "sleeping"} reduced={reduced} />
         </span>
         <span className="chat-head-text flex flex-col">
-          <span className="chat-head-title text-sm text-muted-foreground">Talk to your event</span>
+          <span className="chat-head-title text-sm text-muted-foreground">Mangooo</span>
           <span className="chat-head-sub hidden">A few quick questions build your event home</span>
         </span>
       </div>

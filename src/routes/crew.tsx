@@ -5,9 +5,9 @@ export const Route = createFileRoute("/crew")({
   loaderDeps: ({ search }) => ({ key: search.key ?? "" }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(crewDeskQuery(deps.key)),
   head: () => ({ meta: [
-    { title: "Crew · Talk to your event" },
+    { title: "Crew · Mangooo" },
     { name: "description", content: "Plan roles and shifts, find helpers and brief your crew." },
-    { property: "og:title", content: "Crew · Talk to your event" },
+    { property: "og:title", content: "Crew · Mangooo" },
     { property: "og:description", content: "Plan roles and shifts, find helpers and brief your crew." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "no-referrer" },

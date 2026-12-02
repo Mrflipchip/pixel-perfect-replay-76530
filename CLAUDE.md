@@ -13,6 +13,7 @@ This repo is the Mangooo app. The Lovable project is still called Rippleio, and 
 - Bug fixes and needed changes to the existing app can go straight in without asking.
 - Never create a new Lovable project, and never change his organiser side unless he asks. Pushing to `main` syncs into his Lovable project, so keep `main` working.
 - Post a short update at each milestone and always report a finished result. He likes plain explanations of technical terms and bullet summaries.
+- Never use the line "Talk to your event" anywhere (dropped 2 Dec). Call the talk bar "Ask Mangooo".
 - Writing: British English, no dashes as punctuation (no em dashes, no hyphens used as dashes), plain direct words. Never the words AI, assistant, bot, chatbot, smart or magic in product copy.
 - Never commit secrets, tokens or keys. Secrets live in Lovable Cloud (Project settings, Secrets). Only their names appear in code.
 - Use Treg for people and company enrichment, Firecrawl as backup. Not Apollo.

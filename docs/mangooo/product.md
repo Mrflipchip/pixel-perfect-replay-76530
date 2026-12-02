@@ -1,7 +1,7 @@
 # Product: what Mangooo is
 
 ## Name and line
-- Name: **Mangooo** (three o's). Line: **"Talk to your event"**. Earlier names: Ripple, Evelogy. Code, tables and the Lovable project still say Ripple.
+- Name: **Mangooo** (three o's). No tagline: Julian dropped "Talk to your event" on 2 Dec ("don't ever use the line Talk to Your Event. We're not using that anymore"). Earlier names: Ripple, Evelogy. Code, tables and the Lovable project still say Ripple.
 - Brand kit: `mangooo-brand-kit-clean.pdf` (8 pages, in the team's project files, not in this repo). No logo yet; Julian plans it in Trazo.
 
 ## Who it is for

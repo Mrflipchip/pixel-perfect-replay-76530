@@ -13,7 +13,7 @@ export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
       { title: "Your event · Ripple" },
-      { name: "description", content: "Your event home: what's next, who's coming and what's in hand. Talk to your event to get things done." },
+      { name: "description", content: "Your event home: what's next, who's coming and what's in hand. Ask Mangooo to get things done." },
       { property: "og:title", content: "Your event · Ripple" },
       { property: "og:description", content: "Your event home, with everything checked by you before it goes out." },
       { property: "og:type", content: "website" },

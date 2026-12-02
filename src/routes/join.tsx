@@ -5,9 +5,9 @@ import attCss from "@/components/join/attendee.css?url";
 export const Route = createFileRoute("/join")({
   head: () => ({
     meta: [
-      { title: "Join · Talk to your event" },
+      { title: "Join · Mangooo" },
       { name: "description", content: "Enter your event code, set up a quick profile and meet the right people tonight." },
-      { property: "og:title", content: "Join · Talk to your event" },
+      { property: "og:title", content: "Join · Mangooo" },
       { property: "og:description", content: "Enter your event code, set up a quick profile and meet the right people tonight." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

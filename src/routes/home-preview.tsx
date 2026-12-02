@@ -8,7 +8,7 @@ import { loadFacts } from "@/lib/event-store";
 export const Route = createFileRoute("/home-preview")({
   head: () => ({
     meta: [
-      { title: "Event home preview · Talk to your event" },
+      { title: "Event home preview · Mangooo" },
       { name: "description", content: "A preview of the event home: what's next, guests and what's in hand." },
       { name: "robots", content: "noindex, nofollow" },
     ],

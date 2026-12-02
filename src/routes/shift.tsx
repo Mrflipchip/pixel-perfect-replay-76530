@@ -5,7 +5,7 @@ export const Route = createFileRoute("/shift")({
   loaderDeps: ({ search }) => ({ t: search.t ?? "" }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(crewShiftQuery(deps.t)),
   head: () => ({ meta: [
-    { title: "Your crew page · Talk to your event" },
+    { title: "Your crew page · Mangooo" },
     { name: "description", content: "Your role, shift and where to go." },
     { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "no-referrer" },
   ] }),

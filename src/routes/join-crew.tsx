@@ -5,7 +5,7 @@ export const Route = createFileRoute("/join-crew")({
   loaderDeps: ({ search }) => ({ code: search.code ?? "" }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(crewSignupQuery(deps.code)),
   head: () => ({ meta: [
-    { title: "Join the crew · Talk to your event" },
+    { title: "Join the crew · Mangooo" },
     { name: "description", content: "Pick a role and help out at this event." },
     { property: "og:title", content: "Join the crew" },
     { property: "og:description", content: "Pick a role and help out at this event." },

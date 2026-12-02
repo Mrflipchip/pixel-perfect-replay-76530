@@ -8,7 +8,7 @@ import { setMoneySign } from "@/lib/event-home";
 export const Route = createFileRoute("/demo")({
   head: () => ({
     meta: [
-      { title: "Demo event · Talk to your event" },
+      { title: "Demo event · Mangooo" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

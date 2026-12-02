@@ -6,8 +6,8 @@ export const Route = createFileRoute("/venues")({
   loaderDeps: ({ search }) => ({ event: search.event ?? "", key: search.key ?? "" }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(venueScreenQuery(deps.event, deps.key)),
   head: () => ({ meta: [
-    { title: "Find venues · Talk to your event" }, { name: "description", content: "Explore venues, prepare enquiries and keep your event shortlist in one place." },
-    { property: "og:title", content: "Find venues · Talk to your event" }, { property: "og:description", content: "Explore venues, prepare enquiries and keep your event shortlist in one place." },
+    { title: "Find venues · Mangooo" }, { name: "description", content: "Explore venues, prepare enquiries and keep your event shortlist in one place." },
+    { property: "og:title", content: "Find venues · Mangooo" }, { property: "og:description", content: "Explore venues, prepare enquiries and keep your event shortlist in one place." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "no-referrer" },
   ] }),

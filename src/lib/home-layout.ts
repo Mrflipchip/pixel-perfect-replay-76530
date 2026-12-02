@@ -12,7 +12,7 @@ export const HOME_LAYOUT_KEY = "mangooo.home-layout";
 export const LAYOUT_OPTIONS: readonly { id: HomeLayout; title: string; detail: string }[] = [
   { id: "tabs", title: "Tabs on the left", detail: "Each part of your event gets its own page, listed down the side. Good if you like to focus on one thing at a time." },
   { id: "top", title: "Tabs across the top", detail: "The same pages as a row of tabs above your event. Leaves the whole width for your event." },
-  { id: "bar", title: "Bar at the bottom", detail: "One page you scroll, with a bar to jump anywhere and talk to your event." },
+  { id: "bar", title: "Bar at the bottom", detail: "One page you scroll, with a bar to jump anywhere and ask Mangooo." },
 ];
 
 /** A stored choice, or null when they haven't picked yet (so we ask). Anything unknown counts as not picked. */

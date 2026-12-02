@@ -5,9 +5,9 @@ export const Route = createFileRoute("/emails")({
   loaderDeps: ({ search }) => ({ key: search.key ?? "" }),
   loader: ({ context, deps }) => context.queryClient.ensureQueryData(emailCentreQuery(deps.key)),
   head: () => ({ meta: [
-    { title: "Guest emails · Talk to your event" },
+    { title: "Guest emails · Mangooo" },
     { name: "description", content: "Preview guest invitations and entry passes, then send from your own inbox." },
-    { property: "og:title", content: "Guest emails · Talk to your event" },
+    { property: "og:title", content: "Guest emails · Mangooo" },
     { property: "og:description", content: "Preview guest invitations and entry passes, then send from your own inbox." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" }, { name: "referrer", content: "no-referrer" },
