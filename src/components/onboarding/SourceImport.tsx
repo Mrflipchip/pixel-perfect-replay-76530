@@ -4,6 +4,8 @@ import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { lumaFetchEvent, lumaSaveEvent, lumaImportGuests } from "@/lib/luma.functions";
 import { eventbriteSaveEvent, eventbriteImportGuests } from "@/lib/eventbrite.functions";
+import { fetchEventPoster } from "@/lib/event-poster.functions";
+import { matchImportedPoster } from "@/hooks/use-event-colour";
 import { linkOnboardingEvent } from "@/lib/onboarding-import.functions";
 import { MAX_BYTES, MAX_ROWS, parseCsv, mapLumaRows, venueLine, validateLumaUrl } from "@/lib/luma-import";
 import { parseEventbriteCsv, mapEventbriteRows, validateEventbriteLink, type EventbriteResult } from "@/lib/eventbrite-import";
@@ -27,6 +29,7 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
   const saveLuma = useServerFn(lumaSaveEvent);
   const importLuma = useServerFn(lumaImportGuests);
   const saveEventbrite = useServerFn(eventbriteSaveEvent);
+  const fetchPoster = useServerFn(fetchEventPoster);
   const importEventbrite = useServerFn(eventbriteImportGuests);
   const linkEvent = useServerFn(linkOnboardingEvent);
   const [form, setForm] = useState<ImportedEvent>({ name: "", date: "", venue: "", city: "", capacity: "", link: initialLink.trim() });
@@ -76,6 +79,8 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
       await linkEvent({ data: { eventId: r.eventId, sessionId, source } });
       const facts = importedEventFacts(source, { ...form, link });
       setEventId(r.eventId); setSavedFacts(facts); onSaved(r.eventId, facts);
+      // The event colour follows the event's own poster unless the organiser picks one by hand.
+      if (link) void fetchPoster({ data: { url: link } }).then((p) => matchImportedPoster(p.dataUrl)).catch(() => {});
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save the event. Try again."); }
     finally { setBusy(false); }
   }

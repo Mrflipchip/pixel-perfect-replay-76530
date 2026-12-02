@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { DEFAULT_EVENT_COLOUR, EVENT_COLOUR_KEY, colourHue, posterPalette, readEventColour, serialiseEventColour, type EventColour } from "@/lib/event-colour";
+import { DEFAULT_EVENT_COLOUR, EVENT_COLOUR_KEY, colourHue, posterPalette, readEventColour, serialiseEventColour, shouldMatchPoster, type EventColour } from "@/lib/event-colour";
 import type { EventHue } from "@/lib/event-home";
 
 /** What the organiser saved, or null when they never picked. Storage can be missing or blocked, so every read and write is guarded. */
@@ -47,6 +47,25 @@ export function readPosterColours(file: Blob): Promise<string[]> {
     img.onerror = () => { URL.revokeObjectURL(url); resolve([]); };
     img.src = url;
   });
+}
+
+/** Reads colours from a picture sent back as a data address (the imported event's cover). */
+export async function readPosterColoursFromDataUrl(dataUrl: string): Promise<string[]> {
+  if (!/^data:image\/(png|jpeg|webp|gif|avif);base64,/i.test(dataUrl)) return [];
+  try { return await readPosterColours(await (await fetch(dataUrl)).blob()); } catch { return []; }
+}
+
+/**
+ * Sets the event colour from an imported event's cover, unless the organiser
+ * already picked a colour by hand. Returns true when the colour changed.
+ */
+export async function matchImportedPoster(dataUrl: string | null): Promise<boolean> {
+  if (!dataUrl || !shouldMatchPoster(loadStoredColour())) return false;
+  const colours = await readPosterColoursFromDataUrl(dataUrl);
+  if (!colours.length || !shouldMatchPoster(loadStoredColour())) return false;
+  const colour = { kind: "poster", colours } as const;
+  saveEventColour(colour);
+  return true;
 }
 
 /** Every page picks up the organiser's event colour as its accent. */
