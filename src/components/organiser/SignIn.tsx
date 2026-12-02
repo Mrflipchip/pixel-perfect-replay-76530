@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Loader2, Mail, MailCheck, Waves } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -17,6 +17,15 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [ripple, setRipple] = useState(0);
   const reduce = useReducedMotion();
+  // Real refraction needs an SVG filter inside backdrop-filter, which only Chromium draws; other browsers keep the frosted blur.
+  const [liquid, setLiquid] = useState(false);
+  useEffect(() => setLiquid(/Chrome\/\d+/.test(navigator.userAgent)), []);
+  // A specular highlight that slides across the glass with the pointer.
+  const shine = (e: ReactPointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty("--shine-x", `${((e.clientX - box.left) / box.width) * 100}%`);
+    e.currentTarget.style.setProperty("--shine-y", `${((e.clientY - box.top) / box.height) * 100}%`);
+  };
 
   useEffect(() => {
     if (who.status === "signed-in") void navigate({ href: next, replace: true });
@@ -48,8 +57,16 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
   return (
     <main className="signin-scene relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-background px-5 py-12 text-foreground">
       <SignInBackdrop />
-      <section className="signin-glass relative w-full max-w-[30rem] rounded-2xl border p-7 text-center sm:p-10">
-        <div className="relative">
+      <svg aria-hidden width="0" height="0" className="absolute">
+        <filter id="signin-liquid" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="7" result="noise" />
+          <feGaussianBlur in="noise" stdDeviation="3" result="soft" />
+          <feDisplacementMap in="SourceGraphic" in2="soft" scale="70" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <section onPointerMove={shine} className="signin-card relative w-full max-w-[30rem] p-7 text-center sm:p-10">
+        <span aria-hidden className={`signin-liquid ${liquid ? "is-liquid" : ""}`} />
+        <div className="relative z-[1]">
           <p className="signin-brand flex items-center justify-center gap-2.5 font-bold"><Waves className="size-6 text-[#e8550f]" />Ripple</p>
           <AnimatePresence mode="wait" initial={false}>
             {sent ? (
