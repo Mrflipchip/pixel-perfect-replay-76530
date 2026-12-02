@@ -38,7 +38,7 @@ function stylePin(el: HTMLButtonElement, active: boolean) {
   el.style.border = "2px solid var(--color-primary)";
   el.style.background = active ? "var(--color-primary)" : "var(--color-background)";
   el.style.color = active ? "var(--color-primary-foreground)" : "var(--color-primary)";
-  el.style.font = "600 12px Geist, sans-serif";
+  el.style.font = "600 12px Arimo, sans-serif";
   el.style.cursor = "pointer";
   el.style.padding = "0";
   el.style.zIndex = active ? "2" : "1";
@@ -153,12 +153,12 @@ export function VenueMap(props: Props) {
       <path d="M500 0H383L356 130 312 230 305 343 269 433 320 600H500Z" fill="var(--color-card)" />
       <g stroke="var(--color-border)" strokeWidth="1.5" opacity="0.9"><path d="M213 66L333 83M210 102L325 119M205 140L308 159M196 181L288 202M186 223L276 245M182 268L261 284M184 308L250 327M200 350L242 360M223 18L205 327M260 18L227 368M297 20L247 335M336 20L269 244" /></g>
       <path d="M250 325L374 325M234 403L353 442" stroke="var(--color-muted-foreground)" strokeWidth="3" strokeDasharray="5 5" />
-      <g fill="var(--color-muted-foreground)" fontFamily="Geist, sans-serif" fontSize="12"><text x="50" y="240" transform="rotate(-65 50 240)">Hudson River</text><text x="312" y="268" transform="rotate(-65 312 268)">East River</text><text x="195" y="65">Midtown East</text><text x="98" y="173">Chelsea</text><text x="210" y="223">Flatiron</text><text x="54" y="285">West Village</text><text x="169" y="337">SoHo</text><text x="264" y="374">Lower East Side</text><text x="364" y="204">Williamsburg</text><text x="320" y="464">DUMBO</text><text x="75" y="540" fontSize="16" fill="var(--color-foreground)">New York</text></g>
+      <g fill="var(--color-muted-foreground)" fontFamily="Arimo, sans-serif" fontSize="12"><text x="50" y="240" transform="rotate(-65 50 240)">Hudson River</text><text x="312" y="268" transform="rotate(-65 312 268)">East River</text><text x="195" y="65">Midtown East</text><text x="98" y="173">Chelsea</text><text x="210" y="223">Flatiron</text><text x="54" y="285">West Village</text><text x="169" y="337">SoHo</text><text x="264" y="374">Lower East Side</text><text x="364" y="204">Williamsburg</text><text x="320" y="464">DUMBO</text><text x="75" y="540" fontSize="16" fill="var(--color-foreground)">New York</text></g>
       {props.mode === "sample" && props.venues.map((venue, i) => {
         const p = pinPosition(venue.lat, venue.lng);
         if (!p) return null;
         const active = props.highlighted === venue.id;
-        return <g key={venue.id} transform={`translate(${p.x},${p.y})`} onMouseEnter={() => props.onHighlight(venue.id)} onMouseLeave={() => props.onHighlight(null)}><title>{venue.name}</title><circle r={active ? 20 : 16} fill={active ? "var(--color-primary)" : "var(--color-background)"} stroke="var(--color-primary)" strokeWidth={active ? 3 : 2} /><text textAnchor="middle" dominantBaseline="central" fill={active ? "var(--color-primary-foreground)" : "var(--color-primary)"} fontFamily="Geist, sans-serif" fontSize="12" fontWeight="600">{i + 1}</text></g>;
+        return <g key={venue.id} transform={`translate(${p.x},${p.y})`} onMouseEnter={() => props.onHighlight(venue.id)} onMouseLeave={() => props.onHighlight(null)}><title>{venue.name}</title><circle r={active ? 20 : 16} fill={active ? "var(--color-primary)" : "var(--color-background)"} stroke="var(--color-primary)" strokeWidth={active ? 3 : 2} /><text textAnchor="middle" dominantBaseline="central" fill={active ? "var(--color-primary-foreground)" : "var(--color-primary)"} fontFamily="Arimo, sans-serif" fontSize="12" fontWeight="600">{i + 1}</text></g>;
       })}
     </svg>
     <p className="border-t border-border p-3 text-xs text-muted-foreground">{props.mode === "sample" ? "Illustrative neighbourhood positions for fictional sample venues." : "Live venue locations are shown only on a Google map."}</p>

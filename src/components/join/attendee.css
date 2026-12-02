@@ -1,5 +1,5 @@
 /* Scoped attendee view styles for /join, ported from attendee-view.html */
-.att,.att-toast{font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.att,.att-toast{font-family:Arimo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 :where(.att,.att-toast) *{box-sizing:border-box;margin:0;padding:0}
 :where(.att,.att-toast) :where(button,input){font:inherit;color:inherit}
   /* ===================== attendee app (#join) — light theme, the inverse of the organizer side ===================== */

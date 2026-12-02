@@ -4,6 +4,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Fonts, self hosted in public/fonts (Latin subsets, SIL Open Font License).
+   Arimo is the default text face; Bricolage Grotesque is for the main headings. */
+@font-face { font-family: "Arimo"; src: url("/fonts/Arimo-Variable.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Arimo"; src: url("/fonts/Arimo-Italic-Variable.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("/fonts/BricolageGrotesque-Variable.woff2") format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; font-style: normal; font-display: swap; }
+
 /*
  * Design system definition.
  *
@@ -51,7 +57,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --font-sans: "Geist", system-ui, sans-serif;
+  --font-sans: "Arimo", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Arimo", system-ui, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -245,6 +252,12 @@
     font-family: var(--font-sans);
     background-color: var(--background);
     color: var(--foreground);
+  }
+
+  /* Main headings use the display face; everything smaller stays in Arimo. */
+  h1,
+  h2 {
+    font-family: var(--font-display);
   }
 }
 
@@ -494,7 +507,7 @@
   transition: background-position 200ms ease;
 }
 /* Text sizes in rem, scaling with the viewport so the heading leads clearly on any screen. */
-.signin-brand { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); }
+.signin-brand { font-family: var(--font-display); font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); }
 .signin-title { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
 .signin-lead { font-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem); line-height: 1.55; }
 .signin-label { font-size: 0.875rem; letter-spacing: 0.01em; }
