@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { MeshGradient } from "@paper-design/shaders-react";
 import { LayoutChoice, HomeTabs, SideTabs } from "./LayoutChoice";
 import { OPEN_TALK_EVENT } from "./NotchToolbar";
-import { homeTabs, tabFor, type HomeLayout, type HomeTab } from "@/lib/home-layout";
+import { homeTabs, tabFor, usesTabs, type HomeLayout, type HomeTab } from "@/lib/home-layout";
 import { loadEventHue, saveEventHue } from "@/hooks/use-event-colour";
 import { loadHomeLayout, saveHomeLayout } from "@/hooks/use-home-layout";
 
@@ -56,12 +56,13 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   // The colour is kept, so it carries onto every other page of the event.
   useEffect(() => { setHueRaw(loadEventHue()); }, []);
   const setHue = (h: EventHue) => { setHueRaw(h); saveEventHue(h); };
-  // Tabs on the left or the bar at the bottom: asked once, then kept, and changeable in Settings.
+  // Tabs on the left, tabs across the top or the bar at the bottom: asked once, then kept, and changeable in Settings.
   const [homeLayout, setHomeLayoutRaw] = useState<HomeLayout | null>(null);
   const [askLayout, setAskLayout] = useState(false);
   useEffect(() => { const l = loadHomeLayout(); setHomeLayoutRaw(l); setAskLayout(!l); }, []);
   const setHomeLayout = (l: HomeLayout) => { setHomeLayoutRaw(l); saveHomeLayout(l); setAskLayout(false); };
-  const tabbed = homeLayout === "tabs";
+  const tabbed = usesTabs(homeLayout);
+  const sideTabs = homeLayout === "tabs";
   const [tab, setTab] = useState<HomeTab>("Overview");
   const [dark, setDark] = useState(false);
   const [guests, setGuests] = useState<Guest[]>(SAMPLE_GUESTS);
@@ -142,7 +143,9 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
     { name: "Door scanner", kind: "Page", run: () => goTo("door") },
     { name: dark ? "Switch to light mode" : "Switch to dark mode", kind: "Action", run: () => setDark((d) => !d) },
     { name: "Copy event link", kind: "Action", run: copyLink },
-    { name: tabbed ? "Switch to the bar at the bottom" : "Switch to tabs on the left", kind: "Action", run: () => setHomeLayout(tabbed ? "bar" : "tabs") },
+    ...(homeLayout !== "tabs" ? [{ name: "Switch to tabs on the left", kind: "Action", run: () => setHomeLayout("tabs") }] : []),
+    ...(homeLayout !== "top" ? [{ name: "Switch to tabs across the top", kind: "Action", run: () => setHomeLayout("top") }] : []),
+    ...(homeLayout !== "bar" ? [{ name: "Switch to the bar at the bottom", kind: "Action", run: () => setHomeLayout("bar") }] : []),
     { name: "Change layout", kind: "Account", run: () => setAccount("settings") },
     { name: "Your profile", kind: "Account", run: () => setAccount("profile") },
     { name: "Settings", kind: "Account", run: () => setAccount("settings") },
@@ -156,7 +159,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
   );
 
   return (
-    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", tabbed && "lg:pl-60")}>
+    <div ref={rootRef} style={{ "--eh": hueOf(hue) } as CSSProperties} className={cn("quiet min-h-screen bg-card text-foreground transition-colors duration-300", dark && "dim", sideTabs && "lg:pl-60")}>
       <div className="event-home-content mx-auto max-w-2xl px-4 pb-40 pt-6 sm:pt-10">
         <header className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -169,7 +172,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
             <button onClick={() => setDark((d) => !d)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={dark} className="flex size-8 items-center justify-center rounded-md border bg-background text-muted-foreground hover:text-foreground">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</button>
           </div>
         </header>
-        {tabbed && phase === "before" && <HomeTabs tabs={homeTabs(order)} value={tab} onChange={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} onTalk={() => window.dispatchEvent(new CustomEvent(OPEN_TALK_EVENT))} />}
+        {tabbed && phase === "before" && <HomeTabs tabs={homeTabs(order)} value={tab} onChange={(t) => { setTab(t); window.scrollTo({ top: 0 }); }} onTalk={() => window.dispatchEvent(new CustomEvent(OPEN_TALK_EVENT))} phoneOnly={sideTabs} />}
 
         <AnimatePresence mode="wait">
           <motion.div key={phase} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, ease: EASE_OUT }} className="flex flex-col gap-8">
@@ -184,7 +187,7 @@ export function EventHome({ event: base, preview = false, tailor, pages }: { eve
       <CrewSheet open={crewOpen} onClose={() => setCrewOpen(false)} event={event} crew={crew} setCrew={setCrew} onDone={toast.show} signupLink={crewSignup} />
       <SponsorsSheet open={sponsorsOpen} onClose={() => setSponsorsOpen(false)} event={event} people={guests} setPeople={setGuests} deck={files.find((f) => f.group === "Sponsor decks") ?? null} openFile={openFile} openPerson={(id) => { setSponsorsOpen(false); openPeople("sponsors", id); }} onDone={toast.show} />
       <AccountSheet page={account} onClose={() => setAccount(null)} me={me} setMe={setMe} event={event} hue={hue} setHue={setHue} dark={dark} setDark={setDark} layout={homeLayout} setLayout={setHomeLayout} onDone={toast.show} />
-      {tabbed ? (
+      {sideTabs ? (
         <SideTabs
           eventName={event.name}
           tabs={homeTabs(order)}

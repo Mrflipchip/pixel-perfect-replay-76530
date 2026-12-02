@@ -25,6 +25,17 @@ function Sketch({ id }: { id: HomeLayout }) {
             <div className={cn("h-1.5 w-1/2", bar)} />
           </div>
         </div>
+      ) : id === "top" ? (
+        <>
+          <div className="flex gap-1.5 border-b pb-1.5">
+            <span className="h-1.5 w-7 rounded-[2px] bg-foreground/70" />
+            <span className={cn("h-1.5 w-6", bar)} />
+            <span className={cn("h-1.5 w-6", bar)} />
+            <span className={cn("h-1.5 w-5", bar)} />
+          </div>
+          <div className="h-8 rounded-[3px] bg-muted" />
+          <div className={cn("h-1.5 w-2/3", bar)} />
+        </>
       ) : (
         <>
           <div className="h-6 rounded-[3px] bg-muted" />
@@ -40,7 +51,7 @@ function Sketch({ id }: { id: HomeLayout }) {
 /** The two layouts side by side. Used before the first visit and again in Settings. */
 export function LayoutPicker({ value, onChange }: { value: HomeLayout | null; onChange: (l: HomeLayout) => void }) {
   return (
-    <div role="radiogroup" aria-label="Layout" className="grid grid-cols-2 gap-3">
+    <div role="radiogroup" aria-label="Layout" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3">
       {LAYOUT_OPTIONS.map((o) => (
         <button
           key={o.id}
@@ -70,7 +81,7 @@ export function LayoutChoice({ open, initial, onChoose }: { open: boolean; initi
       {open && (
         <motion.div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div aria-hidden className="absolute inset-0 bg-foreground/25 backdrop-blur-[2px]" />
-          <motion.div role="dialog" aria-modal="true" aria-labelledby="layout-choice-title" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }} className="relative w-full max-w-md rounded-t-xl bg-background p-5 shadow-lg sm:rounded-xl">
+          <motion.div role="dialog" aria-modal="true" aria-labelledby="layout-choice-title" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} transition={{ duration: 0.35, ease: [0.32, 0.72, 0, 1] }} className="relative max-h-[90dvh] w-full max-w-xl overflow-y-auto rounded-t-xl bg-background p-5 shadow-lg sm:rounded-xl">
             <h2 id="layout-choice-title" className="text-[17px] font-semibold tracking-[-0.02em]">How do you want to get around?</h2>
             <p className="mt-1 text-[13px] text-muted-foreground">Pick the layout for your event home. You can change it any time in Settings.</p>
             <div className="mt-4"><LayoutPicker value={pick} onChange={setPick} /></div>
@@ -82,10 +93,10 @@ export function LayoutChoice({ open, initial, onChoose }: { open: boolean; initi
   );
 }
 
-/** On a phone the side tabs don't fit, so they sit in a row across the top instead. */
-export function HomeTabs({ tabs, value, onChange, onTalk }: { tabs: HomeTab[]; value: HomeTab; onChange: (t: HomeTab) => void; onTalk: () => void }) {
+/** Tabs across the top: the chosen design for "top", and the phone fallback for side tabs, which don't fit a small screen. */
+export function HomeTabs({ tabs, value, onChange, onTalk, phoneOnly = false }: { tabs: HomeTab[]; value: HomeTab; onChange: (t: HomeTab) => void; onTalk: () => void; phoneOnly?: boolean }) {
   return (
-    <nav aria-label="Event sections" className="sticky top-0 z-30 -mx-4 mb-6 border-b lg:hidden bg-card/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/75">
+    <nav aria-label="Event sections" className={cn("sticky top-0 z-30 -mx-4 mb-6 border-b bg-card/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/75", phoneOnly && "lg:hidden")}>
       <div className="flex items-center gap-2">
       <div role="tablist" className="-mb-px flex min-w-0 flex-1 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => (
