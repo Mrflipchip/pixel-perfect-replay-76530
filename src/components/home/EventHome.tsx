@@ -776,7 +776,7 @@ function MoneyCard({ event, onDone, pulse, owedList }: { event: Event; onDone: N
                     {event.money.costs.map((c) => <li key={c.label} className="flex justify-between text-muted-foreground"><span>{c.label}</span><span className="tabular-nums">-{gbp(c.amount)}</span></li>)}
                   </ul>
                 </div>
-                <p className="text-xs text-muted-foreground">Ripple keeps track. Money moves through your own bank and ticketing apps.</p>
+                <p className="text-xs text-muted-foreground">Mangooo keeps track. Money moves through your own bank and ticketing apps.</p>
               </div>
             </motion.div>
           )}
