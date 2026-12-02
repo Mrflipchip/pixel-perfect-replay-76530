@@ -444,7 +444,7 @@
   --signin-glass: linear-gradient(160deg, oklch(0.99 0.03 80 / 0.68), oklch(0.98 0.04 85 / 0.42));
   --signin-shadow: 0 1.5rem 4rem oklch(0.2 0.06 40 / 0.35), inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 -1px 0 oklch(1 0 0 / 0.3);
   --signin-button-shadow: 0 6px 20px oklch(0.3 0.08 40 / 0.35);
-  background: #2a0f06;
+  background: #000;
 }
 /* The wave is blurred so its edge reads as soft liquid; the grain canvas on top stays sharp. */
 .signin-wave { filter: blur(2.5rem) saturate(115%); transform: scale(1.1); }
@@ -457,6 +457,10 @@
   opacity: 0.55;
   mix-blend-mode: multiply;
 }
+/* The base of the sign in page is solid black from the very first paint, so phone edges,
+   the notch area and scroll bounce never show another colour behind the scene. */
+html:has(.signin-scene),
+html:has(.signin-scene) body { background: #000; }
 /* Liquid glass card: a refracting, frosted layer (signin-liquid), a bright bevelled rim (::before)
    and a specular sheen that follows the pointer (::after). The card itself has no backdrop filter,
    because that would stop the inner layer from seeing the page behind it. */
