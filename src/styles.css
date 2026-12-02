@@ -413,50 +413,36 @@
 .quiet.dim .eh-map { background: oklch(0.27 0.012 250); --map-park: oklch(0.31 0.03 150); --map-water: oklch(0.33 0.05 245); --map-road: oklch(0.36 0.01 250); }
 .quiet .mapboxgl-ctrl-group { border-radius: 8px; box-shadow: 0 1px 3px rgb(0 0 0 / 0.15); }
 
-/* Sign in: liquid glass. A quick flowing lavender gradient with glossy blue blobs behind a frosted card. */
+/* Sign in: liquid glass over a warm grainy wave (SignInBackdrop) that follows the cursor. */
 .signin-scene {
-  --background: oklch(1 0 0 / 0.82);
-  --foreground: oklch(0.22 0.06 275);
-  --muted-foreground: oklch(0.36 0.05 275);
-  --primary: oklch(0.88 0.09 125);
-  --primary-foreground: oklch(0.23 0.04 135);
+  --background: oklch(1 0 0 / 0.85);
+  --foreground: oklch(0.22 0.06 40);
+  --muted-foreground: oklch(0.36 0.06 45);
+  --primary: oklch(0.25 0.06 40);
+  --primary-foreground: oklch(0.97 0.03 85);
   --secondary: oklch(1 0 0 / 0.6);
   --secondary-foreground: var(--foreground);
   --accent: oklch(1 0 0 / 0.5);
   --accent-foreground: var(--foreground);
-  --border: oklch(1 0 0 / 0.7);
-  --ring: oklch(0.5 0.2 270);
+  --border: oklch(1 0 0 / 0.6);
+  --ring: oklch(0.62 0.19 45);
   --destructive: oklch(0.46 0.18 25);
-  --signin-lavender: oklch(0.8 0.08 285);
-  --signin-periwinkle: oklch(0.74 0.11 270);
-  --signin-pink: oklch(0.78 0.13 330);
-  --signin-aqua: oklch(0.86 0.08 210);
-  --signin-glass: linear-gradient(135deg, oklch(1 0 0 / 0.5), oklch(1 0 0 / 0.28));
-  --signin-shadow: 0 1.5rem 4rem oklch(0.3 0.12 275 / 0.25), inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 -1px 0 oklch(1 0 0 / 0.3);
-  --signin-button-shadow: 0 6px 20px oklch(0.45 0.13 125 / 0.25);
+  --signin-glass: linear-gradient(160deg, oklch(0.99 0.03 80 / 0.68), oklch(0.98 0.04 85 / 0.42));
+  --signin-shadow: 0 1.5rem 4rem oklch(0.2 0.06 40 / 0.35), inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 -1px 0 oklch(1 0 0 / 0.3);
+  --signin-button-shadow: 0 6px 20px oklch(0.3 0.08 40 / 0.35);
+  background: #2a0f06;
 }
-.signin-gradient {
-  background:
-    radial-gradient(40% 50% at 15% 85%, var(--signin-pink), transparent 70%),
-    radial-gradient(45% 45% at 90% 90%, var(--signin-aqua), transparent 70%),
-    linear-gradient(125deg, var(--signin-lavender), var(--signin-periwinkle), var(--signin-pink), var(--signin-aqua), var(--signin-lavender));
-  background-size: 100% 100%, 100% 100%, 300% 300%;
-  animation: signin-flow 6s ease-in-out infinite;
-}
-/* Glossy liquid blobs: a bright highlight top left fading into deep blue, like poured glass. */
-.signin-blob {
+/* The wave is blurred so its edge reads as soft liquid; the grain canvas on top stays sharp. */
+.signin-wave { filter: blur(2.5rem) saturate(115%); transform: scale(1.1); }
+/* Fine film grain over everything, like the risograph texture in the reference. */
+.signin-backdrop::after {
+  content: "";
   position: absolute;
-  background: radial-gradient(circle at 30% 25%, oklch(0.93 0.06 250) 0%, oklch(0.62 0.2 262) 30%, oklch(0.42 0.24 268) 65%, oklch(0.55 0.22 300) 100%);
-  box-shadow: inset -0.75rem -1rem 2rem oklch(0.3 0.2 270 / 0.55), inset 0.5rem 0.5rem 1.5rem oklch(1 0 0 / 0.45), 0 1.5rem 3rem oklch(0.35 0.18 270 / 0.3);
-  animation: signin-blob 7s ease-in-out infinite;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.12 0 0 0 0 0.03 0 0 0 1.6 -0.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.55;
+  mix-blend-mode: multiply;
 }
-.signin-blob-1 { width: 26vmax; height: 30vmax; left: -6vmax; top: 4vh; border-radius: 62% 38% 46% 54% / 60% 44% 56% 40%; }
-.signin-blob-2 { width: 34vmax; height: 24vmax; right: -4vmax; top: -6vh; border-radius: 40% 60% 70% 30% / 50% 60% 40% 50%; animation-delay: -2s; }
-.signin-blob-3 { width: 18vmax; height: 20vmax; left: 12vw; bottom: -6vh; border-radius: 50% 50% 38% 62% / 64% 40% 60% 36%; animation-delay: -4s; }
-.signin-blob-4 { width: 20vmax; height: 18vmax; right: 8vw; bottom: 2vh; border-radius: 58% 42% 30% 70% / 45% 55% 45% 55%; animation-delay: -1s; }
-.signin-blob-5 { width: 7vmax; height: 9vmax; right: 3vw; top: 42vh; border-radius: 30% 70% 60% 40% / 60% 30% 70% 40%; animation-delay: -3s; }
-@media (max-width: 40rem) { .signin-blob-5 { display: none; } }
-@keyframes signin-blob { 0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); } 50% { transform: translate(1.5vw, -2vh) rotate(8deg) scale(1.05); } }
 /* Text sizes in rem, scaling with the viewport so the heading leads clearly on any screen. */
 .signin-brand { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); }
 .signin-title { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
@@ -467,12 +453,12 @@
 .signin-field {
   height: 3.25rem;
   background: oklch(1 0 0 / 0.9);
-  border: 2px solid oklch(0.45 0.12 272 / 0.55);
-  box-shadow: 0 2px 8px oklch(0.3 0.12 275 / 0.12);
+  border: 2px solid oklch(0.3 0.07 40 / 0.6);
+  box-shadow: 0 2px 8px oklch(0.25 0.06 40 / 0.15);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
-.signin-field:hover { border-color: oklch(0.42 0.15 272 / 0.8); }
-.signin-field:focus-within { border-color: var(--ring); box-shadow: 0 0 0 4px oklch(0.6 0.2 270 / 0.3); }
+.signin-field:hover { border-color: oklch(0.28 0.07 40 / 0.85); }
+.signin-field:focus-within { border-color: var(--ring); box-shadow: 0 0 0 4px oklch(0.75 0.17 60 / 0.45); }
 .signin-field input { font-size: 1rem; }
 .signin-glass { background: var(--signin-glass); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border: 1.5px solid oklch(1 0 0 / 0.75) !important; box-shadow: var(--signin-shadow); }
 .signin-cta { transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
@@ -481,7 +467,6 @@
 .signin-cta svg { transition: transform 180ms ease; }
 .signin-dissolve { animation: signin-dissolve 0.3s ease-out; }
 .signin-click-ring { animation: signin-ring 0.3s ease-out forwards; }
-@keyframes signin-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 @keyframes signin-dissolve { 0% { opacity: 1; filter: blur(0); } 75% { opacity: 0.15; filter: blur(5px); transform: scale(1.035); } 100% { opacity: 0; filter: blur(9px); transform: scale(1.07); } }
 @keyframes signin-ring { from { opacity: 0.8; transform: scale(1); } to { opacity: 0; transform: scale(1.18, 1.8); } }
-@media (prefers-reduced-motion: reduce) { .signin-gradient, .signin-blob, .signin-dissolve, .signin-click-ring { animation: none; } .signin-cta:not(:disabled):hover, .signin-cta:not(:disabled):hover svg { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .signin-dissolve, .signin-click-ring { animation: none; } .signin-cta:not(:disabled):hover, .signin-cta:not(:disabled):hover svg { transform: none; } }

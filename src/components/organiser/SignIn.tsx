@@ -5,6 +5,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { sendSignInLink, useOrganiser } from "@/hooks/use-organiser";
 import { isEmail } from "@/lib/organiser";
 import { Button } from "@/components/ui/button";
+import { SignInBackdrop } from "./SignInBackdrop";
 
 /** Email link sign in, in the event home style. No passwords to remember. */
 export function SignIn({ next, saving }: { next: string; saving: boolean }) {
@@ -46,12 +47,10 @@ export function SignIn({ next, saving }: { next: string; saving: boolean }) {
 
   return (
     <main className="signin-scene relative isolate flex min-h-dvh items-center justify-center overflow-hidden bg-background px-5 py-12 text-foreground">
-      <div aria-hidden className="signin-gradient pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        {[1, 2, 3, 4, 5].map((n) => <span key={n} className={`signin-blob signin-blob-${n}`} />)}
-      </div>
+      <SignInBackdrop />
       <section className="signin-glass relative w-full max-w-[30rem] rounded-2xl border p-7 text-center sm:p-10">
         <div className="relative">
-          <p className="signin-brand flex items-center justify-center gap-2.5 font-bold"><Waves className="size-6 text-primary" />Ripple</p>
+          <p className="signin-brand flex items-center justify-center gap-2.5 font-bold"><Waves className="size-6 text-[#e8550f]" />Ripple</p>
           <AnimatePresence mode="wait" initial={false}>
             {sent ? (
               <motion.div key="sent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ delay: reduce ? 0 : 0.3 }}>
