@@ -130,16 +130,15 @@ const TAB_ICONS: Record<HomeTab, LucideIcon> = { Overview: LayoutDashboard, Time
  * Each tab is its own page, and the event's other pages sit below them, so everything about the event is one click away.
  * The account menu sits at the foot, far left, at every width, as Notion keeps it.
  */
-export function SideTabs({ eventName, tabs, value, onChange, pages, onTalk, footer }: {
-  eventName: string; tabs: HomeTab[]; value: HomeTab | null; onChange: (t: HomeTab) => void;
+export function SideTabs({ tabs, value, onChange, pages, onTalk, footer }: {
+  tabs: HomeTab[]; value: HomeTab | null; onChange: (t: HomeTab) => void;
   pages: { name: string; run: () => void }[]; onTalk: () => void; footer: ReactNode;
 }) {
   const row = "relative flex w-full items-center justify-center gap-2.5 rounded-md py-2 text-left text-[13px] transition-colors md:justify-start md:px-2.5 md:py-1.5";
   return (
     <aside aria-label="Event sections" className="fixed inset-y-0 left-0 z-[45] flex w-14 flex-col border-r bg-background md:w-60">
       <div className="flex justify-center px-2 pt-4 md:block md:px-5 md:pt-5"><Wordmark size="sm" wordClassName="hidden md:inline" /></div>
-      <p className="hidden truncate px-5 pb-3 pt-2.5 text-[13px] text-muted-foreground md:block">{eventName}</p>
-      <div className="px-2 pt-3 md:px-3 md:pt-0">
+      <div className="px-2 pt-3 md:px-3 md:pt-4">
         <button type="button" onClick={onTalk} aria-label="Talk to your event" title="Talk to your event" className="group flex h-9 w-full items-center justify-center gap-2 rounded-md border bg-card md:h-8 md:justify-start md:px-2.5 md:text-[13px]">
           <Sparkle className="size-4 shrink-0 md:size-3.5" /><span className="glow-text hidden truncate md:inline">Talk to your event</span><kbd className="ml-auto hidden rounded border px-1 text-[10px] text-muted-foreground md:inline">/</kbd>
         </button>
