@@ -111,3 +111,20 @@ describe("Luma host validation", () => {
 it("invite codes are 8 unambiguous characters", () => {
   for (let i = 0; i < 50; i++) expect(inviteCode()).toMatch(/^[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{8}$/);
 });
+
+describe("other guest lists", () => {
+  it("reads common column names and counts everyone when there is no status column", () => {
+    const r = mapLumaRows(parseCsv("Full Name,Email Address,Phone\nAda Obi,ADA@example.com,123\nNo Mail,,456\n"));
+    expect(r.guests).toHaveLength(1);
+    expect(r.guests[0]).toMatchObject({ name: "Ada Obi", email: "ada@example.com", phone: "123", approval_status: "approved" });
+    expect(r.skipped.noEmail).toBe(1);
+  });
+  it("reads first and last name columns with spaces", () => {
+    expect(mapLumaRows(parseCsv("First Name,Last Name,E-mail\nKofi,Mensah,k@m.co\n")).guests[0]?.name).toBe("Kofi Mensah");
+  });
+  it("treats going and registered as approved but still skips declined", () => {
+    const r = mapLumaRows(parseCsv("name,email,status\nA,a@x.co,Going\nB,b@x.co,registered\nC,c@x.co,declined\n"));
+    expect(r.guests.map((g) => g.email)).toEqual(["a@x.co", "b@x.co"]);
+    expect(r.skipped.notApproved).toBe(1);
+  });
+});

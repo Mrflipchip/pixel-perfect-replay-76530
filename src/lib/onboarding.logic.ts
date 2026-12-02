@@ -98,9 +98,20 @@ export const GROUPS: Record<string, FactKey[]> = {
   files: ["files"],
 };
 
+/** Where the event is listed. Website means any other event page the organiser pasted. */
+export const SOURCES = ["Luma", "Eventbrite", "Website", "Neither"] as const;
+export type ImportSource = "Luma" | "Eventbrite" | "Website";
+const IMPORTED: readonly string[] = ["Luma", "Eventbrite", "Website"];
+
+/** Every kind of event offered as a chip. Organisers can still type their own. */
+export const EVENT_KINDS = [
+  "Networking", "Party", "Workshop", "Conference", "Meetup", "Talk", "Panel", "Dinner",
+  "Class", "Hackathon", "Launch", "Festival", "Concert", "Fundraiser", "Retreat", "Sports",
+] as const;
+
 const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = [
-  { id: "source", isKnown: (f) => ["Luma", "Eventbrite", "Neither"].includes(f.source ?? ""),
-    q: { id: "source", type: "choice", text: "Paste your event link, or tell us where it is listed", helper: "A Luma or Eventbrite link fills in most of this for you.", choices: ["Luma", "Eventbrite"], escape: "Neither" } },
+  { id: "source", isKnown: (f) => (SOURCES as readonly string[]).includes(f.source ?? ""),
+    q: { id: "source", type: "choice", text: "Paste your event link, or tell us where it is listed", helper: "Any event page link fills in most of this for you.", choices: ["Luma", "Eventbrite"], escape: "Neither" } },
   {
     id: "guests",
     isKnown: (f) => f.stage !== "Running" || !!f.guests,
@@ -119,7 +130,7 @@ const FALLBACK: { id: string; isKnown: (f: Facts) => boolean; q: Question }[] = 
       id: "kind",
       type: "choice",
       text: "What kind of event is it?",
-      choices: ["Workshop", "Networking", "Conference", "Party", "Meetup", "Class"],
+      choices: [...EVENT_KINDS],
       escape: "Still deciding",
     },
   },
@@ -202,6 +213,20 @@ export const QUESTION_INFO: Record<string, string> = {
   files: "Nothing to add yet? Skip it. You can add files any time from your event home.",
 };
 export const infoFor = (id: string | null | undefined) => (id ? QUESTION_INFO[id] ?? null : null);
+
+/** Steps whose answers come from a fixed list. A model question for one of them always keeps these chips. */
+const FIXED_CHOICES: Record<string, { type: Question["type"]; choices: string[] }> = {
+  kind: { type: "choice", choices: [...EVENT_KINDS] },
+  goals: { type: "multi", choices: ["Meet people", "Learn something", "Find investors", "Find customers", "Build a community"] },
+  help: { type: "multi", choices: ["Finding a venue", "Finding sponsors", "Setting a ticket price", "Volunteers", "Programme", "Budget"] },
+};
+/** Puts the fixed chips back on a question that arrived without them, keeping its wording. */
+export function withChoices(q: Question): Question {
+  const fixed = FIXED_CHOICES[q.id];
+  if (!fixed) return q;
+  const extra = q.type === fixed.type ? (q.choices ?? []).filter((c) => !fixed.choices.some((f) => f.toLowerCase() === c.toLowerCase())) : [];
+  return { ...q, type: fixed.type, choices: [...fixed.choices, ...extra].slice(0, 20) };
+}
 
 export function fallbackQuestion(facts: Facts): Question | null {
   const q = FALLBACK.find((s) => !s.isKnown(facts))?.q ?? null;
@@ -380,7 +405,7 @@ const FREE_TEXT_KEY: Record<string, FactKey> = {
 };
 export function freeTextFields(questionId: string, text: string): Facts {
   if (questionId === "source") {
-    const source = ["Luma", "Eventbrite", "Neither"].find((v) => v.toLowerCase() === text.trim().toLowerCase());
+    const source = SOURCES.find((v) => v.toLowerCase() === text.trim().toLowerCase());
     return source ? { source } : {};
   }
   const k = FREE_TEXT_KEY[questionId];
@@ -391,14 +416,16 @@ export function freeTextFields(questionId: string, text: string): Facts {
 }
 
 /** Chat chips for a question, plus the field a chip fills. */
-export function chipsFor(q: Question): { chips: string[]; multi: boolean; key: FactKey | null } {
+export function chipsFor(question: Question): { chips: string[]; multi: boolean; key: FactKey | null } {
+  const q = withChoices(question);
+  const max = FIXED_CHOICES[q.id] ? 20 : 6;
   if (q.id === "stage") return { chips: q.choices ?? [], multi: false, key: "stage" };
   if (q.type === "money") return { chips: ["Free", "Paid"], multi: false, key: "pricing" };
   if (q.type === "upload") return { chips: [], multi: false, key: q.id === "files" ? "files" : "guests" };
   const g = GROUPS[q.id];
   const key: FactKey | null = FREE_TEXT_KEY[q.id] ?? (g && g.length === 1 ? (g[0] ?? null) : null);
   if (q.type === "choice" || q.type === "multi" || q.type === "number")
-    return { chips: (q.choices ?? []).slice(0, 6), multi: q.type === "multi", key };
+    return { chips: (q.choices ?? []).slice(0, max), multi: q.type === "multi", key };
   return { chips: [], multi: false, key };
 }
 
@@ -428,8 +455,9 @@ export function statedGoals(f: Facts): Facts {
 
 /** Import facts are explicit screen answers, never model guesses. */
 export type ImportedEvent = { name: string; date: string; venue: string; city: string; capacity: string; link: string };
-export function importedEventFacts(source: "Luma" | "Eventbrite", event: ImportedEvent, guestCount?: number): Facts {
+export function importedEventFacts(source: ImportSource, event: ImportedEvent, guestCount?: number): Facts {
   return mergeFacts({}, { source, name: event.name, date: event.date.slice(0, 10), start: event.date.slice(11, 16), venue: event.venue, address: event.city, people: event.capacity, link: event.link,
+    ...(source === "Website" ? { website: event.link } : {}),
     ...(guestCount === undefined ? {} : { guests: `${guestCount} guests from ${source}` }) });
 }
 export function mergeLockedFacts(model: Facts, locked: Facts): Facts {
@@ -437,10 +465,11 @@ export function mergeLockedFacts(model: Facts, locked: Facts): Facts {
 }
 export function nextOnboardingQuestion(facts: Facts, modelQuestion: Question | null): Question | null {
   const next = fallbackQuestion(facts);
-  if (!stepKnown("source", facts) || facts.source === "Luma" || facts.source === "Eventbrite") {
-    return modelQuestion?.id === next?.id ? modelQuestion : next;
+  const model = modelQuestion ? withChoices(modelQuestion) : null;
+  if (!stepKnown("source", facts) || IMPORTED.includes(facts.source ?? "")) {
+    return model?.id === next?.id ? model : next;
   }
-  return modelQuestion ?? next;
+  return model ?? next;
 }
 export function importCookieKey(cookie: string | undefined, eventId: string): string | null {
   const parts = cookie?.split(":");
@@ -449,7 +478,7 @@ export function importCookieKey(cookie: string | undefined, eventId: string): st
 }
 export function importedLine(f: Facts): string {
   const details = [f.name, f.date ? shortDate(f.date) : null, f.people ? `${f.people} people` : null].filter(Boolean).join(", ");
-  return `Got it from ${f.source}: ${details}.`;
+  return `Got it from ${f.source === "Website" ? "your event page" : f.source}: ${details}.`;
 }
 
 /** Which listing site a pasted event link belongs to, so the import can start straight from it. */

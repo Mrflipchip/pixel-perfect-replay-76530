@@ -100,8 +100,8 @@ export const onboarding_answer = createServerFn({ method: "POST" })
       facts = mergeFacts(facts, reply.facts ?? {});
       // Confirmed imports survive subsequent model replies and are stored correctly.
       const importLocks: Facts = {};
-      if (["Luma", "Eventbrite"].includes(s.facts.source ?? "")) {
-        for (const k of ["source", "name", "date", "start", "venue", "address", "people", "link", "guests"] as const) {
+      if (["Luma", "Eventbrite", "Website"].includes(s.facts.source ?? "")) {
+        for (const k of ["source", "name", "date", "start", "venue", "address", "people", "link", "website", "guests"] as const) {
           const value = s.facts[k];
           if (value) importLocks[k] = value;
         }

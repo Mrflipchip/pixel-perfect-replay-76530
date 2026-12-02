@@ -128,6 +128,23 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Only these approval statuses may ever be imported; anything else (declined, invited, empty, unknown) is skipped.
 const IMPORT_STATUSES = new Set(["approved"]);
 const IMPORT_STATUSES_WITH_WAITLIST = new Set(["approved", "waitlist", "pending_approval", "pending"]);
+// Other spellings of a confirmed guest, from hand made lists and other ticket exports.
+const GOING = new Set(["going", "registered", "attending", "confirmed", "accepted", "yes", "checked_in", "checked in", "paid", "complete", "completed"]);
+// Column names from other guest lists, mapped to the Luma export's own names.
+const ALIASES: Record<string, string> = {
+  e_mail: "email", email_address: "email", emailaddress: "email", attendee_email: "email", guest_email: "email", mail: "email",
+  full_name: "name", guest_name: "name", attendee_name: "name", your_name: "name", guest: "name",
+  firstname: "first_name", first: "first_name", given_name: "first_name",
+  lastname: "last_name", last: "last_name", surname: "last_name", family_name: "last_name",
+  phone: "phone_number", mobile: "phone_number", phone_no: "phone_number", telephone: "phone_number",
+  status: "approval_status", rsvp: "approval_status", rsvp_status: "approval_status", attendee_status: "approval_status",
+  registered_at: "created_at", registration_date: "created_at", date_registered: "created_at", order_date: "created_at",
+};
+/** Lowercases a column name, joins its words with underscores and maps it to the Luma name. */
+export function columnKey(raw: string): string {
+  const k = raw.replace(/^\uFEFF/, "").trim().toLowerCase().replace(/[\s-]+/g, "_").replace(/[^a-z0-9_]/g, "");
+  return ALIASES[k] ?? k;
+}
 
 export function normaliseLinkedin(v: string): string {
   const s = v.trim();
@@ -153,7 +170,7 @@ export function mapLumaRows(rows: Record<string, string>[], opts: { includeWaitl
     for (const [rawKey, rawVal] of Object.entries(row)) {
       const val = typeof rawVal === "string" ? rawVal.trim() : "";
       const key = rawKey.trim();
-      const k = key.toLowerCase();
+      const k = columnKey(key);
       if (!val || !key) continue;
       if (DROP.has(k)) continue;
       if (MAPPED.has(k)) f[k] = val;
@@ -162,7 +179,10 @@ export function mapLumaRows(rows: Record<string, string>[], opts: { includeWaitl
     }
     const email = (f["email"] ?? "").toLowerCase();
     if (!EMAIL.test(email)) { skipped.noEmail++; continue; }
-    const status = f["approval_status"]?.toLowerCase() ?? null;
+    // A plain guest list with no status column at all counts everyone on it as going.
+    const hasStatus = Object.keys(row).some((c) => columnKey(c) === "approval_status");
+    const rawStatus = hasStatus ? (f["approval_status"]?.toLowerCase() ?? null) : "approved";
+    const status = rawStatus && GOING.has(rawStatus) ? "approved" : rawStatus;
     const allowed = opts.includeWaitlist ? IMPORT_STATUSES_WITH_WAITLIST : IMPORT_STATUSES;
     if (!status || !allowed.has(status)) { skipped.notApproved++; continue; }
     if (seen.has(email)) { skipped.duplicate++; continue; }

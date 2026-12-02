@@ -112,3 +112,12 @@ describe("question info icons", () => {
     for (const t of Object.values(QUESTION_INFO)) expect(t).not.toMatch(/[–—]| - /);
   });
 });
+
+describe("event type chips", () => {
+  it("offers the full list of event types", () => {
+    const spec = chipsFor({ id: "kind", type: "text", text: "What sort of event?" });
+    expect(spec.chips.length).toBeGreaterThan(10);
+    expect(spec.key).toBe("kind");
+    expect(spec.multi).toBe(false);
+  });
+});

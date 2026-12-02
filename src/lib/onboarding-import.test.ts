@@ -44,3 +44,19 @@ describe("onboarding source imports", () => {
     for (const copy of [q?.text, q?.escape, ...(q?.choices ?? []), importedLine({ source: "Luma", name: "Dinner", date: "2026-12-03", people: "40" })]) expect(copyProblem(copy)).toBeNull();
   });
 });
+describe("event page imports and event types", () => {
+  it("counts a pasted event page as a known source and keeps its link as the website", () => {
+    const f = importedEventFacts("Website", { name: "Soiree", date: "2026-09-23T21:00", venue: "Hall", city: "New York", capacity: "", link: "https://mysoiree.com" });
+    expect(f.source).toBe("Website");
+    expect(f.website).toBe("https://mysoiree.com");
+    expect(stepKnown("source", f)).toBe(true);
+    expect(importedLine(f)).toBe("Got it from your event page: Soiree, Wed 23 Sept.");
+  });
+  it("puts the event type chips back on a model question that came without them", () => {
+    const f = importedEventFacts("Luma", { name: "Soiree", date: "2026-09-23T21:00", venue: "Hall", city: "New York", capacity: "", link: "https://lu.ma/x" });
+    const q = nextOnboardingQuestion({ ...f, stage: "Running", guests: "Open" }, { id: "kind", type: "text", text: "What kind of event is it?" });
+    expect(q?.type).toBe("choice");
+    expect(q?.choices?.length).toBeGreaterThan(10);
+    expect(q?.choices).toContain("Party");
+  });
+});

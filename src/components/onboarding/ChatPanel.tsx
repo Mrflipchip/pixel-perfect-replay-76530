@@ -12,6 +12,7 @@ import {
   type Facts,
   type Question,
 } from "@/lib/onboarding.logic";
+import { looksLikeLink } from "@/lib/event-page";
 import { useSpeech } from "@/hooks/use-speech";
 import { cn } from "@/lib/utils";
 import { EventAvatar } from "./EventAvatar";
@@ -70,17 +71,32 @@ function Typed({ text, name, onDone, skip }: { text: string; name: string | null
   );
 }
 
+const TIP_WIDTH = 256;
+
 /** A small info icon after the question. Hover, focus or tap shows a reassuring line. */
 function InfoTip({ text }: { text: string }) {
   const [open, setOpen] = useState(false);
+  const [align, setAlign] = useState<"center" | "left" | "right">("center");
+  const anchor = useRef<HTMLSpanElement>(null);
+  // Keep the box inside the chat: line it up to whichever side has room.
+  const show = () => {
+    const el = anchor.current;
+    if (el) {
+      const r = el.getBoundingClientRect();
+      const box = el.closest("[data-tip-bounds]")?.getBoundingClientRect() ?? { left: 0, right: window.innerWidth };
+      const mid = r.left + r.width / 2;
+      setAlign(mid + TIP_WIDTH / 2 > box.right - 8 ? "right" : mid - TIP_WIDTH / 2 < box.left + 8 ? "left" : "center");
+    }
+    setOpen(true);
+  };
   return (
-    <span className="relative ml-1.5 inline-flex align-middle" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <span ref={anchor} className="relative ml-1.5 inline-flex align-middle" onMouseEnter={show} onMouseLeave={() => setOpen(false)}>
       <button
         type="button"
         aria-label="More about this question"
         aria-describedby={open ? "question-info" : undefined}
-        onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
-        onFocus={() => setOpen(true)}
+        onClick={(e) => { e.stopPropagation(); if (open) setOpen(false); else show(); }}
+        onFocus={show}
         onBlur={() => setOpen(false)}
         onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
         className="flex size-5 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -96,7 +112,10 @@ function InfoTip({ text }: { text: string }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.15 }}
-            className="absolute bottom-full left-1/2 z-20 mb-2 w-64 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-md border bg-popover px-3 py-2 text-left text-[13px] font-normal leading-snug tracking-normal text-popover-foreground shadow-md"
+            className={cn(
+              "absolute bottom-full z-20 mb-2 w-64 max-w-[calc(100vw-2rem)] rounded-md border bg-popover px-3 py-2 text-left text-[13px] font-normal leading-snug tracking-normal text-popover-foreground shadow-md",
+              align === "center" ? "left-1/2 -translate-x-1/2" : align === "right" ? "right-0" : "left-0",
+            )}
           >
             {text}
           </motion.span>
@@ -117,12 +136,12 @@ type Props = {
   onAnswer: (a: AnswerPayload) => void;
   onEdit: (id: string) => void;
   sessionId: string | null;
-  onImported: (id: string, facts: Facts) => void;
+  onImported: (id: string | null, facts: Facts) => void;
   importNote: string | null;
 };
 
 export function ChatPanel({ question, facts, loading, newest, editing, onAnswer, onEdit, sessionId, onImported, importNote }: Props) {
-  const [platform, setPlatform] = useState<"Luma" | "Eventbrite" | null>(null);
+  const [platform, setPlatform] = useState<"Luma" | "Eventbrite" | "Website" | null>(null);
   const [pasted, setPasted] = useState("");
   const reduced = useReducedMotion();
   const [typedDone, setTypedDone] = useState(false);
@@ -160,9 +179,12 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
       // A pasted link goes straight into that site's import, already filled in.
       const site = detectEventLink(v);
       if (site) { setPasted(v); setPlatform(site); return; }
+      // Any other event page is read too, so a link never goes nowhere.
+      if (looksLikeLink(v)) { setPasted(v); setPlatform("Website"); return; }
       if (/^luma$/i.test(v)) { setPlatform("Luma"); return; }
       if (/^eventbrite$/i.test(v)) { setPlatform("Eventbrite"); return; }
       if (/^neither$/i.test(v)) { onAnswer({ text: "Neither", fields: { source: "Neither" } }); return; }
+      onAnswer({ text: v });
       return;
     }
     onAnswer({ text: v });
@@ -232,7 +254,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
         <span className="text-sm text-muted-foreground">Talk to your event</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
+      <div data-tip-bounds className="flex-1 overflow-y-auto px-5 pb-4" aria-live="polite">
         <div className="flex min-h-full flex-col justify-end gap-5 [&>*]:shrink-0">
           <AnswerPills facts={facts} newest={newest} highlight={modify} editing={editing} onEdit={onEdit} />
 
@@ -269,7 +291,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
             </div>
           )}
 
-          {ready && platform && question?.id === "source" && <SourceImport key={platform} source={platform} initialLink={pasted} sessionId={sessionId} onSaved={onImported} onDone={(fields) => { setPlatform(null); onAnswer({ text: fields.name ? `Use ${fields.source}: ${fields.name}` : fields.source ?? "Neither", fields }); }} />}
+          {ready && platform && question?.id === "source" && <SourceImport key={platform} source={platform} initialLink={pasted} sessionId={sessionId} onSaved={onImported} onDone={(fields) => { setPlatform(null); onAnswer({ text: fields.name ? `Use ${fields.source === "Website" ? "event page" : fields.source}: ${fields.name}` : fields.source ?? "Neither", fields }); }} />}
 
           {ready && !platform && !isWhen && !isPeople && (
             <div className="flex flex-wrap items-center gap-2">
@@ -347,7 +369,7 @@ export function ChatPanel({ question, facts, loading, newest, editing, onAnswer,
           ref={input}
           value={speech.listening ? speech.interim : text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={speech.listening ? "Listening" : question?.id === "source" ? "Paste a Luma or Eventbrite link" : question ? "Type an answer" : "All done"}
+          placeholder={speech.listening ? "Listening" : question?.id === "source" ? "Paste your event link" : question ? "Type an answer" : "All done"}
           disabled={!question || !!platform}
           aria-label="Your answer"
           className="min-w-0 flex-1 bg-transparent py-2 text-base text-primary-foreground outline-none placeholder:text-muted-foreground"

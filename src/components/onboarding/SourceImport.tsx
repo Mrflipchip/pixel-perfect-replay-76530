@@ -5,13 +5,16 @@ import { Button } from "@/components/ui/button";
 import { lumaFetchEvent, lumaSaveEvent, lumaImportGuests } from "@/lib/luma.functions";
 import { eventbriteSaveEvent, eventbriteImportGuests } from "@/lib/eventbrite.functions";
 import { fetchEventPoster } from "@/lib/event-poster.functions";
+import { fetchEventPage } from "@/lib/event-page.functions";
+import { validateEventPage } from "@/lib/event-page";
 import { matchImportedPoster } from "@/hooks/use-event-colour";
 import { linkOnboardingEvent } from "@/lib/onboarding-import.functions";
 import { MAX_BYTES, MAX_ROWS, parseCsv, mapLumaRows, venueLine, validateLumaUrl } from "@/lib/luma-import";
 import { parseEventbriteCsv, mapEventbriteRows, validateEventbriteLink, type EventbriteResult } from "@/lib/eventbrite-import";
 import { importedEventFacts, type Facts, type ImportedEvent } from "@/lib/onboarding.logic";
 
-type Props = { source: "Luma" | "Eventbrite"; initialLink?: string; sessionId: string | null; onSaved: (id: string, facts: Facts) => void; onDone: (facts: Facts) => void };
+type Props = { source: "Luma" | "Eventbrite" | "Website"; initialLink?: string; sessionId: string | null; onSaved: (id: string | null, facts: Facts) => void; onDone: (facts: Facts) => void };
+const TITLE = { Luma: "Import from Luma", Eventbrite: "Import from Eventbrite", Website: "Your event page" } as const;
 const inputStyle = "mt-1 h-10 w-full min-w-0 rounded-lg border border-primary-foreground/30 bg-primary px-3 text-sm text-primary-foreground outline-none focus:border-accent-glow";
 const primary = "bg-accent-glow text-primary hover:bg-accent-glow/90";
 const outline = "border border-primary-foreground/50 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground";
@@ -32,8 +35,9 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
   const fetchPoster = useServerFn(fetchEventPoster);
   const importEventbrite = useServerFn(eventbriteImportGuests);
   const linkEvent = useServerFn(linkOnboardingEvent);
+  const readPageFn = useServerFn(fetchEventPage);
   const [form, setForm] = useState<ImportedEvent>({ name: "", date: "", venue: "", city: "", capacity: "", link: initialLink.trim() });
-  const [showDetails, setShowDetails] = useState(source === "Eventbrite");
+  const [showDetails, setShowDetails] = useState(source === "Eventbrite" && !initialLink.trim());
   const [lumaId, setLumaId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,13 +49,27 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
   const [result, setResult] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  // A pasted Luma link is read straight away, so the organiser only checks the details.
+  // A pasted link is read straight away, so the organiser only checks the details.
   const autoRead = useRef(false);
   useEffect(() => {
-    if (source !== "Luma" || !initialLink.trim() || autoRead.current) return;
+    if (!initialLink.trim() || autoRead.current) return;
     autoRead.current = true;
-    void read();
+    void (source === "Luma" ? read() : readPage());
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Reads any event page: names, dates, places and numbers it publishes. */
+  async function readPage() {
+    setBusy(true); setError(null);
+    try {
+      const r = await readPageFn({ data: { url: form.link } });
+      if (!r.url) { setError(r.error); return; }
+      const e = r.event;
+      setForm((f) => ({ link: r.url ?? f.link, name: e.name ?? f.name, date: localDate(e.startAt) || f.date, venue: venueLine(e.venue, e.address) || f.venue, city: e.city ?? f.city, capacity: e.capacity ? String(e.capacity) : f.capacity }));
+      setShowDetails(true);
+      setNote(r.error ?? (e.missing.length ? `Could not read: ${e.missing.join(", ")}. Fill these in if you know them.` : null));
+    } catch { setError("Could not read that page. Type the details in below."); setShowDetails(true); }
+    finally { setBusy(false); }
+  }
 
   async function read() {
     setBusy(true); setError(null);
@@ -72,6 +90,15 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
     try {
       const cap = Number(form.capacity);
       if (form.capacity && (!Number.isInteger(cap) || cap < 1 || cap > 1000000)) throw new Error("Enter a whole capacity between 1 and 1,000,000.");
+      if (source === "Website") {
+        // Another site's page: keep its details as answers. Guests come later.
+        const link = form.link.trim() ? validateEventPage(form.link) : "";
+        if (link == null) throw new Error("Check the event link.");
+        const facts = importedEventFacts("Website", { ...form, link });
+        onSaved(null, facts);
+        onDone(facts);
+        return;
+      }
       const link = source === "Luma" ? validateLumaUrl(form.link) : form.link ? validateEventbriteLink(form.link)?.url : "";
       if (link == null) throw new Error(`Check the ${source} event link.`);
       const common = { name: form.name.trim(), eventDate: form.date ? new Date(form.date).toISOString() : null, venue: form.venue.trim() || null, city: form.city.trim() || null, capacity: form.capacity ? cap : null };
@@ -98,9 +125,11 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
       const m = mapLumaRows(rows);
       const r = await importLuma({ data: { eventId, guests: m.guests } });
       const duplicate = m.skipped.duplicate + r.duplicate;
-      const facts = { ...savedFacts, guests: `${r.imported.length + r.duplicate} guests from Luma` };
+      const total = r.imported.length + r.duplicate;
+      if (!total) throw new Error(rows.length ? `No guests found in ${rows.length} rows. The file needs an email column, and only going or approved guests are added.` : "That file has no rows. Export the guest list as CSV and try again.");
+      const facts = { ...savedFacts, guests: `${total} guests from Luma` };
       setSavedFacts(facts); onSaved(eventId, facts);
-      setResult(`Imported ${r.imported.length}. Skipped ${duplicate + m.skipped.notApproved + m.skipped.noEmail}: ${duplicate} duplicate, ${m.skipped.notApproved} not approved, ${m.skipped.noEmail} no email.`);
+      setResult(`Imported ${r.imported.length}. Skipped ${duplicate + m.skipped.notApproved + m.skipped.noEmail}: ${duplicate} duplicate, ${m.skipped.notApproved} not going, ${m.skipped.noEmail} no email.`);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not import the guests. Try again."); }
     finally { setBusy(false); }
   }
@@ -119,12 +148,12 @@ export function SourceImport({ source, initialLink = "", sessionId, onSaved, onD
   }
 
   const field = (key: keyof ImportedEvent, label: string, type = "text") => <label className="block min-w-0 text-xs text-muted-foreground">{label}<input aria-label={label} type={type} maxLength={key === "name" ? 200 : key === "link" ? 300 : 120} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={inputStyle} /></label>;
-  return <section aria-label={`Import from ${source}`} className="space-y-3 rounded-lg border border-primary-foreground/30 p-3">
-    <h2 className="text-sm font-medium">Import from {source}</h2>
+  return <section aria-label={TITLE[source]} className="space-y-3 rounded-lg border border-primary-foreground/30 p-3">
+    <h2 className="text-sm font-medium">{TITLE[source]}</h2>
     {!eventId && <>
-      {source === "Luma" && <>{field("link", "Luma event link")}<Button className={primary} disabled={busy || !form.link.trim()} onClick={() => void read()}>Read event</Button><Button variant="ghost" className="text-primary-foreground" disabled={busy} onClick={() => { setShowDetails(true); setNote("Could not read the event details. Fill these in if you know them."); }}>Enter details</Button></>}
+      {(source !== "Eventbrite" || !showDetails) && <>{field("link", source === "Luma" ? "Luma event link" : source === "Eventbrite" ? "Eventbrite event link" : "Event page link")}<Button className={primary} disabled={busy || !form.link.trim()} onClick={() => void (source === "Luma" ? read() : readPage())}>{busy ? "Reading" : "Read event"}</Button><Button variant="ghost" className="text-primary-foreground" disabled={busy} onClick={() => { setShowDetails(true); setNote("Fill in what you know. Anything else can wait."); }}>Enter details</Button></>}
       {note && <p className="text-xs text-muted-foreground">{note}</p>}
-      {showDetails && <><div className="grid min-w-0 grid-cols-1 gap-3">{field("name", "Event name")}{field("date", "Date and time", "datetime-local")}{field("venue", "Venue")}{field("city", "City")}{field("capacity", "Capacity", "number")}{source === "Eventbrite" && field("link", "Eventbrite event link (optional)")}</div><Button className={primary} disabled={busy || !sessionId || !form.name.trim()} onClick={() => void save()}>Use this event</Button></>}
+      {showDetails && <><div className="grid min-w-0 grid-cols-1 gap-3">{field("name", "Event name")}{field("date", "Date and time", "datetime-local")}{field("venue", "Venue")}{field("city", "City")}{field("capacity", "Capacity", "number")}{source === "Eventbrite" && showDetails && field("link", "Eventbrite event link (optional)")}</div><Button className={primary} disabled={busy || !sessionId || !form.name.trim()} onClick={() => void save()}>Use this event</Button></>}
     </>}
     {eventId && <>
       {source === "Eventbrite" && <p className="text-xs text-muted-foreground">In Eventbrite, open your event, go to Reporting, Event reports, Attendees, and export as CSV.</p>}
